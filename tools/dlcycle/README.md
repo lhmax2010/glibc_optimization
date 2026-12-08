@@ -43,6 +43,10 @@ For **intended resident**, both detectors must see the map and the caller must s
 
 A valid **unknown** run is report-only. Sample, operation and output failures return 2 with an INVALID verdict. Usage or insufficient observations for a complete verdict also return 2. Measured failures return 1 and satisfied criteria return 0. `-T` adds a separate final `malloc_trim(0)` sample outside acceptance.
 
+## Allocation trace
+
+Add `--define 'dlcycle_mtrace 1'` to the ARM GBS build to package `dlcycle-mtrace` and `libplain_no_needed.so`. The tracer links `libc_malloc_debug.so.0` and enables mtrace only for the measured cycles. Set `MALLOC_TRACE` to a fresh file in the run's private scratch directory. Marker requests of 249, 250 and 251 bytes delimit the start of a cycle, the residency probes and the sampler. The tracer is intended for single-threaded runs. Build and run the normal harness as a control for tracing overhead. The dependency-free fixture uses the same source as `libplain.so` and omits the standard library dependencies.
+
 ## Later signed test run
 
 Use the product team’s approved product release process for the executable and all locally built DSOs. The product owner identifies the approved executable filesystem and test account. Stage signed artifacts together, provide a private writable scratch parent and a fresh results directory, and use the wrapper from an approved shell. The script keeps the result TSV/XML/logs and removes only its scratch directory. After retrieval, remove the authorized staging/output directory you created for the later test. This task performed no deployment or execution.

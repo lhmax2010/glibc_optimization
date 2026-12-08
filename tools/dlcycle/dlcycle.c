@@ -14,6 +14,9 @@
 #include <string.h>
 #include <sys/utsname.h>
 #include <unistd.h>
+#ifdef DLCYCLE_MTRACE
+#include <mcheck.h>
+#endif
 
 enum intent { EXPECTED, RESIDENT, UNKNOWN };
 enum { HEAP, ANON, FILE_OTHER, DSO, FOOTPRINT, UORD, FORD, HBLK, METRICS };
@@ -36,6 +39,17 @@ struct series {
     uint64_t max_step;
     double sum_y, sum_xy;
 };
+
+#ifdef DLCYCLE_MTRACE
+/* Distinct allocation sizes delimit phases in mtrace's standard event stream. */
+static void *(*volatile marker_alloc)(size_t) = malloc;
+static void (*volatile marker_free)(void *) = free;
+
+static void trace_marker(size_t size)
+{
+    marker_free(marker_alloc(size));
+}
+#endif
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
 static pthread_cond_t ready = PTHREAD_COND_INITIALIZER;
@@ -380,6 +394,13 @@ int main(int argc, char **argv)
     if ((sampling && intent != UNKNOWN) || (control && intent != RESIDENT) ||
         (intent == RESIDENT && has_smaps_limit))
         return usage(argv[0]);
+#ifdef DLCYCLE_MTRACE
+    const char *trace_file = getenv("MALLOC_TRACE");
+    if (!trace_file || !*trace_file || use_worker || warmup >= cycles) {
+        fprintf(stderr, "mtrace requires MALLOC_TRACE, measured cycles and a single-threaded run\n");
+        return 2;
+    }
+#endif
     unsigned first = (unsigned) warmup;
     if (intent == RESIDENT && first == 0)
         first = 1;
@@ -431,12 +452,23 @@ int main(int argc, char **argv)
     struct series series[METRICS] = {0};
     unsigned comparisons = 0;
     bool operational = true, residency_ok = true, output_ok = !ferror(stdout);
+#ifdef DLCYCLE_MTRACE
+    bool tracing = false;
+#endif
     for (unsigned cycle = 0; cycle <= cycles && output_ok; ++cycle) {
         char mapped_path[PATH_MAX] = "";
         struct lookup lookup = {target, false};
         int close_rc = -2, first_close_rc = -2, work_rc = -2;
         int held_maps = -2, held_phdr = -2;
         uintptr_t handle_value = 0;
+#ifdef DLCYCLE_MTRACE
+        if (cycle == warmup + 1) {
+            mtrace();
+            tracing = true;
+        }
+        if (tracing)
+            trace_marker(249);
+#endif
         if (cycle && !sampling) {
             fprintf(stderr, "dlcycle begin %u\n", cycle);
             void *handle = dlopen(request, flags);
@@ -479,6 +511,10 @@ int main(int argc, char **argv)
             }
             fprintf(stderr, "dlcycle end %u\n", cycle);
         }
+#ifdef DLCYCLE_MTRACE
+        if (tracing)
+            trace_marker(250);
+#endif
         if (*target)
             dl_iterate_phdr(find_phdr, &lookup);
         int maps = *target ? in_maps(target) : 0;
@@ -488,6 +524,10 @@ int main(int argc, char **argv)
                       (intent == RESIDENT && (!lookup.found || maps != 1))))
             residency_ok = false;
 
+#ifdef DLCYCLE_MTRACE
+        if (tracing)
+            trace_marker(251);
+#endif
         struct sample sample = measure(target);
         char xml[PATH_MAX];
         bool saved = xml_snapshot(xml, sizeof(xml), directory, cycle, "sample");
@@ -517,6 +557,10 @@ int main(int argc, char **argv)
                         && output_ok;
         }
     }
+#ifdef DLCYCLE_MTRACE
+    if (tracing)
+        muntrace();
+#endif
 
     if (use_worker) {
         pthread_mutex_lock(&lock);

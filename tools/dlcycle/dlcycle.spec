@@ -28,6 +28,9 @@ compiler=clang
 cxx=clang++
 %endif
 make -j1 -C tools/dlcycle CC="$compiler" CXX="$cxx"
+%if 0%{?dlcycle_mtrace}
+make -j1 -C tools/dlcycle CC="$compiler" CXX="$cxx" dlcycle-mtrace libplain_no_needed.so
+%endif
 %if 0%{?dlcycle_gcc}
 g++ -O2 -Wall -Wextra -Werror -fno-gnu-unique -shared -fPIC \
     -o tools/dlcycle/libunique_no_gnu.so tools/dlcycle/modules/unique.cc
@@ -37,6 +40,9 @@ g++ -O2 -Wall -Wextra -Werror -fno-gnu-unique -shared -fPIC \
 install -d %{buildroot}%{_libexecdir}/dlcycle
 install -m 0755 tools/dlcycle/dlcycle tools/dlcycle/lib*.so \
     %{buildroot}%{_libexecdir}/dlcycle/
+%if 0%{?dlcycle_mtrace}
+install -m 0755 tools/dlcycle/dlcycle-mtrace %{buildroot}%{_libexecdir}/dlcycle/
+%endif
 
 %files
 %{_libexecdir}/dlcycle/
