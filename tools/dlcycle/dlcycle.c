@@ -214,7 +214,7 @@ static bool number(const char *str, uint64_t *value)
 static int usage(const char *name)
 {
     fprintf(stderr, "usage: %s -x fresh-xml-dir [-n cycles] [-w warmup] "
-            "[-l bytes] [-r reason] [-s int_symbol] [-d] [-g] [-p] [-L] [-t] [-T] "
+            "[-l bytes] [-r reason] [-s int_symbol] [-d] [-g] [-p] [-L] [-t] [-e] [-T] "
             "expected-to-unload|intended-resident|unknown /path/to/library\n", name);
     return 2;
 }
@@ -232,8 +232,9 @@ int main(int argc, char **argv)
     const char *directory = NULL, *reason = NULL, *symbol = NULL;
     uint64_t cycles = 100, warmup = 5, limit = 0;
     bool has_limit = false, duplicate = false, use_worker = false, trim = false;
+    bool reopen_after_join = false;
     int flags = RTLD_NOW | RTLD_LOCAL, option;
-    while ((option = getopt(argc, argv, "x:n:w:l:r:s:dgpLtT")) != -1) {
+    while ((option = getopt(argc, argv, "x:n:w:l:r:s:dgpLteT")) != -1) {
         switch (option) {
         case 'x': directory = optarg; break;
         case 'n': if (!number(optarg, &cycles)) return usage(argv[0]); break;
@@ -248,11 +249,13 @@ int main(int argc, char **argv)
         case 'p': flags |= RTLD_NODELETE; break;
         case 'L': flags = (flags & ~RTLD_NOW) | RTLD_LAZY; break;
         case 't': use_worker = true; break;
+        case 'e': reopen_after_join = true; break;
         case 'T': trim = true; break;
         default: return usage(argv[0]);
         }
     }
     if (argc - optind != 2 || !directory || !*directory || !cycles || (use_worker && !symbol) ||
+        (reopen_after_join && (!use_worker || (flags & RTLD_NODELETE))) ||
         cycles > UINT_MAX - 1 || warmup > UINT_MAX ||
         strpbrk(directory, "\r\n\t") || (reason && strpbrk(reason, "\r\n\t")))
         return usage(argv[0]);
@@ -372,11 +375,23 @@ int main(int argc, char **argv)
         stop = true;
         pthread_cond_signal(&ready);
         pthread_mutex_unlock(&lock);
-        if (pthread_join(thread, NULL) != 0)
+        int join_rc = pthread_join(thread, NULL);
+        if (join_rc != 0)
             operational = false;
         struct lookup lookup = {target, false};
         dl_iterate_phdr(find_phdr, &lookup);
         fprintf(stderr, "worker exited R_phdr=%d R_maps=%d\n", lookup.found, in_maps(target));
+        if (reopen_after_join && join_rc == 0) {
+            void *handle = dlopen(target, flags);
+            int close_rc = handle ? dlclose(handle) : -2;
+            lookup.found = false;
+            dl_iterate_phdr(find_phdr, &lookup);
+            int maps = in_maps(target);
+            fprintf(stderr, "after worker exit balanced cycle R_open=%d R_close=%d R_phdr=%d R_maps=%d\n",
+                    handle != NULL, close_rc, lookup.found, maps);
+            if (!handle || close_rc || maps < 0)
+                operational = false;
+        }
     }
 
     bool memory_ok = true;

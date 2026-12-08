@@ -15,7 +15,7 @@ gbs -c "$WORKSPACE_GCC_CONFIG" build -A armv7l --spec dlcycle.spec \
 
 On a successful build, verify each ELF header and `.comment` with `readelf -h -p .comment`, then use `readelf -Ws -d` on `libunique.so` in both packages and on the GCC package’s `libunique_no_gnu.so`. Inspect both the inline static and the template static. Verify `libnodelete.so` has `FLAGS_1 NODELETE`, and `libtls.so` imports the TLS destructor registration API. Record package/compiler provenance before interpreting results.
 
-GBS 2.1.1 rejected the pinned profile for both variants (RC 1, no available armv7l repositories and no local armv7l package repository). Both pinned RPM metadata requests returned HTTP 404. No fixture or harness was compiled for ARM, and no compiler symbol emission result is available. Host compiler syntax checks emitted no binaries. The requested partner `module_policy_arm.tar.gz` was absent. [Pinned profile](../../config/gbs_llvm.conf)
+In Task 1, GBS 2.1.1 rejected the original pinned profile for both variants (RC 1, no available armv7l repositories and no local armv7l package repository). Both pinned RPM metadata requests returned HTTP 404. No fixture or harness was compiled for ARM, and no compiler symbol emission result is available. Host compiler syntax checks emitted no binaries. The requested partner `module_policy_arm.tar.gz` was absent. Task 2 subsequently built both variants with updated public reference profiles and recorded their ELF and RPi4 results. [Pinned profile](../../config/gbs_llvm.conf) · [Task 2 results](../../docs/pm/task2/toolchain_unique_nodelete.md)
 
 ## Test contracts
 
@@ -25,7 +25,7 @@ GBS 2.1.1 rejected the pinned profile for both variants (RC 1, no available armv
 | `libplain.so` | `-p -r "test uses RTLD_NODELETE"` | **Intended resident** by the test contract. |
 | `libnodelete.so` | `-r "fixture links with -z nodelete"` | **Intended resident** by its linker recipe. |
 | `libunique.so`, `libunique_no_gnu.so` | `-s dlcycle_step` | **Unknown** for the compiler comparison. The inline and template static paths are exercised. Set a policy label for later acceptance testing once the fixture contract and compiler result are recorded. |
-| `libtls.so` | `-s dlcycle_step -t -r "TLS destructor on fixture worker"` | **Intended resident** during the worker’s lifetime, per this fixture. The end diagnostic reports after worker join. A separate balanced open/close after thread exit is needed to test actual unload after the TLS hold. |
+| `libtls.so` | `-s dlcycle_step -t -e -r "TLS destructor on fixture worker"` | **Intended resident** during the worker’s lifetime, per this fixture. The `-e` diagnostic reports a separate balanced open/close in the same process after worker join, without invoking the TLS entry again. |
 | `libthreads.so` | `-s dlcycle_step` | **Expected to unload** by fixture design. The call joins its worker before returning. |
 | `libiconv_nss.so` | `-s dlcycle_step` | Invocation target is **expected to unload**. Its gconv, NSS and locale components have separate lifetimes. Missing fixture data or a failed API call invalidates that run. |
 
