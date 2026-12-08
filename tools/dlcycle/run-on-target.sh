@@ -1,0 +1,37 @@
+#!/bin/sh
+set -eu
+if [ "$#" -lt 5 ]; then
+    echo "usage: sh run-on-target.sh WORK_PARENT OUTPUT_DIR SIGNED_HARNESS INTENT MODULE [harness options]" >&2
+    exit 2
+fi
+parent=$1
+output=$2
+harness=$3
+intent=$4
+module=$5
+shift 5
+case "$parent" in /*) ;; *) exit 2 ;; esac
+case "$output" in /*) ;; *) exit 2 ;; esac
+case "$harness" in /*) ;; *) exit 2 ;; esac
+case "$module" in /*) ;; *) exit 2 ;; esac
+test "$(uname -m)" = armv7l
+umask 077
+mkdir "$output"
+scratch=$(mktemp -d "$parent/dlcycle.XXXXXXXX")
+cleanup() {
+    find "$scratch" -depth -delete
+}
+trap cleanup EXIT
+trap 'exit 1' HUP INT TERM
+status=0
+"$harness" -n 10 -w 3 "$@" -x "$scratch" -- "$intent" "$module" \
+    >"$output/cycles.tsv" 2>"$output/loader-and-summary.log" || status=$?
+for xml in "$scratch"/*.xml; do
+    [ -f "$xml" ] || continue
+    cp "$xml" "$output/"
+done
+# Preserve row-to-XML correspondence after deleting scratch.
+awk -F '\t' 'BEGIN { OFS = FS } NR > 1 && $21 != "" { sub(/.*\//, "", $21) } { print }' \
+    "$output/cycles.tsv" > "$output/cycles.final"
+mv "$output/cycles.final" "$output/cycles.tsv"
+exit "$status"

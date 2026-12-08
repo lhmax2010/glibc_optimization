@@ -1,0 +1,57 @@
+diff --git a/elf/dl-cache.c b/elf/dl-cache.c
+--- a/elf/dl-cache.c
++++ b/elf/dl-cache.c
+@@ -52,7 +52,7 @@
+
+ /* Deallocate the glibc_hwcaps_priorities array.  */
+ #ifdef DLCONF
+-static void
++void
+ glibc_hwcaps_priorities_free (struct caches *the_cache)
+ {
+   /* When the minimal malloc is in use, free does not do anything,
+@@ -61,6 +61,8 @@
+     free (the_cache->glibc_hwcaps_priorities);
+   the_cache->glibc_hwcaps_priorities = NULL;
+   the_cache->glibc_hwcaps_priorities_allocated = 0;
++  the_cache->glibc_hwcaps_priorities_length = 0;
++  the_cache->glibc_hwcaps_priorities_malloced = false;
+ }
+ #else
+ static void
+diff --git a/elf/dlconf.c b/elf/dlconf.c
+--- a/elf/dlconf.c
++++ b/elf/dlconf.c
+@@ -2443,7 +2443,7 @@
+       c = c->next;
+   }
+
+-  struct caches *new_cache = malloc(sizeof(*new_cache));
++  struct caches *new_cache = calloc (1, sizeof (*new_cache));
+   if (__glibc_unlikely(new_cache == NULL))
+     {
+       return NULL;
+@@ -2629,8 +2629,7 @@
+           cache = NULL;
+         }
+ #ifdef SHARED
+-      /* This marks the glibc_hwcaps_priorities array as out-of-date.  */
+-      c->glibc_hwcaps_priorities_length = 0;
++      glibc_hwcaps_priorities_free (c);
+ #endif
+       struct caches *next = c->next;
+       free(c->cache_name);
+diff --git a/elf/dlconf.h b/elf/dlconf.h
+--- a/elf/dlconf.h
++++ b/elf/dlconf.h
+@@ -145,6 +145,10 @@
+  * Returns structure which contains cache data for a cache from a specified path.
+  */
+ extern struct caches* dlconf_find_cache (const char *cache_path) attribute_hidden;
++#ifdef SHARED
++extern void glibc_hwcaps_priorities_free (struct caches *the_cache)
++  attribute_hidden;
++#endif
+ /*
+  * Free caches list.
+  */
