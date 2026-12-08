@@ -1,34 +1,34 @@
-# RPI4 LLVM 新镜像通道恢复与环境基线
+# RPI 4 LLVM New mirror channel restoration and environmental baseline
 
-- 采集日期：2026-08-31（host CST；板端 KST）
-- 目标：恢复 RPI4 的 SDB 通道，建立新 LLVM unified 镜像基线，为后续 S2/S3 板上实验做准备
-- 板地址：全文按既有映射记为 `<TEST_BOARD_IP>`；不以 IP 判板
-- 执行边界：板端全程只读；未推送文件、未运行 `alloc_bench` 或其他负载、未安装/删除包、未修改配置、未执行 `sdb root on`，也未在板上创建临时文件
-- 本机变更：仅按要求重启本机 SDB server，并在本地工作区新增本报告；采集完成时先本地保存，后经授权以 GitHub PR 供 PM review
+- Collection date: 2026-08-31 (host CST; board KST)
+- Objective: To restore the SDB channel for RPI 4, create a new LLVM mirrored baseline and prepare for subsequent experiments on S 2/S 3
+- Board address: Full text as `<TEST_BOARD_IP>` as currently mapped; not IP panel
+- Execute boundaries: Boardend read-only; file not pushed, `alloc_bench` or other load not run, package not installed/ deleted, configuration not modified, `sdb root on` not executed and temporary file not created on board
+- This change of machine: Only restart the current SDB server as required and add a new report to the local workspace; save it locally when the collection is completed and then be authorized to use GitHub PR for PM review
 
-## 1. 结论摘要
+## 1. Summary of conclusions
 
-1. **通道恢复成功。** `<TEST_BOARD_IP>` 的 ICMP 与 TCP/26101 均可达；本机 26099 在操作前没有监听残留。`sdb kill-server` / `start-server` 后成功连接，结束复核时设备仍为 `device` 状态。
-2. **三重身份门通过。** `uname -r` 为 `6.12.80-arm-rpi4-v7l`，包含 `rpi4`；`uname -m` 严格为 `armv7l`；系统为 Tizen 11 Unified，BUILD_ID 为 `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l`。
-3. **镜像来源符合预期但不是不可变快照证明。** `/etc/os-release` 没有 `LLVM` 字面字段；其 BUILD_ID 的 `tizen-unified-toolchain` 与 glibc RPM 的 `DISTRIBUTION=Tizen-Base-Toolchain`，和 `llvm_inline_development/config/gbs_llvm.conf` 指向的 Tizen Base Toolchain / Tizen Unified Toolchain `reference` 仓库一致。配置使用移动的 `reference` URL，因此这里能确认同一发行源族，不能仅凭 URL 证明字节级同一快照。
-4. **glibc 机制版本仍是 2.40，但 RPM build 已变化。** 新镜像是 `glibc-2.40-1.6.armv7l`、GCC 14.2.0；2026-08-14 前的同类 LLVM 板记录是 `glibc-2.40-2.8.armv7l`、GCC 14.2.0。故与既有结论的上游机制基线一致，但不是同一个包构建。
-5. **S2/S3 可在下一次获准执行负载的窗口直接开跑。** 身份、glibc 主版本、armv7l ABI、动态解释器/依赖库和磁盘容量门均通过；S2/S3 的 `alloc_bench` 路径本身不依赖 LLDB。当前系统未安装 LLDB，若另一个实验步骤依赖 LLDB，则该能力另行补齐，不能把它视为本轮已具备。
-6. **旧 S4 参考格失去同板/同镜像可比性，必须补跑。** 当前 MemTotal 与 zram 均约为旧记录的 2.04 倍，glibc RPM release 和 kernel build 也变化；历史 `mixed / 50% / high = 53.55%`、`medium-only / 50% / high = 50.60%` 只能保留为历史参照，不能直接作为新镜像 S3 的 S4 对照基准。
+1. ** The channel was restored successfully. ** The ICMP of `<TEST_BOARD_IP>` and TCP/ 26101 are available; 26099 does not have any listening residue prior to operation. `sdb kill-server` / `start-server` was successfully connected and the equipment was `device` at the end of the review.
+2. ** The triple identity gate passed. ** `uname -r` is `6.12.80-arm-rpi4-v7l`, which contains `rpi4`; `uname -m` is strictly `armv7l`; the system is Tizen 11 United, BUILD_ID is `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l`.
+3. **The mirror source is not a fast-tracking proof of what it looks like..**  `/etc/os-release`  No, I’m not.  `LLVM`  field;and  BUILD_ID  `tizen-unified-toolchain`  and glibc RPM `DISTRIBUTION=Tizen-Base-Toolchain` , and  `llvm_inline_development/config/gbs_llvm.conf`  Pointed at. Tizen Base Toolchain / Tizen Unified Toolchain  `reference`  Repository is consistent. Configure the mobile  `reference`  URL, So here we can identify the same issuer. We can’t just rely on it. URL Proves the same byte-level snapshot.
+4. **glibc version of the mechanism remains 2.40, but RPM built has changed.** The new mirrors are `glibc-2.40-1.6.armv7l`, GCC 14.2.0; the same LLVM board records before 2026-08-14 are `glibc-2.40-2.8.armv7l`, GCC 14.2.0.
+5. **S 2 / S 3 can run directly from the next window where the load is authorized.** Identity, glibc master, armv 7 l ABI, Dynamic Interpretors/Dependant Library and Disk Capacity Doors are passed; the `alloc_bench` path of S 2 / S 3 is not inherently reliant on LLDB. The current system does not install LLDB, and if the other experimental step relies on LLDB, the capability cannot be considered to have been completed.
+6. **Old S 4  The reference grid lost/Same mirrors are comparable. We have to run..** Current MemTotal and zram It’s about the old records.  2.04  Double, glibc RPM release and kernel build It’s also a change; history  `mixed / 50% / high = 53.55%` ,  `medium-only / 50% / high = 50.60%`  It can only be kept as historical references, not as a direct mirror. S 3  S 4  Benchmarks.
 
-## 2. 通道时间线与原始输出
+## 2. Channel timeline and original output
 
-除把实际地址统一替换为 `<TEST_BOARD_IP>` 外，以下保留命令输出原文。`*_EXIT` 是 host 包装层在命令后记录的退出状态，不是板端输出。
+Except for the uniform replacement of the actual address with `<TEST_BOARD_IP>`, the following retention command is the original text. `*_EXIT` is the exit status recorded by the host packaging layer after the command, not the plate output.
 
-| Host 时间（CST） | 事件 | 结果 |
+|Host Time (CST)|Events|Result|
 |---|---|---|
-| 16:11:25 | ping 与 `/dev/tcp` 26101 探测 | 两项成功 |
-| 16:11:50 | 记录 SDB 版本，检查本机 26099 | SDB 4.2.25；无监听残留 |
-| 16:12:06 | 重启本机 SDB server，连接并枚举设备 | 连接成功，状态 `device` |
-| 16:12 后 | 依次执行三重身份门 | 三项通过 |
-| 16:12–16:19 | 只读采集环境、磁盘和能力位 | 完成 |
-| 16:19:21 | `sdb devices` 收尾复核 | 仍在线 |
+| 16:11:25 |Ping with `/dev/tcp` 26101 Detection|Two successs.|
+| 16:11:50 |Record SDB version, check this machine 26099|SDB 4.2.25; no listening residue|
+| 16:12:06 |Restart your own SDB server, connect and count the equipment|Connection successful, status `device`|
+|After 16:12|I'll do the triple-identity door in turn.|Three passes.|
+| 16:12–16:19 |Read-only collection environment, disk and capacity|Completed|
+| 16:19:21 |`sdb devices` Closure review|Still on the line.|
 
-### 2.1 网络探测
+### 2.1 Network Detection
 
 ```text
 $ ping -c 4 -W 2 <TEST_BOARD_IP>
@@ -50,7 +50,7 @@ $ timeout 3 bash -c 'exec 3<>/dev/tcp/<TEST_BOARD_IP>/26101; exec 3>&-; exec 3<&
 DEV_TCP_26101_EXIT=0
 ```
 
-### 2.2 本机 SDB 客户端与 26099
+### 2.2 Current SDB Client with 26099
 
 ```text
 $ sdb version
@@ -64,7 +64,7 @@ State Recv-Q Send-Q Local Address:Port Peer Address:PortProcess
 SS_26099_EXIT=0
 ```
 
-只有表头、没有监听行，因此操作前本机 26099 没有残留 SDB server 冲突。
+Only the watch, no wiretaps, so there is no SDB sserver conflict with the pre-operational 26099.
 
 ```text
 $ sdb kill-server
@@ -87,9 +87,9 @@ List of devices attached
 SDB_DEVICES_EXIT=0
 ```
 
-连接一次成功，因此没有触发“失败后限时 3 秒 banner 探测并停止”的分支。
+A connection was successfully made, so no branch was triggered "3 seconds to detect and stop " .
 
-收尾复核：
+End of review:
 
 ```text
 HOST_TIME=2026-08-31 16:19:21 +0800 (CST)
@@ -98,9 +98,9 @@ List of devices attached
 FINAL_SDB_DEVICES_EXIT=0
 ```
 
-## 3. 三重身份门
+## 3 . Triple ID door.
 
-### 3.1 硬门 A：kernel release 必须包含 `rpi4`
+### 3.1  Hard door. A:kernel release Must Contain  `rpi4`
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell uname -r
@@ -108,9 +108,9 @@ $ sdb -s <TEST_BOARD_IP>:26101 shell uname -r
 IDENTITY_A_EXIT=0
 ```
 
-判定：**PASS**，包含 `rpi4`。
+Decision:** PASS**, containing `rpi4`.
 
-### 3.2 硬门 B：架构必须严格为 `armv7l`
+### 3.2 Hard Door B: The structure must be strictly `armv7l`
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell uname -m
@@ -118,9 +118,9 @@ armv7l
 IDENTITY_B_EXIT=0
 ```
 
-判定：**PASS**，严格等于 `armv7l`。
+Find: ** PASS**, strictly equal to `armv7l`.
 
-### 3.3 镜像门 C：`/etc/os-release` 全文
+### 3.3 Mirror Gate C: `/etc/os-release` full text
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell cat /etc/os-release
@@ -135,9 +135,9 @@ BUILD_ID=tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l
 IDENTITY_C_EXIT=0
 ```
 
-判定：**PASS**。系统是 Tizen 11 Unified，BUILD_ID 明确属于 2026-08-14 的 unified toolchain headed armv7l 镜像。`/etc/os-release` 本身没有 `LLVM` 字面字段；LLVM 同源性需结合下述 GBS 配置判断，而不是从该文件单独推导。
+Decision: **PASS**. The system is Tizen 11 Unified, BUILD_ID explicitly belongs to 2026-08-14 with a mirror image of 7l. `/etc/os-release` does not itself have a `LLVM` text field; LLVM ' s homologity needs to be judged with the following GBS configuration, rather than being derived from the document.
 
-配置来源核对使用 sibling 工作区中的 `llvm_inline_development/config/gbs_llvm.conf`；当前 `glibc_optimization` 工作树自身没有 `config/` 目录。相关配置原文为：
+Configure source check using `llvm_inline_development/config/gbs_llvm.conf` in the sibling workspace; the current `glibc_optimization` work tree does not have a `config/` directory itself. The configuration is:
 
 ```ini
 [repo.base-standard]
@@ -147,31 +147,31 @@ url=https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Base-Toolchain/refere
 url=https://download.tizen.org/snapshots/TIZEN/Tizen/Tizen-Unified-Toolchain/reference/repos/standard/packages/
 ```
 
-## 4. 新镜像基线
+## 4. New mirror baseline
 
-| 类别 | 项目 | 新镜像实测 | 判断 |
+|Category|Item|New mirroring.|Decision|
 |---|---|---|---|
-| 系统 | kernel | `6.12.80-arm-rpi4-v7l #1 SMP Fri Aug 14 10:46:17 UTC 2026` | RPI4 armv7l |
-| 系统 | OS / BUILD_ID | Tizen 11 Unified / `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l` | LLVM unified 源族符合 |
-| glibc | RPM | `glibc-2.40-1.6.armv7l` | 主版本仍为 2.40，release 已变化 |
-| glibc | libc 输出 | GNU libc 2.40；GNU CC 14.2.0 | 与既有机制/编译器基线一致 |
-| glibc | Build 来源 | vendor `tizen`；distribution `Tizen-Base-Toolchain`；source RPM `glibc-2.40-1.6.src.rpm` | 与 GBS base-toolchain repo 一致 |
-| glibc | Build 元数据完整性 | `BUILDHOST=(none)`、`PACKAGER=(none)`、`BUILDTIME_EPOCH=0` | 镜像 RPM 未保留有效 build host/time；1970 显示只是 epoch 0，不是真实构建日 |
-| 内存 | MemTotal | `8,117,408 kB`（约 7.74 GiB） | 约为旧记录 2.04 倍 |
-| CPU | governor | cpu0–cpu3 全部 `schedutil` | 未修改 |
-| zram | disksize | `3,324,891,136 B`；`/proc/swaps` 为 `3,246,960 kB` | 约 3.10 GiB |
-| zram | 使用量 / `mm_stat` | Used `0 kB`；`4096 74 4096 0 4096 0 0 0 0` | 空闲，未施加压力 |
-| 时间 | 板端时间 | `Mon Aug 31 17:15:50 KST 2026` | 与 host CST 相差时区 1 小时 |
-| 运行态 | uptime / load | `up 3 days, 1:25`；load `0.27, 0.14, 0.10` | 仅记录，不据此做性能结论 |
-| 磁盘 | `/` | 2.9G 总量，1.2G 已用，1.8G 可用，41% | 足够容纳 `<50 MB` |
-| 磁盘 | `/opt` / `/hal` | 分别 1.3G / 207M 可用 | 足够容纳 `<50 MB` |
-| 磁盘 | `/opt/usr` | 112G 总量，111G 可用，1% | 容量非常充足 |
-| 权限 | 当前 shell 身份 | `uid=0(root)`，Smack context `User::Shell` | SDB 当前即为 root；本轮未执行 `sdb root on` |
-| 调试 | LLDB | RPM 未安装；PATH 中不存在 `lldb` | LLDB 能力未就绪 |
-| 调试 | yama | `/proc/sys/kernel/yama/ptrace_scope` 不存在 | 无该 sysctl 可记录值 |
-| ABI | loader / DSO | `/lib/ld-linux.so.3`、`libc.so.6`、`libpthread.so.0` 均存在 | 与本地 armv7l `alloc_bench` 的动态依赖匹配 |
+|System| kernel | `6.12.80-arm-rpi4-v7l #1 SMP Fri Aug 14 10:46:17 UTC 2026` | RPI4 armv7l |
+|System| OS / BUILD_ID | Tizen 11 Unified / `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l` |LLVM unfied source matching|
+| glibc | RPM | `glibc-2.40-1.6.armv7l` |The main version is still 2.40, change|
+| glibc |libc output| GNU libc 2.40. GNU CC 14.2.0 |Consistent with established mechanisms/depreciators baseline|
+| glibc |Build Source| vendor `tizen`. distribution `Tizen-Base-Toolchain`. source RPM `glibc-2.40-1.6.src.rpm` |Same as GBS base-toolchain repo|
+| glibc |Build metadata integrity| `BUILDHOST=(none)`, `PACKAGER=(none)`, `BUILDTIME_EPOCH=0` |Mirror RPM does not retain valid build host/time; 1970 shows only epoch 0 and not real build date|
+|Memory| MemTotal |`8,117,408 kB` (approximately 7.74 GiB)|About twice as many old records 2.04|
+| CPU | governor |cpu 0 – cpu 3 All `schedutil`|Unmodified|
+| zram | disksize |`3,324,891,136 B`; `/proc/swaps` is `3,246,960 kB`|3.10 GiB|
+| zram |Usage / `mm_stat`| Used `0 kB`. `4096 74 4096 0 4096 0 0 0 0` |Free. No pressure.|
+|Time|Board Time| `Mon Aug 31 17:15:50 KST 2026` |1 hours with host CST|
+|Run State| uptime / load | `up 3 days, 1:25`. load `0.27, 0.14, 0.10` |Records only, no performance conclusions based on this|
+|Disk| `/` |Total 2.9 G, 1.2 G is used, 1.8 G is available, 41 %|Enough for `<50 MB`|
+|Disk| `/opt` / `/hal` |1.3 G / 207 M available|Enough for `<50 MB`|
+|Disk| `/opt/usr` |112 G total, 111 G available, 1 %|It's very big.|
+|Permissions|Current shell identity| `uid=0(root)`, Smack context `User::Shell` |SDB is currently root; `sdb root on` is not implemented|
+|Debug| LLDB |RPM not installed; `lldb` does not exist in PATH|LLDB capability not in place|
+|Debug| yama |`/proc/sys/kernel/yama/ptrace_scope` does not exist|No sysctl to record value|
+| ABI | loader / DSO |`/lib/ld-linux.so.3`, `libc.so.6` and `libpthread.so.0` exist|Matchs the dynamic dependence of local armv 7 l `alloc_bench`|
 
-### 4.1 glibc 版本与构建原文
+### 4.1 glibc version and build original
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell rpm -q glibc
@@ -194,7 +194,7 @@ For bug reporting instructions, please see:
 LIBC_VERSION_EXIT=0
 ```
 
-最终采用的无转义 queryformat 原文：
+Queryformat:
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell "rpm -q --queryformat 'NAME=%{NAME};VERSION=%{VERSION};RELEASE=%{RELEASE};ARCH=%{ARCH};BUILDHOST=%{BUILDHOST};BUILDTIME_EPOCH=%{BUILDTIME};PACKAGER=%{PACKAGER};VENDOR=%{VENDOR};DISTRIBUTION=%{DISTRIBUTION};SOURCERPM=%{SOURCERPM}' glibc"
@@ -202,7 +202,7 @@ NAME=glibc;VERSION=2.40;RELEASE=1.6;ARCH=armv7l;BUILDHOST=(none);BUILDTIME_EPOCH
 RPM_BUILDINFO_QUOTED_EXIT=0
 ```
 
-采集时有两次 queryformat 引号/转义格式重试，均只读且没有产生板端文件。为保持审计完整性，原文如下：
+Queryformat quotations/transformations were re-tested twice at the time of collection, both read only and without creating a panel file. To maintain the audit integrity, the text reads as follows:
 
 ```text
 NAME=glibcnVERSION=2.40nRELEASE=1.6nARCH=armv7lnBUILDHOST=(none)nBUILDTIME=Thu Jan  1 09:00:00 1970nPACKAGER=(none)nVENDOR=tizennDISTRIBUTION=Tizen-Base-ToolchainnSOURCERPM=glibc-2.40-1.6.src.rpmnRPM_BUILDINFO_EXIT=0
@@ -215,9 +215,9 @@ rpm: no arguments given for query
 RPM_BUILDINFO_RETRY_EXIT=0
 ```
 
-这里也暴露出本机 `sdb shell` 进程退出码不能可靠代表远端子命令退出码：第二次重试的远端命令明显失败，但 host 仍记录 0。后续实验必须同时检查结构化结果/DONE 标志，不能只看 `sdb` 自身退出码。
+It is also revealed that the exit code of the `sdb shell` process does not reliably represent the exit code of the remote sub-command: the remote command for the second re-test clearly failed, but the host still records 0. Subsequent experiments must also check the structured results/DONE markers, not just `sdb` itself.
 
-### 4.2 kernel、内存、CPU 与 zram 原文
+### 4.2 Kernel, Memory, CPU and zram Original
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell uname -a
@@ -261,7 +261,7 @@ $ sdb -s <TEST_BOARD_IP>:26101 shell uptime
 UPTIME_EXIT=0
 ```
 
-### 4.3 磁盘原文与容量判断
+### 4.3 Original disk and volume judgement
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell df -h
@@ -285,9 +285,9 @@ tmpfs                 793M     0  793M   0% /run/user/5001
 DF_H_EXIT=0
 ```
 
-容量判断：本地候选 `alloc_bench.armv7l` 只有 176,680 B；即使把 S2/S3 的 JSON、每阶段 `malloc_info` XML 和日志全部计入，协议预估仍 `<50 MB`。根分区可用 1.8G，约为需求上限的 36 倍；`/opt/usr` 可用 111G。因此当前不存在磁盘容量阻塞。由于本轮禁止板端写入，没有用实际落盘测试验证目录权限，也没有创建结果目录。
+Capacity judgement: local candidate  `alloc_bench.armv7l`  Only  176,680 B . Even if it’s... S 2 /S 3  JSON, Each stage  `malloc_info`  XML All logs are included, protocols are still estimated  `<50 MB` .Root partition available  1.8 G, About the maximum demand  36  Double.  `/opt/usr`  Available  111 G.So there is no disk capacity block. Because of writing to the end of this panel, no actual drop-down test permissions are used to verify the directory, and no result directory is created..
 
-### 4.4 用户、LLDB、ptrace 与 ABI 原文
+### 4.4 Users, LLDB, ptrace and ABI original
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell id
@@ -309,7 +309,7 @@ LLDB_NOT_FOUND_IN_PATH
 COMMAND_V_LLDB_EXIT=0
 ```
 
-`which` 本身不存在，因此用 POSIX shell 的 `command -v` 完成了 PATH 复核。`rpm` 原文和 `command -v` 一致表明 LLDB 未就绪；不能被 SDB 包装层的 0 退出码误导。
+`which` does not exist per se, and therefore the PATH review was completed using `command -v` of POSIX Shell. `rpm` and `command -v` consistently indicate that LLDB is not ready; it cannot be misled by 0 exit codes of the SDB packaging layer.
 
 ```text
 $ sdb -s <TEST_BOARD_IP>:26101 shell "if [ -e /proc/sys/kernel/yama/ptrace_scope ]; then cat /proc/sys/kernel/yama/ptrace_scope; else printf 'ABSENT\\n'; fi"
@@ -317,7 +317,7 @@ ABSENT
 PTRACE_SCOPE_EXIT=0
 ```
 
-本地候选二进制的动态依赖与板端现有路径复核：
+The dynamic dependence of local binary candidates and the review of existing paths at the tip of the table:
 
 ```text
 $ readelf -d temp/sync_20260831/validation/alloc_bench/alloc_bench.armv7l | rg 'NEEDED'
@@ -331,52 +331,54 @@ $ sdb -s <TEST_BOARD_IP>:26101 shell ls -l /lib/ld-linux.so.3 /lib/libc.so.6 /li
 ABI_PATHS_EXIT=0
 ```
 
-这只是静态依赖路径检查；本轮没有把候选二进制推到板上，也没有执行它。
+This is a static path check; the round did not push the candidate binary onto the board and did not implement it.
 
-## 5. 与 2026-08-14 前旧镜像记录的差异
+## 5 . and  2026-08-14  Differences in previous mirror records
 
-旧值取自 2026-08-12/13 的同类 RPI4 Tizen Unified LLVM 板记录，主要依据 `docs/l6_ui_release_phase.md`、`docs/l6_applicability_curve.md` 和 `docs/rpi4_graphics_install.md`。IP 不参与身份或同板判断；旧 BUILD_ID 继续使用既有脱敏名 `<TEST_IMAGE_B>`。
+Old value from  2026-08-12/13  The same kind. RPI 4  Tizen Unified LLVM Board records, main basis  `docs/l6_ui_release_phase.md` ,  `docs/l6_applicability_curve.md`  and  `docs/rpi4_graphics_install.md` .IP Not involved in identity or peer judgement; old  BUILD_ID  Continue to use existing de-sensitization names  `<TEST_IMAGE_B>` .
 
-| 项目 | 旧镜像记录（2026-08-14 前） | 新镜像（本轮） | 差异与影响 |
+|Item|Old Mirror Record (before 2026-08-14)|New Mirror (Current Round)|Variance and impact|
 |---|---|---|---|
-| 身份硬门 | RPI4；`armv7l`；Tizen 11 Unified | 相同三项 | 设备类别一致 |
-| kernel | `6.12.80-arm-rpi4-v7l`，Jul 28 build | 同 release，Aug 14 build | kernel 包构建已更新 |
-| BUILD_ID | `<TEST_IMAGE_B>` | `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l` | 镜像构建不同 |
-| glibc RPM | `glibc-2.40-2.8.armv7l` | `glibc-2.40-1.6.armv7l` | 主版本相同，RPM release 不同；不能称为相同二进制基线 |
-| libc 编译器 | GNU CC 14.2.0 | GNU CC 14.2.0 | 相同 |
-| MemTotal | `3,976,480 kB` | `8,117,408 kB` | 新值约 2.04 倍；实体板/内存配置不能假定相同 |
-| governor（静置基线） | cpu0–3 均 `schedutil` | cpu0–3 均 `schedutil` | 相同；历史 53.55%/50.60% 正式格则是在 `performance` 下取得 |
-| zram disksize | `1,590,588 kB` | `3,246,960 kB` | 新值约 2.04 倍 |
-| zram Used | `0 kB` | `0 kB` | 相同 |
-| zram `mm_stat` 起始值 | `4096 74 4096`（其余未在摘要记录） | `4096 74 4096 0 4096 0 0 0 0` | 已知前三项相同 |
-| rootfs | 2.9G 总量，约 1.6G 可用 | 2.9G 总量，1.8G 可用 | 新镜像余量略大；两者都足够 `<50 MB` |
-| 系统 LLDB | 旧实验使用临时 LLDB 22.1.8，不是系统常驻能力 | RPM/PATH 均无 LLDB | 当前仍不能假定 LLDB 可用 |
-| yama `ptrace_scope` | 旧摘要未记录 | 文件不存在 | 只能记录本轮事实 |
+|I've got a hard-on.| RPI4. `armv7l`. Tizen 11 Unified |The same three.|Aligning equipment categories|
+| kernel | `6.12.80-arm-rpi4-v7l`, Jul 28 build |And again, Aug 14 built|kennel package builder updated|
+| BUILD_ID | `<TEST_IMAGE_B>` | `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l` |Mirror construction is different.|
+| glibc RPM | `glibc-2.40-2.8.armv7l` | `glibc-2.40-1.6.armv7l` |Same main version, different RPM release; not called the same binary baseline|
+|Libc compiler| GNU CC 14.2.0 | GNU CC 14.2.0 |Same|
+| MemTotal | `3,976,480 kB` | `8,117,408 kB` |New value approximately 2.04 times; physical panels/RAM configurations cannot be assumed to be the same|
+|governor (still baseline)|cpu 0 - 3 All `schedutil`|cpu 0 - 3 All `schedutil`|Same;historical 53.55 %/ 50.60 % Formal cell obtained under `performance`|
+| zram disksize | `1,590,588 kB` | `3,246,960 kB` |New value approximately 2.04 times|
+| zram Used | `0 kB` | `0 kB` |Same|
+|zram `mm_stat` start value|`4096 74 4096` (the rest is not in summary record)| `4096 74 4096 0 4096 0 0 0 0` |The first three are known to be the same|
+| rootfs |Total 2.9 G, approximately 1.6 G available|Total 2.9G, 1.8G available|The new mirror is slightly larger; both are enough `<50 MB`|
+|System LLDB|The old experiment uses a temporary LLDB 22.1.8, not a system resident|RPM/PATH None LLDB|The LLDB is not currently available|
+| yama `ptrace_scope` |Old summary not recorded|File does not exist|This is the only way to record the facts.|
 
-## 6. 对后续 S2/S3/S4 的明确判断
+## 6. Clear judgement on follow-up S 2 / S 3 / S 4
 
-### 6.1 glibc 基线与 S2/S3
+### 6.1 glibc baseline and S 2/S 3
 
-**判断 A：机制版本一致，包构建不一致；S2/S3 的环境门已通过，可在下一次获准执行的窗口直接开跑。**
+** Judgement A: Mechanism version consistent, package construction inconsistent; S 2/S 3 environmental door passed and can run directly through the next window approved for implementation**.
 
-- 状态报告 §2.5 的既有结论基于 glibc 2.40；本轮 `/lib/libc.so.6` 与 RPM 都确认仍是 2.40。因此从 malloc 机制版本看，S2/S3 不需要先做 2.41 迁移重验。
-- 新 RPM 是 `2.40-1.6`，旧 RPM 是 `2.40-2.8`，所以新 S2/S3 必须作为新镜像实验批次，不得与旧批次混写成相同 build 的重复样本。
-- 状态报告 §2.5 的两个 2.41 影响项本轮**未触发**：`e2436d6f5a`（free 的小 chunk 改走 smallbin）与 `226e3b0a41`（calloc 增加 tcache 路径）只在升级到 2.41+ 时要求重验 R13 与 R11/L4。
-- armv7l loader、`libpthread.so.0`、`libc.so.6` 存在，根分区空间充足；当前 S2/S3 的自包含 `alloc_bench` 不要求 LLDB。正式运行前仍应按实验协议锁定候选二进制 SHA-256、记录 governor，并在结束后清理板端产物；这些动作不属于本轮只读授权。
+- § 2.5 's established findings are based on glibc 2.40; both `/lib/libc.so.6` and RPM confirm that this round is still 2.40. Thus, from the version of the malloc mechanism, S 2/S 3 does not need to undergo a 2.41 migration retest.
+- The new RPM is `2.40-1.6`, the old RPM is `2.40-2.8`, so the new S 2/S 3 must be part of the new mirror experiment and not be transcribed as a duplicate sample of the old batch.
+- Status report § 2.5  Two.  2.41  Impact round**Not Triggered**: `e2436d6f5a` (free Small chunk Change. smallbin)and  `226e3b0a41` (calloc Increase tcache Path) only upgrade to  2.41 + Retesting is requested R 13  and R 11 /L 4 .
+- Ardmv 7 l loader, `libpthread.so.0`, `libc.so.6` exists and the root area is adequate; the current S 2/S 3 contains `alloc_bench` and does not require LLDB. The candidate binary SHA-256 should be locked in the laboratory agreement until it is fully operational.
 
-### 6.2 历史瞬时释放值与 S4
+### 6.2 Historical Release Value and S 4
 
-**判断 B：历史瞬时释放参考值已经失去同板/同镜像可比性，S4 必须在新镜像补跑参考格。**
+** Judgement B: The historical instant release reference values have been lost in similitude/simular comparability, and S 4 must run the new mirror reference grid.**
 
-- 历史参考：`mixed / 50% / high = 53.55%`；`medium-only / 50% / high = 50.60%`。
-- 新镜像同时变化了 BUILD_ID、kernel build、glibc RPM release、MemTotal 和 zram 容量；其中 RAM/zram 约 2.04 倍的差异尤其不能视为轻微噪声。
-- 三重身份门只能证明这是 RPI4 armv7l Tizen Unified 目标类别，不能证明它就是旧记录的同一实体板；IP 明确不用于这一判断。
-- 因此 S4 应在本轮新镜像上，用与 S2/S3 相同的二进制、governor、线程数、seed、live-set、release 比例/顺序和 touch 口径，至少补跑 `mixed / 50% / high` 与 `medium-only / 50% / high` 的瞬时释放参考格，再与渐进释放/trim 时机格做同批次派生。旧 53.55% / 50.60% 只作历史 sanity range，不作为通过阈值或同板复现值。
+- Historical references: `mixed / 50% / high = 53.55%`; `medium-only / 50% / high = 50.60%`.
+- The new mirrors have also changed BUILD_ID, kernel build, glibc RPM capacity, MemTotal and Zram capacity; the difference between RAM/zram, approximately 2.04, in particular, cannot be considered as minor noise.
+- The tri-identity door can only prove that this is the RPI 4 armv 7 l Tizen Unified, and that it is the same physical board as the old record; IP is clearly not used for this determination.
+- And so... S 4  Should be on this new round of mirrors, use S 2 /S 3  Same binary, governor, Threads, seed, live-set, release Percentage/Order and touch Caliber, at least run.  `mixed / 50% / high`  and  `medium-only / 50% / high`  The instant release of reference cells, and then the gradual release of the/trim Time is the same. Old.  53.55 % /  50.60 % It’s history. sanity range, Inaction to pass the threshold or present value of the compound.
 
-## 7. 本轮边界复核
+## 7 .
 
-- 没有执行 `sdb root on`；`id` 显示的 root 是当前 SDB shell 既有状态。
-- 没有执行 `sdb push`、重定向到板端文件、`tee`、包管理写操作、配置写操作或删除操作。
-- 没有执行 `alloc_bench`、LLDB、压力工具或应用负载。
-- `/dev/tcp` 只建立并关闭连接；SDB 连接成功，因此没有发送 banner 探测数据。
-- 所有板端命令仅读取 kernel/sysfs/procfs、RPM 数据库、现有动态库元数据或文件系统容量；板上没有产生临时文件。
+- No `sdb root on` executed; `id` displays root as the current SDB shell status.
+- No `sdb push`, re-direction to panel file, `tee`, package management writing, configuration writing or deletion operations are performed.
+- No `alloc_bench`, LLDB, pressure tools or application loads are implemented.
+- `/dev/tcp` creates and closes connections only; the SDB connection is successful and therefore no Banner detection data is sent.
+- All board-end commands read only kennel/sysfs/procfs, RPM database, existing dynamic library metadata or file system capacity; no temporary files are generated on the board.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/board_baseline_llvm_image_20260831.md)

@@ -78,5 +78,5 @@
     "incomplete_or_inconsistent_cell": "STOP all later stages, no repeat for favorable numbers",
     "cleanup": "restore all four governors schedutil, verify no own process/workdir/package/archive residue; never delete other users' artifacts"
   },
-  "claim_boundary": "测试板合成/官方工具负载量级，不等于产品收益；G4 常驻同一 PID 三次非独立重启；采样握手增加相位间观测间隙，不计入 trim 调用或 gst 业务计时。"
+  "claim_boundary": "Test panel synthesis/Official tool loads, not equal to product returns;G4 Same as usual PID Three non-independent restarts; sample handshakes add phase-to-phase observations gap, not included trim Call or call gst Business timer."
 }

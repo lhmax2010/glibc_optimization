@@ -2,24 +2,24 @@
 
 # alloc_bench v1.1 implementation report
 
-## 1. 交付清单
+## 1. Delivery list
 
-- `bench/alloc_bench/alloc_bench.c`: schema 升级到 `alloc_bench_v1_1`；新增 `burst-free-small`、`unsorted-drain`；实现 `--touch-full`、默认 >=128 KiB 全量触碰、周期 RSS 采样、`--idle-release`、`--stagger-churn`。
-- `bench/alloc_bench/selftest.sh`: 扩展 A1-A9；A6/A7 打印实测值和阈值。
-- `bench/alloc_bench/README.md`: 更新六档 profile 参数表、v1.1 CLI、新触碰策略、周期采样和 idle-release 字段。
-- `bench/alloc_bench/Makefile`: 未改动；现有 `host`、`host-asan`、`armv7l` 目标继续使用。
+- `bench/alloc_bench/alloc_bench.c`: schema upgrade to `alloc_bench_v1_1`; add `burst-free-small`, `unsorted-drain`; achieve `--touch-full`, default > = 128 KiB full-scale touch, periodic RSS sampling, `--idle-release`, `--stagger-churn`.
+- `bench/alloc_bench/selftest.sh`: Extension of A 1 - A 9; A 6 / A 7 print-outs and thresholds.
+- `bench/alloc_bench/README.md`: Update the six-storey profile parameter table, v 1.1 CLI, new touch strategy, periodic sampling and idle-release field.
+- `bench/alloc_bench/Makefile`: No change; existing `host`, `host-asan`, `armv7l` targets continue to be used.
 
-## 2. 验收门执行原文
+## 2. Receiving and Inspection Gate Executing Original
 
 ### selftest.sh A1-A9
 
-命令：
+Command:
 
 ```text
 bench/alloc_bench/selftest.sh > /tmp/alloc_bench_v11_impl_logs/selftest.out 2>&1; echo SELFTEST_RC=$?
 ```
 
-输出：
+Output:
 
 ```text
 SELFTEST_RC=1
@@ -43,13 +43,13 @@ PASS A9 v1 profile old-field compatibility
 SUMMARY PASS=9 FAIL=1
 ```
 
-A6 实测：`A6_FAST_BYTES=51424 EXPECTED_BYTES=40960 THRESHOLD_BYTES=20480`。
+A 6 Test: `A6_FAST_BYTES=51424 EXPECTED_BYTES=40960 THRESHOLD_BYTES=20480`.
 
-A7 实测：`A7_RECLAIMED_KB=68.0 THEORETICAL_RELEASE_KB=25123.8 THRESHOLD_KB=7537.2`，未达阈值；见偏差清单。
+A 7 measure: `A7_RECLAIMED_KB=68.0 THEORETICAL_RELEASE_KB=25123.8 THRESHOLD_KB=7537.2`, not meeting threshold; see list of deviations.
 
-### host-asan 六档短跑
+### Six-sprinter.
 
-参数：`--threads 4 --seed 20260709 --warmup 1 --duration 5 --idle 2`，每档 `env -u GLIBC_TUNABLES ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1`。
+Parameters: `--threads 4 --seed 20260709 --warmup 1 --duration 5 --idle 2`, each set `env -u GLIBC_TUNABLES ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1`.
 
 ```text
 PASS small-churn
@@ -69,23 +69,23 @@ burst-free-small: stderr_bytes=0
 unsorted-drain: stderr_bytes=0
 ```
 
-### A5 armv7l file 检查
+### A 5 armv 7 l file check
 
-命令：
+Command:
 
 ```text
 make -C bench/alloc_bench armv7l && file bench/alloc_bench/alloc_bench.armv7l
 ```
 
-输出：
+Output:
 
 ```text
 bench/alloc_bench/alloc_bench.armv7l: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.3, BuildID[sha1]=66ce889448d589857ddfb52b97a011efcb7dbf2b, for GNU/Linux 3.2.0, with debug_info, not stripped
 ```
 
-### A9 静态旧字段对照
+### A 9 Static Old Field Contrast
 
-对照对象：`docs/alloc_bench_impl_report.md` 的 v1 四档 JSON vs 本次 v1.1 四档 `seed=20260708` 短跑 JSON；吞吐/延迟/RSS 等运行值按规格豁免。
+Contrast Object: `docs/alloc_bench_impl_report.md`  v 1  Fourth. JSON vs This time. v 1.1  Fourth.  `seed=20260708`  Sprinting. JSON. Swallow./Delay/RSS Equivalent operational value exempted by specification.
 
 ```text
 small-churn: static_old_field_mismatches=0
@@ -95,14 +95,14 @@ thread-churn: static_old_field_mismatches=0
 large-transient note: touch_policy changed to ge128k_full_else_edge64 in v1.1; dynamic throughput/RSS fields intentionally not compared
 ```
 
-## 3. 偏差清单
+## 3. List of deviations
 
-- A7 未通过：在 host glibc C0 下，`mixed --idle-release 50` 释放 live pool 后未自动归还足够 RSS。selftest 实测回收 `68.0 KiB`，阈值 `7537.2 KiB`。实现没有加入 `malloc_trim(0)` 或其他主动回收，因为这会污染后续 L3/trim_threshold 自动回收实验的语义。
-- 其余 Δ1-Δ6 实现完成；A1-A6/A8/A9 通过。
+- A 7  Not adopted: in the host glibc C 0  Down,  `mixed --idle-release 50`  release live pool Not automatically returned enough RSS.selftest Measure recovery  `68.0 KiB` , Threshold  `7537.2 KiB` .Realization Not Joined  `malloc_trim(0)`  Or other active recycling because it will contaminate the follow-up L 3 / trim_threshold  Autorecover semantics of experiments.
+- The remaining 1 - 6 was completed; A 1 - A 6 / A 8 / A 9 was adopted.
 
-## 4. 六档 host C0 JSON 回显
+## 4 . - Six. host C 0  JSON Revert
 
-统一参数：`env -u GLIBC_TUNABLES bench/alloc_bench/alloc_bench.host --threads 4 --seed 20260709 --warmup 1 --duration 5 --idle 2 --outdir /tmp/alloc_bench_v11_impl_logs/host_c0/<profile>`。
+Unified parameter: `env -u GLIBC_TUNABLES bench/alloc_bench/alloc_bench.host --threads 4 --seed 20260709 --warmup 1 --duration 5 --idle 2 --outdir /tmp/alloc_bench_v11_impl_logs/host_c0/<profile>`.
 
 ### small-churn
 
@@ -140,7 +140,7 @@ large-transient note: touch_policy changed to ge128k_full_else_edge64 in v1.1; d
 {"schema":"alloc_bench_v1_1","profile":"unsorted-drain","mode":"duration","threads":4,"seed":20260709,"warmup_s":1.000000,"duration_s":5.000000,"idle_s":2.000000,"ops_per_thread":0,"live_set_per_thread":4096,"churn_period_ms":2000,"stagger_churn":false,"large_period_ops":100,"large_hold_ops":100,"burst_size":2048,"burst_hold_ops":4096,"unsorted_batch":4096,"background_live_ops":1,"background_phase_ops":8,"idle_release_pct":0,"avg_size_bytes":6280.960,"theoretical_live_kb":100495.360,"touch_policy":"ge128k_full_else_edge64","histogram":[{"size":16,"weight":8},{"size":64,"weight":12},{"size":256,"weight":18},{"size":1024,"weight":24},{"size":4096,"weight":18},{"size":16384,"weight":12},{"size":32768,"weight":6},{"size":65536,"weight":2}],"measure_elapsed_s":5.000584199,"measure_ops":368955196,"throughput_ops_per_s":73782418.477,"thread_ops":[91637606,92661631,91515433,93140526],"thread_size_hash":["ae108b825be4c861","1d8a022ac35b269d","cfa8bb65f4bf09eb","35195b96259be812"],"op_hash_fn":"fnv1a64_size_sequence","latency_ns":{"sample_every":64,"samples":3715197,"p50":110,"p99":676,"bucket_bounds":[100,120,143,172,205,246,294,352,422,505,604,723,866,1037,1241,1486,1778,2129,2548,3051,3652,4371,5233,6264,7499,8977,10746,12864,15399,18434,22067,26416,31623,37855,45316,54247,64938,77737,93057,111397,133352,159634,191095,228757,273842,327812,392419,469759,562341,673170,805842,964662,1154782,1382372,1654817,1980957,2371374,2838736,3398208,4067944,4869675,5829415,6978306,8353625,10000000],"hist":[3538039,51203,25819,14256,10732,8419,7600,6719,6086,5937,5332,4934,4434,3511,2978,2525,1584,939,517,245,96,179,442,307,947,7192,4143,82,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"memory":{"measure_rss_kb_samples":[138484,138484,138484],"measure_pss_kb_samples":[136805,136805,136805],"measure_rss_kb_median":138484,"measure_pss_kb_median":136805,"measure_rss_kb_p50":138032,"measure_rss_kb_p95":138032,"measure_rss_kb_max":138520,"measure_rss_kb_n_samples":2,"measure_rss_kb_sample_failures":0,"idle_release_pct":0,"idle_rss_kb_after_release":138484,"idle_pss_kb_after_release":136805,"idle_rss_kb":138548,"idle_pss_kb":136869,"vmhwm_kb":139176,"malloc_info_measure":"/tmp/alloc_bench_v11_impl_logs/host_c0/unsorted-drain/malloc_info_unsorted-drain_307143_measure.xml","malloc_info_idle":"/tmp/alloc_bench_v11_impl_logs/host_c0/unsorted-drain/malloc_info_unsorted-drain_307143_idle.xml"}}
 ```
 
-### burst-free-small malloc_info fastbin 摘录
+### curst-free-small malloc_info fastbin extract
 
 Summary: `fast_last=210016 bytes`, `unsorted_sum=308 bytes`.
 
@@ -164,7 +164,7 @@ Summary: `fast_last=210016 bytes`, `unsorted_sum=308 bytes`.
 96:<total type="mmap" count="0" size="0"/>
 ```
 
-### unsorted-drain malloc_info unsorted/rest 摘录
+### Unsorted-drain malloc_info unsorted/rest extract
 
 Summary: `fast_last=0 bytes`, `rest_last=26665016 bytes`, `unsorted_sum=450516 bytes`.
 
@@ -188,9 +188,11 @@ Summary: `fast_last=0 bytes`, `rest_last=26665016 bytes`, `unsorted_sum=450516 b
 473:<total type="mmap" count="0" size="0"/>
 ```
 
-## 5. 已知限制
+## 5. Known limits
 
-- A7 当前揭示 host C0 自动 trim 行为不足，报告为偏差而非绕过；Batch 2.5 若要观测 L3，仍应在板上用 GLIBC_TUNABLES 对照而不是依赖 host C0 自回收。
-- `large-transient` 的默认触碰策略按 v1.1 变更为 >=128 KiB 全量触碰，因此与 v1 的绝对吞吐/RSS 不可直接数值对比；A9 只比较旧静态语义字段。
-- 周期 RSS 采样在很短的 `--ops-per-thread` 运行中可能为 0 个样本；正式 duration 模式本次六档短跑均产生 `measure_rss_kb_n_samples=2`。
-- host 与 armv7l 的 allocator、时钟、CPU 和页回收行为不同；本任务未上板。
+- A 7  Current Disclosure host C 0  Automatic trim Inadequate behaviour, reported deviations, not bypasses. Batch  2.5  If you want to observe, L 3 , It should still be on the board.  GLIBC_TUNABLES  Against, not dependent. host C 0  Self-Recovery.
+- `large-transient`  Default touch policy press v 1.1  Change to >= 128 KiB  Full touch, therefore, with v 1  It’s absolutely disgusting./RSS Non-direct value comparison. A 9  Only compare old static semantic fields.
+- Cycle RSS The sample is short.  `--ops-per-thread`  Runn Possible  0  Samples;official duration The mode is now generated by the sixth-stage sprint.  `measure_rss_kb_n_samples=2` .
+- Most is different from allocator, clock, CPU and page recovery for armv 7l; this task is not on board.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/alloc_bench_v11_impl_report.md)

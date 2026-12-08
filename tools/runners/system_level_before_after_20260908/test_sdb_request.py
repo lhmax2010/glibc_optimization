@@ -50,7 +50,7 @@ class RequestByteBudget(unittest.TestCase):
         self.assertEqual(request.check_request(""), 6)
 
     def test_utf8_uses_bytes_not_codepoints_at_boundary(self):
-        for token in ("中", "é", "🙂"):
+        for token in ("\u4e2d", "é", "🙂"):
             with self.subTest(token=token):
                 count, remainder = divmod(request.MAX_SERVICE_BYTES - 6, len(token.encode("utf-8")))
                 body = token * count + "x" * remainder
@@ -70,7 +70,7 @@ class RequestByteBudget(unittest.TestCase):
                     request.check_request(request.framed(label, command + "x"))
 
     def test_invalid_marker_labels_never_construct_shell_requests(self):
-        for label in ("", "name;exit", "name\n", "$(id)", "空白", "a b", "'quoted'"):
+        for label in ("", "name;exit", "name\n", "$(id)", "\u7a7a\u767d", "a b", "'quoted'"):
             with self.subTest(label=label), self.assertRaisesRegex(ValueError, "invalid remote marker label"):
                 request.framed(label, "true")
 
@@ -113,7 +113,7 @@ class RequestByteBudget(unittest.TestCase):
             self.assertEqual(obj.remote(label, command), "fixture payload")
             self.assertEqual(run.call_args.args[0][-1], request.framed(label, command))
             self.assertEqual(request.check_request(run.call_args.args[0][-1]), request.MAX_SERVICE_BYTES)
-        for extra in ("x", "中"):
+        for extra in ("x", "\u4e2d"):
             with self.subTest(extra=extra), mock.patch.object(preflight.subprocess, "run") as run, \
                  contextlib.redirect_stdout(io.StringIO()):
                 with self.assertRaisesRegex(ValueError, "not sent"):
@@ -125,7 +125,7 @@ class RequestByteBudget(unittest.TestCase):
                 obj.remote(label, "true")
 
     def test_residue_batching_preserves_utf8_paths_order_and_label_offsets(self):
-        paths = ["/fixture/目录/%04d_" % n + "é" * 80 for n in range(80)]
+        paths = ["/fixture/\u76ee\u5f55/%04d_" % n + "é" * 80 for n in range(80)]
         batches = request.residue_batches(paths)
         self.assertGreater(len(batches), 1)
         flattened, offset = [], 0
@@ -186,7 +186,7 @@ class RequestByteBudget(unittest.TestCase):
         if not shell:
             self.skipTest("optional literal-path shell integration requires executable sh")
         files = [self.root / name for name in ("space name", "single'quote", 'double"quote',
-                 "$(printf INJECTED)", "`printf INJECTED`", "semi;colon", "中文路径", "back\\slash")]
+                 "$(printf INJECTED)", "`printf INJECTED`", "semi;colon", "\u4e2d\u6587\u8def\u5f84", "back\\slash")]
         for path in files:
             path.write_text("host fixture only\n")
         paths = [str(path) for path in files]

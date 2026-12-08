@@ -2,107 +2,107 @@
 > sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is
 > intentionally public for reproducibility.
 
-# GStreamer 并发解码目标的 trim 回收与业务代价
+# GStreamer and decoding target trim recovery and business costs
 
-> **2026-09-03 验收语义修正：** §1.4 的 nearest-rank、三重复中位、none
-> `max−min` 离散带与严格 `>` 规则保持不变；workflow 只把“规则是否正确执行”作为
-> PASS/FAIL，所得 p99 方向改为 `REPORT_ONLY`。本批仍如实记录
-> `visible=false`，但该方向不是交付验收通过条件；若复跑得到 `visible=true`，须保留
-> 三重复原值、报告越过离散带的 margin，并作为批次业务代价发现上报。
+> ** 2026-09-03 Semantic Amendment: ** § 1.4, Nearest-rank, three-overt, none
+> `max−min` Discretion zone remains unchanged from the strict `>` rule; workfellow uses only “the correct implementation of the rule” as a means of
+> PASS/FAIL, p 99 is changed to `REPORT_ONLY`. This instalment is still recorded as such
+> `visible=false`, but this direction is not a condition for delivery and acceptance; if the `visible=true` runs again, it must be retained
+> Triple recovery values, reporting of cross-discretionary margins, and reported as batch operating costs.
 
-- 日期：2026-09-01
-- 板端：`<TEST_BOARD_IP>`（SDB/26101；禁止用地址判板）
-- 状态：规格已在建连前冻结；6 格执行、完整性、健康与现场恢复门全部完成
-- 目标：补齐 S4 遗留的真实多线程目标回收、再激活业务时延与全 arena 调用代价证据
+- Date: 2026-09-01
+- Boardend: `<TEST_BOARD_IP>` (SDB/ 26101; address panel prohibited)
+- Status: specification frozen before establishment; 6 enforcement, integrity, health and site restoration door complete
+- Target: Complete S 4 legacy of real multi-line target recovery, restarting operations with full arena call cost evidence
 
-## 1. 建连前冻结规格
+## 1. Freezing specifications before construction
 
-本节于 `2026-09-01T20:53:36+08:00`、仓库 `ceb4115` 基线上写定；写定时尚未建立
-本轮 SDB 连接。后续不得依据首轮结果调整参数、样本剔除、统计口径或判断阈值。
+This section is written on `2026-09-01T20:53:36+08:00`, warehouse `ceb4115` baseline; the time frame has not been established
+This round of SDB connections. Follow-up is not allowed to adjust parameters, sample removal, statistical calibration or judgement thresholds based on the first round results.
 
-### 1.1 目标、资产与构建
+### 1.1 Objectives, Assets and Construction
 
-- 目标：[`tools/gst_loop_decode/gst_loop_decode.c`](../tools/gst_loop_decode/gst_loop_decode.c)，
-  继续使用 `filesrc → qtdemux → queue → mpeg4videoparse → avdec_mpeg4 → fakesink`
-  的软解循环和 `PLAYING → NULL` 释放相位。
-- 媒体资产：沿用 `l6_gst_release_phase_20260811` 的 `small_320x240.mp4`，冻结
-  SHA-256 为 `3df34a234c69d51d543aed8d379aa0e18fe01839e20ac213a1b3061acb67f72d`；
-  资产只进入 `/opt/usr` 固定工作目录。
-- 本轮 instrumented 源码 SHA-256：
-  `4b00e4ad7fb38c5e51c772e1ba0d8a7d7eb44045d45ec34978317ecaae5d9552`；
-  ARMv7L 二进制 SHA-256：
-  `204d64f5d66419025d2d4c4af40c86a9fb5301bd6e7cde2d8cf9e5df5caf62e6`。
-- 分类器沿用 [`reclaim_probe`](../tools/reclaim_probe/reclaim_probe.c)，ARMv7L 二进制
-  SHA-256 为 `3b0703fd96dfde95a3287129208784f19f74b4929774fbde644b542e16e441e7`。
-- host 交叉构建固定使用同源 Tizen GCC `14.2.0`、`-std=c99 -O2 -g -Wall
-  -Wextra -Werror`，只链接 `libgstreamer-1.0.so.0`、`libgobject-2.0.so.0`、
-  `libglib-2.0.so.0`、pthread 与 libc。板上 `ldd`/smoke 是执行前硬门。
+- Target: [`tools/gst_loop_decode/gst_loop_decode.c`](../tools/gst_loop_decode/gst_loop_decode.c),
+  Continue with `filesrc → qtdemux → queue → mpeg4videoparse → avdec_mpeg4 → fakesink`
+  The soft cycle and `PLAYING → NULL` release phase.
+- Media assets: continuation  `l6_gst_release_phase_20260811`  `small_320x240.mp4` , Freeze
+  SHA-256 is `3df34a234c69d51d543aed8d379aa0e18fe01839e20ac213a1b3061acb67f72d`;
+  Assets are entered only in `/opt/usr` fixed work catalogues.
+- Current round insulated source SHA-256:
+  `4b00e4ad7fb38c5e51c772e1ba0d8a7d7eb44045d45ec34978317ecaae5d9552`.
+  ARMv 7 L binary SHA-256:
+  `204d64f5d66419025d2d4c4af40c86a9fb5301bd6e7cde2d8cf9e5df5caf62e6`.
+- Use [`reclaim_probe`](../tools/reclaim_probe/reclaim_probe.c), ARMv 7 L binary
+  SHA-256 is `3b0703fd96dfde95a3287129208784f19f74b4929774fbde644b542e16e441e7`.
+- Most cross-build fixed-use congener Tizen GCC `14.2.0`, `-std =c 99 -O2 -g -Wall
+  -Wextra -Werror `,  ` libgstreamer-1.0.so. 0 `, ` libgob subject-2.0.so. 0 ,
+  `libglib-2.0.so.0`, pthread and libc. `ldd`/smoke on board is the enforcement front hard door.
 
-### 1.2 冻结矩阵与顺序
+### 1.2 Freeze Matrix and Order
 
-| arm | 触发语义 | 重复 | 每重复循环 |
+| arm |Trigger semantics|Repeat|Every repeat cycle|
 |---|---|---:|---:|
-| `none` | 每轮 NULL 释放后只做同口径 pre/post 采集，不调用 trim | 3 | 51 |
-| `trim-at-loop-release` | 每轮 NULL 完成且 pre 采集结束后立即调用一次 `malloc_trim(0)` | 3 | 51 |
+| `none` |Each round of NULL releases only do pre/post collections, without calling trim| 3 | 51 |
+| `trim-at-loop-release` |NULL completed each round and pre called `malloc_trim(0)` once after collection| 3 | 51 |
 
-固定顺序为 `none-r1 → trim-r1 → trim-r2 → none-r2 → none-r3 → trim-r3`
-（ABBAAB），用于抵消单向温漂/时序漂移；禁止改成分臂整块执行。每轮参数固定为：
+Fixed order is `none-r1 → trim-r1 → trim-r2 → none-r2 → none-r3 → trim-r3`
+(ABBAAB) to offset single-way temperature drift/time-series drift; it is prohibited to re-engineer the whole arm. The parameters of each wheel are fixed as:
 
 ```text
 gst_loop_decode small_320x240.mp4 51 20 1 <arm> control-stdin
 ```
 
-第 1 轮是首次进入负控，完整保留但不进入业务代价主统计；主统计固定使用第 2–51 轮
-共 50 个“受上一轮 release/trim 影响的再激活”样本。每轮业务墙钟定义为本轮
-`PLAYING_REQUEST` 前到 `NULL_DONE` 后的单调时钟差，包含 PLAYING/NULL 状态切换与固定
-20 s PLAYING 窗口，不包含本轮 pre/post smaps 协调、trim 调用及 1 s valley。
+Round 1 is the first to enter negative control, fully maintained but not entered into business cost statistics; master statistics fixes the use of the 2 - 51
+A sample of 50 "reactivated by the last round/trim" is defined as the current round.
+`PLAYING_REQUEST` Single-telephone clock differential before `NULL_DONE`, including PLAYING/NULL state switching and fix
+20 s PLAYING window does not contain pre/post smaps coordination, trim call and 1 s valley for this round.
 
-### 1.3 冻结采集字段
+### 1.3 Freeze collection field
 
-每格必须同时取得：
+Each cell must have at the same time:
 
-- 51 轮 `business_elapsed_ns`，以及循环内 `minflt/majflt`；
-- 51 次 action 记录；trim 臂保存每次 `malloc_trim(0)` 返回值与 `elapsed_ns`，none
-  臂必须是未调用哨兵；
-- 每轮 release 的 pre/post `reclaim_probe profile` JSON，派生 glibc-heap PD 回收量；
-- bench 全程 1 s 外部序列，分类口径与 S2/S4 相同；
-- bench/sampler/controller 退出码与远端 `RC=0`、`DONE_*`；
-- 全轮前后 dmesg、zram `mm_stat`、swap、四核 governor 与时间记录。
+- 51 wheel `business_elapsed_ns`, and `minflt/majflt` in circulation;
+- 51 action record; trim arm saves every `malloc_trim(0)` return value with `elapsed_ns`, none
+  The arm must be uncalled;
+- Pre/post `reclaim_probe profile` JSON per round, derived glibc-head PD recovery;
+- Bench complete 1 s external sequences with the same class calibre as S 2/S 4;
+- Bench/ sampler/controller exit code and remote `RC=0`, `DONE_*`;
+- dmesg, zram `mm_stat`, swap, four cores governor and time logs.
 
-### 1.4 冻结统计量与判断规则
+### 1.4 Freeze statistics and judgement rules
 
-- 单重复业务墙钟的 p50/p95/p99 使用 nearest-rank：排序后取
-  `ceil(p × n)`，主样本 `n=50`；因此 p99 是该重复主样本的最大观测值，报告必须保留
-  这一有限样本限制。
-- 每个 arm 先报告三个重复各自的 p50/p95/p99，再报告三个重复统计量的中位数与
-  `max−min` 离散带。臂间差固定为 `median(trim) − median(none)`。
-- 业务代价可见性方向的固定合同计算规则：
-  `Δp99 = median(trim 三重复 p99) − median(none 三重复 p99)`；仅当
-  `Δp99 > max(none p99) − min(none p99)` 时判“可见”，否则判“未越过本批基线重复
-  离散带”。依据是先要求臂间位移严格大于同批 none 的 run-to-run 抖动；不使用结果后
-  选择的固定百分比门。交付验收只校验该计算是否正确执行，方向结果
-  `REPORT_ONLY`；该结果不是等价性或产品 SLA 证明。
-- trim 耗时报告 p50/p95/p99/max 和逐重复分布；回收报告每轮 kB、每重复中位及范围；
-  faults 报每轮和每重复汇总，majflt 必须单列。
-- 与历史 `48.9451% / 1.359375 MiB` 只做不同镜像、不同注入方式的相容性对照，不设
-  强制相等门。
+- P 50 / p 95 / p 99
+  `ceil(p × n)`, main sample `n=50`; therefore p 99 is the largest observation of this repeat master sample and the report must be retained
+  This limited sample is limited.
+- Each arm first reports three duplicates of its own p 50 / p 95 / p 99 and then the medians of the three duplicate statistics
+  `max−min` discrete band. The gap between arms is fixed at `median(trim) − median(none)`.
+- Rules for calculating fixed contracts in the direction of visibility of operational costs:
+  `Δp99 = median(trim  p99) − median(none  p99)`;only
+  `Δp99 > max(none p99) − min(none p99)` is "visible" when sentencing otherwise "not repeated beyond the baseline of this instalment"
+  Fragmented band. Based on run-to-run shaking first requiring arm interlocation to be more strict than none of the same batch; without using results
+  Select the fixed percentage door. The delivery acceptance check only if the calculation is correctly executed and the direction result
+  `REPORT_ONLY`; this result is not equivalent or SLA proof.
+- Time-consuming report p 50/p 95/p 99/max and duplicate distribution; kB per round, median and range per repetition of recovery report;
+  For each round and repeat, majflt must be presented separately.
+- And history.  `48.9451% / 1.359375 MiB`  Only a comparison of compatibility between mirrors and injections, no set
+  Force equal doors.
 
-### 1.5 身份、健康、空间与停止门
+### 1.5 Identity, Health, Space and Stop Doors
 
-- 身份/环境硬门同 S4 §1.1：kernel 含 `rpi4`、架构严格为 `armv7l`、BUILD_ID 为
-  `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l`、glibc 为
-  `glibc-2.40-1.6.armv7l`、MemTotal 在 S4 冻结带内。任一失败立即停止。
-- 工作目录固定为 `/opt/usr/glibc_memopt/gst_trim_cost_20260901`；根分区不放资产或结果。
-- 能力侦察只读。缺包时先取得候选包精确名称/版本/安装大小和依赖预算；只有预估安装后
-  根分区可用空间仍不少于 `1.2 GiB` 才允许安装。预算不足或无法形成可审计事务即停止，
-  不现场切换 ffmpeg 方案。
-- controller 只接受初始四核均为 `schedutil`，随后切到 `performance`；所有退出路径
-  恢复 `schedutil`。dmesg 增量必须零 OOM/LMK，zram 前后原值完整保留。
-- 拉回后必须逐文件 hash/size 校验并解析全部 JSON；随后才删除精确板端目录并复核不存在。
+- Identity/Environment Hard Door Same S 4  § 1.1 :kernel Ham  `rpi4` , The structure is strictly as  `armv7l` ,  BUILD_ID  is
+  `tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l`, glibc
+  `glibc-2.40-1.6.armv7l`, Memtotal in the S 4 freeze zone. Any failure immediately ceases.
+- The work directory is fixed to `/opt/usr/glibc_memopt/gst_trim_cost_20260901`; no assets or results are left in the root partition.
+- Capability detection read-only. The missing package is preceded by the exact name of the candidate package/version/installation size and dependent budget; only after installation is estimated
+  The root partition still has no less than space available  `1.2 GiB`  Only when installed.,
+  Do not switch the ffmpeg scheme.
+- Controller accepts only the initial four cores of `schedutil`, then cuts to `performance`; all exit paths
+  Restore `schedutil`. The dmesg increment must be complete with zero OOM/LMK, zram.
+- When pulled back, the file-by-document Hash/size verify and interpret all JSON; the precise plate end directory is then deleted and the non-existent review is reviewed.
 
-## 2. 能力侦察与安装记录
+## 2. Capability detection and installation records
 
-### 2.1 身份与环境门原文
+### 2.1 Original language of identity and environment
 
 ```text
 $ uname -r
@@ -138,22 +138,22 @@ RC=0
 DONE_MEMTOTAL
 ```
 
-三重身份门及环境未漂移门均通过。SDB 客户端为 `4.2.25`；连接与设备列表只以通道
-可达性证据使用，判板只依赖上述 kernel/arch/BUILD_ID 三项。
+The triple ID door and the environment are not drifted through. The SDB client is `4.2.25`; the list of connections and devices is used only in the channel
+Accessible evidence is used, and the panel relies on the three above-mentioned kernel/arch/BUILD_ID.
 
-### 2.2 GStreamer、插件与空间
+### 2.2 GStreamer, Plugins and Space
 
-`gst-launch-1.0` 与 `gst-inspect-1.0` 均可执行，版本均为 `1.24.11`。冻结 pipeline
-所需 element 与 RPM 归属如下：
+`gst-launch-1.0` and `gst-inspect-1.0` are both available. The version is `1.24.11`. Freezing page
+The required element and RPM belong to the following:
 
-| element | 插件文件 | 已安装 RPM |
+| element |Plugin Files|RPM installed|
 |---|---|---|
 | `filesrc` / `queue` / `fakesink` | `libgstcoreelements.so` | `gstreamer-1.24.11-38.armv7l` |
 | `qtdemux` | `libgstisomp4.so` | `gst-plugins-good-1.24.11-38.armv7l` |
 | `mpeg4videoparse` | `libgstvideoparsersbad.so` | `gst-plugins-bad-1.24.11-38.armv7l` |
 | `avdec_mpeg4` | `libgstlibav.so` | `gst-libav-1.24.11-38.armv7l` |
 
-| 已安装包 | 版本 | `rpm SIZE` (B) |
+|Installed Package|Version| `rpm SIZE` (B) |
 |---|---|---:|
 | `gstreamer` | `1.24.11-38.armv7l` | 1,975,188 |
 | `gstreamer-utils` | `1.24.11-38.armv7l` | 144,435 |
@@ -161,48 +161,48 @@ DONE_MEMTOTAL
 | `gst-plugins-bad` | `1.24.11-38.armv7l` | 3,718,818 |
 | `gst-libav` | `1.24.11-38.armv7l` | 206,683 |
 
-能力门时 `/` 可用 `1,832,374,272 B`（`1.8G`），`/opt/usr` 可用
-`118,190,792,704 B`（`111G`）。所有必需组件已经存在，故本轮**未安装任何包**；安装
-后空间预算没有被触发，卸载命令清单为“不适用”。板上缺少可选 `python3`/`jq`，不参与
-执行硬门；全部 JSON 在完整拉回后由 host Python 强制解析。
+`/` for capability door, `1,832,374,272 B` (`1.8G`), `/opt/usr`
+`118,190,792,704 B` (`111G`). All necessary components already exist and therefore no packages have been installed in this cycle**; installation
+The post-space budget was not triggered, and the unmounted list was "Not applicable". The board lacked an optional `python3` / `jq` and did not participate
+Execute the hard door; all JSONs are forced to resolve by host Python after full pull back.
 
-### 2.3 资产完整性
+### 2.3 Asset Integrity
 
-五个文件推入 `/opt/usr/glibc_memopt/gst_trim_cost_20260901/` 后逐项在板上重算
-SHA-256，均与 host 一致：bench、分类 probe、媒体资产三项分别为 §1.1 冻结值；远端
-controller 与 1 s sampler 分别为
-`12dc839c252402b5d3f9f1a303249ab6f4ecb65a9deef52d24c263b9d0a62478` 与
-`e1a72b57db9d6162e7fa21f9d9d9edc44b533e8a2ab250f56aee722e363a357f`。
+Five files are recalculated on the board after they are added to `/opt/usr/glibc_memopt/gst_trim_cost_20260901/`
+SHA-256, all in line with host: bench, class probe, media asset freeze value § 1.1; remote
+controller and  1  s sampler Both
+`12dc839c252402b5d3f9f1a303249ab6f4ecb65a9deef52d24c263b9d0a62478` with
+`e1a72b57db9d6162e7fa21f9d9d9edc44b533e8a2ab250f56aee722e363a357f`.
 
-执行后发现 controller 的附加 capture-meta `majflt` 使用了 POSIX sh 的 `$10`，实际得到
-`$1`（进程状态 `S`）加字面 `0`，因此本批 306 对、612 个附加值均为 `S0`。该字段不作为
-结果证据；目标内 `getrusage` 的逐循环 majflt 与外部 1 s `/proc/<pid>/stat` majflt 两条
-独立来源均完整。发布 harness 已机械修正为 `${10}`，当前 controller SHA-256 为
-`93fd3953739d88362bc3d4460cabbae8e411fc4f22367bac5a3657cecd74657c`；分析器要求本批
-`S0` 缺陷 306/306 对一致并将其显式写成 `NA`，不会伪造为零。
+After execution, Capture-meta `majflt` of controller used `$10` of POSIX sh, actually obtained
+`$1` (process status `S`) and literally `0`, so this instalment 306 and 612 added value are `S0`. The field is inactive
+Result evidence; cycle by cycle of `getrusage` within target majflt and external 1 s `/proc/<pid>/stat` majflt
+Independent source is complete. Releases a natural is mechanically amended to `${10}`, the current contact SHA-256 is
+`93fd3953739d88362bc3d4460cabbae8e411fc4f22367bac5a3657cecd74657c`;analyst requires this batch
+`S0` Impairment 306/306 is consistent and is written in a visible form as `NA`, which is not forged into zero.
 
-### 2.4 执行时间线
+### 2.4 Timeline
 
-| 阶段 | 原始结果 |
+|Phase|Original Results|
 |---|---|
 | controller start/end | `2026-09-01T22:04:54.048+09:00` → `23:53:25.836+09:00` |
-| governor | cpu0–3 `schedutil → performance → schedutil`，controller 与 host 复核均通过 |
-| `none-r1` | 51 cycle、51/51 pre/post JSON、1085 个 1 s 样本、bench/sampler `0/0` |
-| `trim-r1` | 51 cycle、51/51 pre/post JSON、1085 个 1 s 样本、bench/sampler `0/0` |
-| `trim-r2` | 51 cycle、51/51 pre/post JSON、1084 个 1 s 样本、bench/sampler `0/0` |
-| `none-r2` | 51 cycle、51/51 pre/post JSON、1085 个 1 s 样本、bench/sampler `0/0` |
-| `none-r3` | 51 cycle、51/51 pre/post JSON、1086 个 1 s 样本、bench/sampler `0/0` |
-| `trim-r3` | 51 cycle、51/51 pre/post JSON、1086 个 1 s 样本、bench/sampler `0/0` |
+| governor |cpu 0 – 3 `schedutil → performance → schedutil`, controller and host|
+| `none-r1` |51 cycle, 51/51 pre/post JSON, 1085 samples 1 s, bench/sampler `0/0`|
+| `trim-r1` |51 cycle, 51/51 pre/post JSON, 1085 samples 1 s, bench/sampler `0/0`|
+| `trim-r2` |51 cycle, 51/51 pre/post JSON, 1084 samples 1 s, bench/sampler `0/0`|
+| `none-r2` |51 cycle, 51/51 pre/post JSON, 1085 samples 1 s, bench/sampler `0/0`|
+| `none-r3` |51 cycle, 51/51 pre/post JSON, 1086 samples 1 s, bench/sampler `0/0`|
+| `trim-r3` |51 cycle, 51/51 pre/post JSON, 1086 samples 1 s, bench/sampler `0/0`|
 
-PLAYING 阶段的只读辅证快照为 `Threads: 8`、`task_count=8`、`RC=0/
-DONE_AUX_THREAD_SNAPSHOT`；它证明负载是多线程 pipeline，但不等价于测得 trim 调用瞬间
-仍有 8 个线程在业务临界区。
+PLAYING Phase read-only certificate snapshots are `Threads: 8`, `task_count=8`, `RC=0 /
+DONE_AUX_THREAD_SNAPSHOT '; it proves that the load is multi-wire pipeline, but not equal to trim call instant
+There are still 8 threads in the critical area of operations.
 
-## 3. 逐臂、逐重复结果
+## 3.
 
-精确派生见 [`repetitions.tsv`](../data/raw/gst_trim_cost_20260901/repetitions.tsv) 与
-[`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv)。下表每个分位仅用
-cycle 2–51 的 50 个固定合同业务样本；nearest-rank p99 因而就是该重复的最大观测值。
+Exactly speaking, see [`repetitions.tsv`](../data/raw/gst_trim_cost_20260901/repetitions.tsv) and
+[`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv). The following table only uses each fraction
+cycle 2 – 51 sample of 50 fixed contract operations; nearest-rank p 99 is thus the largest observation value repeated.
 
 | arm | rep | p50 (ms) | p95 (ms) | p99/max (ms) | min–max (ms) |
 |---|---:|---:|---:|---:|---:|
@@ -213,64 +213,64 @@ cycle 2–51 的 50 个固定合同业务样本；nearest-rank p99 因而就是�
 | trim | 2 | 20008.781192 | 20011.997933 | 20015.223136 | 20008.076062–20015.223136 |
 | trim | 3 | 20008.832895 | 20010.868544 | 20022.636748 | 20007.990469–20022.636748 |
 
-| 聚合统计 | none：三重复统计量中位 / range | trim：三重复统计量中位 / range | trim − none 中位 |
+|Aggregation Statistics|None: three median statistics / range|trim: 3 median repeat statistics / range|Trim - none|
 |---|---:|---:|---:|
 | p50 | 20006.962433 / 0.173927 ms | 20008.832895 / 0.090148 ms | +1.870462 ms |
 | p95 | 20011.546673 / 6.451573 ms | 20011.997933 / 3.728407 ms | +0.451260 ms |
 | p99 | 20016.408137 / **6.784167 ms** | 20022.636748 / 13.192204 ms | **+6.228611 ms** |
 
-固定合同规则要求 `Δp99 > 6.784167 ms`；实测 `6.228611 ms`，margin 为
-`0.555556 ms`，达到门槛的 `91.8%`，故
-[`comparison.json`](../data/raw/gst_trim_cost_20260901/comparison.json) 的正式裁决为
-`business_cost_visible=false`。方向按交付验收记 `REPORT_ONLY`；这只表示本批没有越过
-none 重复离散，不证明等价，也不外推为产品 SLA。作为灵敏度披露，同样规则若用于 p50，
-`+1.870462 ms > 0.173927 ms`，会判“可见”。
+Fixed contract rules require `Δp99 > 6.784167 ms`; `6.228611 ms`, margin is measured as
+`0.555556 ms`, the `91.8%` that meets the threshold, so
+[`comparison.json`](../data/raw/gst_trim_cost_20260901/comparison.json)'s official decision is
+`business_cost_visible=false`. In the delivery log `REPORT_ONLY`; this means only that the instalment has not been crossed
+None repeats separation, does not prove the equivalent, and does not extrapolate to the product SLA. The same rule is disclosed as sensitivity if it is used at p 50,
+`+1.870462 ms > 0.173927 ms`, which will read " Visible".
 
-## 4. trim 并发耗时、回收与 faults
+## 4. trim and time-consuming, recycling and faults
 
-### 4.1 `malloc_trim(0)` 调用分布
+### 4.1 `malloc_trim(0)` call distribution
 
 | trim rep | calls | p50 (ms) | p95 (ms) | p99/max (ms) |
 |---:|---:|---:|---:|---:|
 | 1 | 51 | 0.676167 | 0.829481 | 0.839518 |
 | 2 | 51 | 0.666500 | 0.767833 | 0.780870 |
 | 3 | 51 | 0.664296 | 0.819129 | 0.856944 |
-| 153 次合并 | 153 | **0.671556** | **0.818315** | **0.842185 / 0.856944** |
+|153 Merger| 153 | **0.671556** | **0.818315** | **0.842185 / 0.856944** |
 
-153/153 次调用均返回 1。全 153 次调用的整体 p50、p95、p99 和最大值都低于 S4 合成格分档
-`1.2 ms` 的中位量级；本目标没有显示更长的 trim 调用尾部。但这里的“并发”是目标在
-PLAYING 阶段有 8 个线程；trim 位于 pipeline 完成 NULL release 之后，并未直接测量仍在
-并发执行的业务线程被全 arena 锁阻塞多久。
+153/153 calls returned 1. The entire 153 calls p 50, p 95, p 99 and maximum values are below S 4 synths
+Middleweight of `1.2 ms`; this target does not show a longer trim to the tail. But here's the "System" is the target.
+The PLAYING phase has 8 threads; trim is not directly measured after the completion of the NULL case
+And how long is the line of business being blocked by the entire arena?
 
-### 4.2 glibc heap PD 回收
+### 4.2 glibc head PD recycling
 
-逐循环值见
-[`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv)。none 的 153/153 次
-pre/post 均为 `0 kB` 回收；trim 的 153/153 次回收均为 4 kB 页粒度且返回 1。
+See the circular values.
+[`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv). One's 153/153 times
+Pre/post is `0 kB` for recycling; 153/153 for trim is 4 kB page size and returns 1.
 
-| trim rep | 每格回收中位 (kB) | 范围 (kB) | `回收/pre` 中位 |
+| trim rep |Medium recovery (kB) per cell|Scope (kB)|`/pre` Middle|
 |---:|---:|---:|---:|
 | 1 | 980 | 768–1308 | 35.714286% |
 | 2 | 1052 | 824–1316 | 37.252125% |
 | 3 | 1020 | 840–1316 | 36.585366% |
-| 153 次合并 | **1020** | **768–1316** | **36.585366%** |
+|153 Merger| **1020** | **768–1316** | **36.585366%** |
 
-历史 `48.9451% / 1.359375 MiB` 是无前序 trim 的首次 release 参考，因此正式相容性比较
-使用各重复 cycle 1，而不是把已受上一轮 trim 影响的稳态循环混入：
+History `48.9451% / 1.359375 MiB` is the first releasing reference for the forward trim and therefore a formal compatibility comparison
+Use cycle 1 instead of mixing the stable state cycle that has been affected by the previous trim round:
 
-| rep | cycle 1 pre→post (kB) | 回收 | 比例 | 相对历史 |
+| rep | cycle 1 pre→post (kB) |Recovery|Percentage|Relative history|
 |---:|---:|---:|---:|---:|
-| 1 | 2564→1256 | 1308 kB / 1.277344 MiB | 51.014041% | +2.068941 pp；绝对量 −6.03% |
-| 2 | 2564→1248 | 1316 kB / 1.285156 MiB | 51.326053% | +2.380953 pp；绝对量 −5.46% |
-| 3 | 2560→1244 | 1316 kB / 1.285156 MiB | 51.406250% | +2.461150 pp；绝对量 −5.46% |
+| 1 | 2564→1256 | 1308 kB / 1.277344 MiB | 51.014041% |+ 2.068941 pp; absolute amount - 6.03 %|
+| 2 | 2564→1248 | 1316 kB / 1.285156 MiB | 51.326053% |+ 2.380953 pp; absolute amount - 5.46 %|
+| 3 | 2560→1244 | 1316 kB / 1.285156 MiB | 51.406250% |+ 2.461150 pp; absolute amount - 5.46 %|
 
-cycle 2–51 的 150 次稳态重复中位降为 `988 kB / 36.461794%`，范围
-`768–1212 kB / 30.188679–42.318436%`。这是每轮都先承接上一轮 trim 后低水位的口径，
-不能替代 cycle 1 与历史首次 release 的同语义比较。
+cycle  2 – 51  150  Medium below steady repeat to  `988 kB / 36.461794%` , Scope
+`768–1212 kB / 30.188679–42.318436%`. This is the caliber of each round of the last trim and the lower water level.
+Could not replace cycle 1 with the synonym of the first history release.
 
-### 4.3 下一循环 faults
+### 4.3 next cycle
 
-| arm | rep | cycle 2–51 minflt 总和 | majflt 总和 | 外部全程 minflt Δ | 外部全程 majflt Δ |
+| arm | rep |cycle 2 – 51 sum|sum of majflt|External fully minflt|External full majflt|
 |---|---:|---:|---:|---:|---:|
 | none | 1 | 4759 | 0 | 6070 | 4 |
 | none | 2 | 4640 | 0 | 5984 | 0 |
@@ -279,81 +279,81 @@ cycle 2–51 的 150 次稳态重复中位降为 `988 kB / 36.461794%`，范围
 | trim | 2 | 22604 | 0 | 23911 | 0 |
 | trim | 3 | 23431 | 0 | 24718 | 0 |
 
-主统计窗口的三重复 minflt 总和中位为 none `4640`、trim `22604`，差
-`+17964/50 cycles`，即约 `+359 minflt/循环`；合并逐循环中位为
-`90.5 → 454.0`，差 `+363.5 minflt/cycle`（另一种聚合口径）。
-150/150 个 trim 后再激活主循环与 150/150 个 none 主循环的 majflt 均为 0。外部序列
-唯一的 majflt 增量是矩阵第一格首次冷启动在 elapsed `6.015 s` 出现的 `0→4`，同格
-cycle 1 的目标内计数也为 4；它发生在任何 trim 之前，cycle 2–51 为零，不归因于 trim。
+The three repeat minflts of the main statistical window are none `4640`, trim `22604`, difference
+`+17964/50 cycles`, about `+359 minflt/`; integration by middle of cycle
+`90.5 → 454.0`, minus `+363.5 minflt/cycle`.
+150/150 trim before activating the main cycle and the majflt of the single main cycle of 150/150 are 0. External sequences
+The only one. majflt The incremental is the first cold start of the matrix. elapsed  `6.015 s`  It’s coming.  `0→4` , Same
+cycle 1 is also counted within the target 4; it occurs before any trim and cycle 2 – 51 is zero and is not attributable to Trim.
 
-## 5. 健康门与现场恢复
+## 5 . Health gates and site recovery
 
-| 门 | 结果 |
+|The door.|Result|
 |---|---|
-| zram `orig/compressed/mem_used_total` | `4096/74/4096 → 4096/74/4096 B`，三项 Δ=0 |
-| dmesg | after 以 before 为完整前缀；增量 0 行；OOM/LMK 0 命中 |
-| 外部采样 | 6511 行，6 格 PID 各自恒定，deadline overrun 6/6 为 0 |
-| 退出/JSON | 6/6 bench、sampler 为 0；controller `RC=0/DONE_GST_TRIM_CONTROLLER`；612/612 profile JSON parse |
-| 拉回完整性 | 1920 个 manifest SHA、1921 行 size 记录全部通过；完整目录 1922 文件、3,484,746 B |
-| governor | 初值 4×`schedutil`，运行 4×`performance`，controller/host 末态均 4×`schedutil` |
-| 清理 | 精确路径校验后删除板端工作目录，复核不存在；`RC=0/DONE_FINAL_CLEANUP` |
+| zram `orig/compressed/mem_used_total` |`4096/74/4096 → 4096/74/4096 B`, 3  ⁇  0|
+| dmesg |After full prefix as beforee; incremental 0 row; OOM/ LMK 0 hit|
+|External sampling|6511 Line, 6 grid PID is constant, deadline overrun 6/6 is 0|
+|Quit/JSON|6/6 bench, sampler is 0; controller `RC=0/DONE_GST_TRIM_CONTROLLER`; 612/612 process JSON parse|
+|Pull back integrity.|1920 reports of all stations of 1921 lines; complete directory 1922 files, 3,484,746 B|
+| governor |Initial 4 x `schedutil`, running 4 x `performance`, controller/host end-state average 4 x `schedutil`|
+|Cleaning|Exact path check to remove the panel working directory and review does not exist; `RC=0/DONE_FINAL_CLEANUP`|
 
-附加 capture-meta majflt 的 `S0` 缺陷见 §2.3 和
-[`health.json`](../data/raw/gst_trim_cost_20260901/health.json)；它没有被计作零。逐循环目标内
-majflt 与外部 1 s majflt 均为合法单调数值并已纳入 §4.3。完整原始件只保留在本地
-`board_results/gst_trim_cost_20260901/`，公开仓库只收紧凑派生证据。
+`S0` with Capture-meta majflt see § 2.3 and
+[`health.json`](../data/raw/gst_trim_cost_20260901/health.json); it is not counted as zero.
+majflt and external 1 s majflt are valid single-modulated values and are included in § 4.3. The original package is only kept locally
+`board_results/gst_trim_cost_20260901/`, open warehouse only compacts the derivative evidence.
 
-## 6. 判断
+## 6.
 
-### a) 每循环 release trim 的业务代价是否可见
+### a) Whether the business costs of each cycle are visible
 
-**方向结果：`REPORT_ONLY`，本批按规则未检出可见。** trim 相对 none 的三重复 p99 中位差为
-`+6.228611 ms`，没有严格超过 none p99 的 `6.784167 ms` 重复离散带，差门槛
-`0.555556 ms`，达到门槛的 `91.8%`。p50/p95 的描述性差分别为
-`+1.870462/+0.451260 ms`；同规则在 p50 会因 `+1.870462 > 0.173927 ms` 判可见。
-由于每重复只有
-50 个主样本、p99 即最大值，本结论是“本批未检出”，不是零代价或 SLA 等价证明。
+**Directional results: `REPORT_ONLY` , This batch is not visible by the rules.** trim Relative none Three repeats. p 99  Medium difference is
+`+6.228611 ms` , Not strictly beyond that. none p 99  `6.784167 ms`  Repeat the dispersive zone, the threshold.
+`0.555556 ms`, `91.8%` to reach the threshold. p 50 / p 95 for descriptive differences
+`+1.870462/+0.451260 ms`; same rule at p 50 will appear on `+1.870462 > 0.173927 ms`.
+Because every repetition is only
+50 main sample, p 99, the maximum value, this conclusion is “undetected in this instalment” and is not a zero-cost or SLA equivalent.
 
-### b) 与 S4 单线程约 1.2 ms 的关系
+### (b) Relationship to S 4 One-way around 1.2 ms
 
-本轮 153 次调用的 p50/p95/p99/max 为
-`0.671556/0.818315/0.842185/0.856944 ms`，没有出现高于 S4 约 1.2 ms 中位量级的调用
-尾部。它支持“在该 release 点调用本身仍为亚毫秒至约 1 ms 量级”，但不证明任意并发
-分配时的全 arena 锁停顿也相同。
+The current round of 153 calls p 50 / p 95 / p 99 / max as
+`0.671556/0.818315/0.842185/0.856944 ms`, no calls above S 4 or about 1.2 ms median
+End. It supports "the call itself is still about 1 ms in milliseconds at this rebase point", but does not prove arbitrary simultaneous
+The same is true for all arena lock stops when assigned.
 
-### c) 与既有 `48.9% / 1.36 MiB` 的相容性
+### c) Compatibility with existing `48.9% / 1.36 MiB`
 
-**首次 release 相容。** 三个 cycle 1 为 `51.014041–51.406250%`、
-`1.277344–1.285156 MiB`，比例高历史 `2.07–2.46 pp`，绝对量低约 `5.5–6.0%`，仍处于
-同一约半数/约 1.3 MiB 机制量级。后续每轮重复 trim 的稳态中位降到
-`36.461794% / 988 kB`，语义不同，不据此推翻首次 release 结论。
+** Initial compatibility. ** Three cycle 1 are `51.014041–51.406250%`,
+`1.277344–1.285156 MiB`, high-scale history `2.07–2.46 pp`, absolute low about `5.5–6.0%`, still in place
+About half of the same/ about 1.3 MiB mechanism level. Next round repeats the trim level down to
+`36.461794% / 988 kB`, different semantics, does not override the first releasing conclusion.
 
-### d) 是否填上“并发线程代价未知”
+### d) Whether to fill in the "unknown cost of parallel operation"
 
-**部分填上，但不足以整格关闭。** 已补齐的数字是：真实 8 线程 PLAYING pipeline 的
-下一循环 p50/p95/p99、153 次 release-point trim 的完整耗时分布、每轮 PD 回收、额外
-minflt 与零 trim 后 majflt，以及健康门。仍缺：
+** Partially completed, but not enough to turn it off in an integer.** Completed numbers are: real 8 threads from PLAYING Pipeline
+P 50 /p 95 / p 99, 153 full time-consuming distribution, PD recovery per round, extra
+Minflt and Zero Trim are not available after majflt and health doors.
 
-1. trim 调用瞬间工作线程数与 arena 数；本轮只在 PLAYING 阶段取得 8 线程快照。
-2. 在其他业务线程仍分配/解码时，每线程被全 arena 锁阻塞的直接 stall/帧时延；本轮
-   在 NULL release 后调用，下一轮墙钟只能观测后效，不能定位调用瞬间停顿。
-3. 更大样本的尾部分位或产品 SLA 带；当前每重复 n=50，p99 是最大值，只能执行本批
-   可见性门。
+1. Trim calls the number of instant lines of work and the number of arena; this round only obtains 8 threadshots at the PLAYING stage.
+2. When other lines of operation are still allocated/coded, each line is blocked by the entire arena direct stall/frame delay; current round
+   The next round of wall clocks can only observe after-effects and cannot position the call to stop instantaneously.
+3. Endpoint or SLA belt of a larger sample; maximum value for each current repeat n= 50, p 99
+   Visibility door.
 
-因此落点建议中的“真实目标再激活代价”可以标为已有测试板证据；“并发分配中的全
-arena 锁停顿”仍应保留为未关闭前置，不宜用本轮替代。
+Thus, the “real target re-activation cost” in the fallout proposal could be marked as evidence of existing test panels; “all of the allocated”
+Thesena lock stoppages should remain open and should not be replaced by the current round.
 
-## 7. 复现
+## 7.
 
-可执行合同为
-[`tools/runners/gst_trim_cost_20260901/`](../tools/runners/gst_trim_cost_20260901/)：
-`preflight_gate.sh` 复核身份/环境，`capability_probe.sh` 只读检查 GStreamer/RPM/空间，
-`build_armv7l.sh` 重建 instrumented ARM ELF，`run_gst_trim_cost_remote.sh` 固定 ABBAAB
-矩阵并负责 governor trap/健康采集，`sample_smaps_1s.sh` 取得外部序列，
-`analyze_gst_trim_cost.py` 执行强制完整性校验和派生。冻结参数与统计门只引用本报告
-[§1](#1-建连前冻结规格)，不得编辑 controller 后再称同规格复跑。
+The contract is enforceable as follows:
+[`tools/runners/gst_trim_cost_20260901/`](../tools/runners/gst_trim_cost_20260901/):
+`preflight_gate.sh` Review of Identity/Environment, `capability_probe.sh` Read-only check of GStreamer/RPM/space,
+`build_armv7l.sh` reconstructed ARM ELF, `run_gst_trim_cost_remote.sh` fixed ABBAAB
+The matrix is also responsible for the governor track/health collection, `sample_smaps_1s.sh` to get external sequences, and then the rest of the data is available to the public.
+`analyze_gst_trim_cost.py` performs compulsory integrity verification and derivatives.
+§1, can not edit controller before reruning with the same specification.
 
-host 构建入口：
+host build portal:
 
 ```sh
 TOOLCHAIN_ROOT=/path/to/toolchain/scratch.armv7l.0 \
@@ -362,31 +362,33 @@ GST_SYSROOT=/path/to/gstreamer/scratch.armv7l.0 \
   /tmp/gst_loop_decode.armv7l
 ```
 
-完整的建连、能力门、推送、运行、manifest、拉回、分析与精确目录清理命令见
-[`HQ 复现指南 L2`](demo_reproduction_guide_20260901.md#l2-gst-trim-cost)。核心运行命令固定为：
+Full build-up, capability doors, push-over, run-off, manual, pull-back, analysis and accurate catalogue clean-up commands are available.
+[`HQ Recurring guidelines L2`](demo_reproduction_guide_20260901.md#l2-gst-trim-cost). Core running command fixed to:
 
 ```text
 gst_loop_decode small_320x240.mp4 51 20 1 <arm> control-stdin
 ```
 
-### 7.1 流程完整性与 validity gates
+### 7.1 Process Integrity and Validity Gates
 
-- 三个核心资产 SHA 与 §1.1 一致；同一构建批次的源码/ELF SHA 应逐字节一致。
-- 6 格严格按 §1.2 顺序，每格 51 轮；业务主统计固定取 cycle 2–51 共 50 个样本。
-- none 臂全部 `trim_return=-1/elapsed=0`；trim 臂每格恰有 51 个正耗时调用记录。
-- 共 306 组 pre/post profile JSON 全部可解析、同格 PID 恒定，逐文件 SHA/size 清单通过。
-- bench、sampler、controller 均退出 0 并具备远端 `RC=0/DONE_*`；dmesg OOM/LMK 零命中。
-- controller/host 两次复核 cpu0–3 最终均为 `schedutil`；精确板端工作目录已删除。
-- zram 三列必须取得同批前后值并报告 delta；绝对值不要求跨批次相同。
+- The three core assets SHA are consistent with § 1.1; the source code/ELF SHA of the same construction batch should be consistent bytes.
+- The 6 grid is strictly followed in the order § 1.2 and each 51 wheel; the master statistics fixes the cycle 2 – 51 with a total of 50 samples.
+- None has all `trim_return=-1/elapsed=0`; Trim has 51 time-consuming call records for each arm.
+- The 306 group pre/post profile JSON is all parsed, parsed and PID is constant, and the SHA/ size list is adopted.
+- Bench, sampler, consulter exited 0 and has a remote `RC=0/DONE_*`; dmesg OOM/LMK zero hits.
+- Controller/host double review cpu 0 – 3 is finally `schedutil`; the precise panel working directory has been deleted.
+- The three columns of zram must obtain the same round-up value and report delta; the absolute value does not require the same cross-barrel.
 
-### 7.2 容差与 `REPORT_ONLY` 裁决项
+### 7.2 Discrepancies and `REPORT_ONLY` award
 
-- 业务代价不设事后百分比阈值，只复用 §1.4；workflow 对规则执行作硬校验，所得 p99
-  方向始终为 `REPORT_ONLY`。若判可见，保留三重复、量化超带 margin 并上报。
-- 回收量与 `48.9451% / 1.359375 MiB` 只作机制相容性对照，不要求逐值一致；该值来自
-  `<TEST_IMAGE_B>` / `glibc-2.40-2.8`，非本轮冻结矩阵。
-- trim 必须报告 p50/p95/p99/max 全分布，并分别与 S4 mixed `1.233269 ms`、
-  medium-only `1.218361 ms` 的分档中位比较；
-  释放点单次调用验收带为 `<5 ms`，不用单点绝对相等。
-- kernel 小版本或 MemTotal 小幅变化必须记为协变量；glibc 必须仍属 2.40 系，否则停止
-  沿用本批判据，并按状态报告 §2.5 的版本告警重审。
+- No ex post percentage threshold for business costs, only re-apply § 1.4; workflow to make the rules enforced hard, p 99
+  The direction is always `REPORT_ONLY`. If you see it, keep three duplicates, quantify the excess belt margin and report.
+- Recycled amount compared to `48.9451% / 1.359375 MiB` only for mechanism compatibility and does not require value-by-value consistency; value from
+  `<TEST_IMAGE_B>` / `glibc-2.40-2.8`, Non-current freeze matrix.
+- Trim has to report p 50 / p 95 / p 99 / max in full distribution, and S 4 mixed `1.233269 ms`
+  Median-only `1.218361 ms`
+  Releases a single call to `<5 ms`, which is absolutely equal without a single point.
+- Minor changes in the kennel version or MemTotal must be recorded as covarit; glibc must remain 2.40 or stop
+  This criticism was followed and the State report § 2.5 was retried.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/gst_trim_cost_20260901.md)

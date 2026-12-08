@@ -1,13 +1,13 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# A_ceiling LLDB 实测报告
+# A_ceiling LLDB fact-finding report
 
-日期：2026-08-06（板上时间均为 UTC）  
-范围：仅 RPI4 `.25`；未连接或操作 TV `.26`。本任务未安装包、未修改持久配置。
+Date: 2026-08-06 (UTC at all times on board)
+Scope: RPI 4 `.25` only; no connection or operation TV `.26`. This task does not install a package and does not modify a permanent configuration.
 
-## 1. 身份与 S1 能力验证
+## 1. Identity and S 1 capability verification
 
-每个板侧脚本在首次采集前均执行身份断言。实测为：
+Each plate script carries out an identity claim prior to the initial collection.
 
 ```text
 kernel=6.12.80-arm-rpi4-v7l
@@ -17,7 +17,7 @@ IDENTITY_OK_RPI4_UNIFIED_DEV
 uid=0(root)
 ```
 
-板上初始 LLDB 状态原文：
+Original LLDB status on board:
 
 ```text
 /usr/bin/lldb
@@ -25,9 +25,9 @@ MISSING:lldb-server
 lldb: error while loading shared libraries: libclang-cpp.so.22.1: cannot open shared object file: No such file or directory
 ```
 
-`/usr/bin/lldb` 是指向 `/opt/usr/home/owner/share/tmp/sdk_tools/lldb/bin/lldb` 的符号链接；同目录实际存在 `lldb-server`，但它也缺少相同运行库。板上 RPM 为 `lldb-22.1.8-19.1.armv7l`，只安装了该一个 LLVM/Clang 相关包。
+`/usr/bin/lldb` refers to a symbol link to `/opt/usr/home/owner/share/tmp/sdk_tools/lldb/bin/lldb`; `lldb-server` actually exists with the directory, but it also lacks the same running library. The RPM on the board is `lldb-22.1.8-19.1.armv7l` and only the LLVM/ Clang package has been installed.
 
-为完成只临时运行的能力验证，从 Tizen 官方 Base Toolchain 仓库下载了精确匹配的 `clang-22.1.8-19.1.armv7l.rpm` 与 `libllvm-22.1.8-19.1.armv7l.rpm`，在 host 解包，仅将以下两个 ARM EABI5 `.so` 推到临时 `/root/lldb-runtime`，通过一次性 `LD_LIBRARY_PATH` 使用，未执行 RPM 安装：
+In order to complete the temporary running capability validation, `clang-22.1.8-19.1.armv7l.rpm` and `libllvm-22.1.8-19.1.armv7l.rpm` were downloaded from the Tezen official Base Toolchain repository, and only the following two ARM EABI 5 `.so` were removed from the package to the temporary `/root/lldb-runtime` and the RPM installation was not implemented through the one-time `LD_LIBRARY_PATH` use:
 
 ```text
 libLLVM.so.22.1       sha256 bdf79f73567deaa4cb5788a4b2ea8dce59460103782a9103c9a5111977d90de1
@@ -35,7 +35,7 @@ libclang-cpp.so.22.1 sha256 0dbb64ecc4fb5d3e8d040ab25beae622e7c8e55f559a00e86664
 lldb version 22.1.8
 ```
 
-LLDB 帮助确认 `expression -t/--timeout` 的单位为微秒；正式调用统一使用 `-t 5000000`。一次性 `sleep 300` 验证原文摘录：
+LLDB helps to confirm the units of `expression -t/--timeout` are microseconds; the official call is to use `-t 5000000`. One-time `sleep 300` validates the original extract:
 
 ```text
 SLEEP_PID=11128
@@ -50,13 +50,13 @@ LLDB_RC=0
 SLEEP_CLEANED
 ```
 
-S1 判定：attach、表达式执行、符号解析和 detach 全部成功。
+S 1 determines that: attach, expression execution, symbol resolution and detach are all successful.
 
-## 2. 新鲜态与注入记录
+## 2. Fresh and injection records
 
-每轮均先 `app_launcher -t` 再 `app_launcher -s`，终止和启动退出码均为 0，并确认 PID 改变；随后运行原 `test_board_prepare_load.sh` 三轮应用切换并静置 60 s。六轮 PID 证据如下：
+Each round starts with `app_launcher -t` and then `app_launcher -s`, termination and start-up exit codes are 0 and PID changes are confirmed; then runs the former `test_board_prepare_load.sh` three-round application to switch and station 60 s. Six rounds of PID evidence are as follows:
 
-| 目标 | rep | 旧 PID | 新 PID | load rc | 轮次状态 |
+|Objective| rep |Old PID|New PID| load rc |Rotation Status|
 |---|---:|---:|---:|---:|---|
 | AppUIA | 1 | 1004 | 1003 | 0 | COMPLETE |
 | AppUIA | 2 | 1003 | 1028 | 0 | COMPLETE |
@@ -65,22 +65,22 @@ S1 判定：attach、表达式执行、符号解析和 detach 全部成功。
 | AppUIB | 2 | 15854 | 17051 | 0 | COMPLETE |
 | AppUIB | 3 | 17051 | 18248 | 0 | COMPLETE |
 
-每次 attach 后均先执行 `thread list` 和 `bt all`。六轮都选择线程 #1；AppUIA 的选中栈为 `poll → ecore_main_loop → AppCore → Dali/C# binder`，AppUIB 为 `poll → ecore_main_loop → AppCore → ui_app_main → runner`。六份选中栈除随后输入的 `malloc_trim` 命令外，没有 `malloc/free/calloc/realloc/arena` 命中。
+`thread list` and `bt all` are executed after each attach. All six rounds select the thread #1; AppUIA selects the box `poll → ecore_main_loop → AppCore → Dali/C# binder` and AppUIB `poll → ecore_main_loop → AppCore → ui_app_main → runner`. There are no `malloc/free/calloc/realloc/arena` hits except for the `malloc_trim` command that was subsequently entered.
 
-| 目标 | rep | 所选线程与栈顶 | trim_return | expr 时间证据 | detach | LLDB 全部原文 |
+|Objective| rep |Selected Threads and Docks| trim_return |Expr Time Evidence| detach |LLDB All Original|
 |---|---:|---|---:|---|---|---|
-| AppUIA | 1 | #1, `poll`, Ecore 主循环 | 1 | 单独计时 N/A；完整人工审栈会话 39606.063 ms | 成功 | `test_board/runs/systemui/rep1/lldb_injection.txt` |
-| AppUIA | 2 | #1, `poll`, Ecore 主循环 | 1 | 单独计时 N/A；无脚本解释器；expr 所在 host 批次上界 250.707 ms | 成功 | `test_board/runs/systemui/rep2/lldb_injection.txt` |
-| AppUIA | 3 | #1, `poll`, Ecore 主循环 | 1 | 时间戳包络 319.429 ms | 成功 | `test_board/runs/systemui/rep3/lldb_injection.txt` |
-| AppUIB | 1 | #1, `poll`, Ecore 主循环 | 1 | 时间戳包络 323.866 ms | 成功 | `test_board/runs/AppUIB/rep1/lldb_injection.txt` |
-| AppUIB | 2 | #1, `poll`, Ecore 主循环 | 1 | 时间戳包络 317.407 ms | 成功 | `test_board/runs/AppUIB/rep2/lldb_injection.txt` |
-| AppUIB | 3 | #1, `poll`, Ecore 主循环 | 1 | 时间戳包络 331.190 ms | 成功 | `test_board/runs/AppUIB/rep3/lldb_injection.txt` |
+| AppUIA | 1 |# 1, `poll`, Ecore| 1 |Single timer N/A; full manual review session 39606.063 ms|Success| `test_board/runs/systemui/rep1/lldb_injection.txt` |
+| AppUIA | 2 |# 1, `poll`, Ecore| 1 |Single timer N/A; no script interpreter; expr in host batch upper bound 250.707 ms|Success| `test_board/runs/systemui/rep2/lldb_injection.txt` |
+| AppUIA | 3 |# 1, `poll`, Ecore| 1 |Time stamp package 319.429 ms|Success| `test_board/runs/systemui/rep3/lldb_injection.txt` |
+| AppUIB | 1 |# 1, `poll`, Ecore| 1 |Time stamp package 323.866 ms|Success| `test_board/runs/AppUIB/rep1/lldb_injection.txt` |
+| AppUIB | 2 |# 1, `poll`, Ecore| 1 |Time stamp package 317.407 ms|Success| `test_board/runs/AppUIB/rep2/lldb_injection.txt` |
+| AppUIB | 3 |# 1, `poll`, Ecore| 1 |Time stamp package 331.190 ms|Success| `test_board/runs/AppUIB/rep3/lldb_injection.txt` |
 
-时间戳包络是在 LLDB 内于 expr 前后执行 `platform shell date +%s%N` 的差值，包含 LLDB 命令分派和第二次 shell 启动时间，不是纯 `malloc_trim` CPU 时间。板上 LLDB 编译时没有脚本语言支持，故无法使用内嵌 Python 单调时钟。
+Timetamping packages are the margin values of `platform shell date +%s%N` executed before and after LLDB, including LLDB command assignments and second shell start times, not pure `malloc_trim` CPU time. LLDB is compiled without script language support and therefore cannot use the embedded Python single clock.
 
-## 3. T0 / T1' / T2 全量采样
+## 3. T 0 / T 1 ' / T 2 Full sample
 
-下表中的 PD、Rss、Pss、zram 均为 kB。`zram orig/mem` 分别是 `mm_stat` 的 `orig_data_size` 和 `mem_used_total`。完整的分段数、各类 Rss/PD、`free` 六字段、`smaps_rollup`、zram 九字段及原始 `/proc/<pid>/stat` 见 `all_points.tsv` 和各轮目录。
+PD, Rss, Pss and zram are all kB. `zram orig/mem` is `orig_data_size` and `mem_used_total` of `mm_stat`. Full number of subparagraphs, various Rss/PDs, `free` six fields, `smaps_rollup`, zram nine fields and original `/proc/<pid>/stat` can be found in `all_points.tsv` and the round tables.
 
 | target | rep | point | glibc PD kB | other PD kB | file PD kB | total PD kB | Rss/Pss kB | minflt/majflt | zram orig/mem kB | MemAvailable kB |
 |---|---:|---|---:|---:|---:|---:|---:|---:|---:|---:|
@@ -103,20 +103,20 @@ S1 判定：attach、表达式执行、符号解析和 detach 全部成功。
 | AppUIB | 3 | T1' | 8388 | 19336 | 3276 | 31000 | 63636/49191 | 67488/0 | 288/404 | 6740560 |
 | AppUIB | 3 | T2 | 8388 | 19340 | 3276 | 31004 | 63640/49195 | 67489/0 | 288/404 | 6741296 |
 
-六轮 T0→T1' 的 zram 九字段均逐字不变，`orig_data_size` 与 `mem_used_total` 差量均为 0。未观察到 trim 对 zram 的增长归因。
+Six rounds. T 0 →T 1 ' zram The nine fields are always the same word for word.,  `orig_data_size`  and  `mem_used_total`  The difference is...  0 .Not observed trim Yeah. zram Growth attribution.
 
-## 4. 核心结果与 PAGEOUT 对照
+## 4. Core results compared to PAGEOUT
 
-以下为每目标三轮中位数。`A_ceiling` 按合同取 glibc-heap 类 Private_Dirty 的 T0→T1' 下降；总 PD 下降独立列出。`B_glibc` 使用前一报告中同目标 PAGEOUT rep1 新鲜态原值，而非受前轮 PAGEOUT 影响的后续中位数。
+below is the median number of three rounds per target. `A_ceiling`  As per contract glibc-heap Category  Private_Dirty  T 0 →T 1 ' Decline; total PD Decline Independent List. `B_glibc`  Use of the same target as in the previous report PAGEOUT rep 1  Fresh original value, not front wheel PAGEOUT Middle after impact.
 
-| 目标 | A_ceiling glibc PD | 总 PD 下降 | trim_return | refault min/maj | T2 命令耗时 | B_glibc 新鲜态上界 | A/B | 对照事实 |
+|Objective| A_ceiling glibc PD |Total PD Decline| trim_return | refault min/maj |T 2 command time-consuming|B_glibc Fresh Top| A/B |Against the facts|
 |---|---:|---:|---|---:|---:|---:|---:|---|
 | AppUIA | 0.219 MiB | 0.191 MiB | 1 / 1 / 1 | 135 / 0 | 33.447 ms | 2.781 MiB | 7.87% | A < B |
 | AppUIB | 0.438 MiB | 0.430 MiB | 1 / 1 / 1 | 1 / 0 | 30.131 ms | 7.863 MiB | 5.56% | A < B |
 
-逐轮派生量：
+Quantities per rotation:
 
-| 目标 | rep | glibc PD 下降 | 总 PD 下降 | glibc 回收占 T0 glibc PD | 总回收占 T0 总 PD | refault min/maj | T2 ms |
+|Objective| rep |glibc PD Decline|Total PD Decline|glibc recycling account T 0 glibc PD|Total recovery account T 0 Total PD| refault min/maj | T2 ms |
 |---|---:|---:|---:|---:|---:|---:|---:|
 | AppUIA | 1 | 0.336 MiB | 0.309 MiB | 5.83% | 1.54% | 135 / 0 | 34.228 |
 | AppUIA | 2 | 0.188 MiB | 0.160 MiB | 3.86% | 1.23% | 135 / 0 | 31.459 |
@@ -125,33 +125,35 @@ S1 判定：attach、表达式执行、符号解析和 detach 全部成功。
 | AppUIB | 2 | 0.457 MiB | 0.578 MiB | 5.03% | 1.89% | 65 / 0 | 30.366 |
 | AppUIB | 3 | 0.438 MiB | 0.430 MiB | 5.07% | 1.40% | 1 / 0 | 30.131 |
 
-两目标均满足 `A_ceiling ≤ B_glibc`；本轮没有出现需要解释的反向归因。
+Both objectives meet `A_ceiling ≤ B_glibc`; no reverse attributions for interpretation are present during this cycle.
 
-### 每目标一句话事实
+### Each target is a fact.
 
-- AppUIA：真实进程上 `malloc_trim(0)` 回收 glibc-heap Private_Dirty 中位数 0.219 MiB，占其 T0 glibc 堆私有脏页 4.48%，占其总私有脏页 1.47%。
-- AppUIB：真实进程上 `malloc_trim(0)` 回收 glibc-heap Private_Dirty 中位数 0.438 MiB，占其 T0 glibc 堆私有脏页 5.03%，占其总私有脏页 1.40%。
+- AppUIA:Real process.  `malloc_trim(0)`  reclaim glibc-heap  Private_Dirty  Medium  0.219 MiB , Zen. T 0  glibc Pocket Private Dirty Pages  4.48 %, I’m a total private dirty page.  1.47 %.
+- AppUIB:Real process.  `malloc_trim(0)`  reclaim glibc-heap  Private_Dirty  Medium  0.438 MiB , Zen. T 0  glibc Pocket Private Dirty Pages  5.03 %, I’m a total private dirty page.  1.40 %.
 
-## 5. 失败与限制
+## 5. Failures and limitations
 
-- 没有目标挂死、表达式超时、detach 失败或重试；六轮目标在操作后均存活，应用管理器状态为 running。
-- 初始 LLDB RPM 缺少运行依赖；使用精确版本官方 RPM 的两个临时共享库后才能运行。板上 RPM 数据库未改变。
-- S1 首次 sleep 命令尝试使用板上不存在的外层 `timeout`，因此在 LLDB attach 前以 rc 127 退出，sleep 已清理；确认 LLDB 自身 `expression -t` 后重跑并通过。
-- AppUIA rep1 没有单独 expr 计时；rep2 尝试内嵌 Python 时得到 `Embedded script interpreter unavailable`。rep3 及 AppUIB 使用前后 shell 时间戳，其差值包含命令分派开销。
-- T0→T1' 还包含 LLDB 表达式执行本身的进程扰动。各轮可见少量段数和非 glibc PD 变化；报告按合同使用 glibc-heap 类的净下降，不把总 PD 下降替代为 glibc 回收量。
-- `refault_cost` 的 fault 差量取 T2−T1'。T0→T1' 的 fault 增长主要包含 attach/表达式成本，不计入该 refault 数。
-- T2 耗时是 `app_launcher -s` 的返回耗时，不是输入到可见首帧的 UI 延迟。
-- `glibc-heap` 仍是 `[heap]` 加 1 MiB 对齐匿名段的历史代理口径，不是 allocator ownership 的逐页证明。
-- 六轮 fatal 基线与结束检查均为 0；未出现 LMK、OOM、SIGSEGV 或 signal 11。
-- 临时 `/root` tmpfs 已卸载，探针、脚本和运行库残留为 0。卸载后的底层 `/root` 目录模式为 `dr-xr-x---`，但 root 写探针成功；测试文件已立即删除，未执行 remount。
+- No target hangs, expression timeout, dectach failed or retryed; six rounds of target survive after operation, application manager is running.
+- The initial LLDB RPM lacks operational dependencies; it cannot run until using the two temporary shared libraries of the exact official RPM. The RPM database on the board is unchanged.
+- S 1  First time sleep Command tries to use an outer layer that does not exist on the plate  `timeout` , So, in LLDB attach Before rc  127  Quit, sleep cleared; confirm LLDB Self  `expression -t`  Run back and through..
+- AppUIA rep 1 does not have a single extr time; rep 2 gets `Embedded script interpreter unavailable` when trying to embed Python. rep 3 and AppUIB are used before and after shell times, the difference contains the cost of the command assignment.
+- T 0  ⁇ T 1 ' also contains process disturbances in LLDB expression execution itself. A small number of sections and non-glibc PD changes can be observed in the rounds; a net decrease in the glibc-heap category is reported as contracted, without replacing the total PD with glibc recovery.
+- The difference between `refault_cost` takes T 2 -T 1 ' . T 0  ⁇ T 1 ' ' s increase in value consists mainly of the cost of the attach/express, which is not included in the value.
+- T 2 is a time-consuming return of `app_launcher -s` and is not a UI delay entered into the visible frame.
+- `glibc-heap` remains the historical proxy of `[heap]` plus 1 MiB alignment, not allocator ownship.
+- Six rounds of Fatal baseline and end check are 0; no LMK, OOM, SIGSEGV or signal 11.
+- Temporary `/root` tmpfs have been offloaded, and the probe, script and running library are left with 0. The bottom `/root` directory mode after unloading is `dr-xr-x---`, but root writes the probe successfully; test file has been deleted immediately, not executed.
 
-## 6. 原始文件清单
+## 6. Original list of documents
 
-- S1 依赖与 sleep 验证：`board_results/a_ceiling_lldb_20260806/s1/`
-- 每轮完整采样：`board_results/a_ceiling_lldb_20260806/test_board/runs/{systemui,AppUIB}/rep{1,2,3}/`
-- 每轮 LLDB 原文：上述每轮目录内的 `lldb_injection.txt`
-- 逐轮派生量：`board_results/a_ceiling_lldb_20260806/derived_metrics.tsv`
-- 三点全字段汇总：`board_results/a_ceiling_lldb_20260806/all_points.tsv`
-- 恢复现场证据：`board_results/a_ceiling_lldb_20260806/test_board/pre_cleanup.txt`、`cleanup.txt`
-- 临时执行脚本原文：`board_results/a_ceiling_lldb_20260806/scripts/`
-- 全部文件逐项清单：`board_results/a_ceiling_lldb_20260806/raw_files_manifest.txt`
+- S 1 Dependence and sleep authentication: `board_results/a_ceiling_lldb_20260806/s1/`
+- Complete sampling per round: `board_results/a_ceiling_lldb_20260806/test_board/runs/{systemui,AppUIB}/rep{1,2,3}/`
+- Original LLDB round: `lldb_injection.txt` in each of the above-mentioned rounds
+- Quantification by rotation: `board_results/a_ceiling_lldb_20260806/derived_metrics.tsv`
+- Summary of three full-point fields: `board_results/a_ceiling_lldb_20260806/all_points.tsv`
+- Recovery of on-site evidence: `board_results/a_ceiling_lldb_20260806/test_board/pre_cleanup.txt`, `cleanup.txt`
+- Text of provisional execution: `board_results/a_ceiling_lldb_20260806/scripts/`
+- List of all documents by item: `board_results/a_ceiling_lldb_20260806/raw_files_manifest.txt`
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/a_ceiling_lldb_probe.md)

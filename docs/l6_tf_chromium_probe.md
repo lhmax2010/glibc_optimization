@@ -1,17 +1,17 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# TensorFlow 与 Chromium 的 L6 作用点测量
+# TensorFlow and Chromium L 6 Action Point Measurement
 
-日期：2026-08-07  
-目标板：RPI4 `.25` (`<TEST_BOARD_IP>`)  
-产品板 `.26`：未连接、未操作  
-采集根目录：`board_results/l6_tf_chromium_20260807/`
+Date: 2026-08-07
+Target board: RPI 4 `.25` (`<TEST_BOARD_IP>`)
+Product board `.26`: not connected, not operated
+Taking root directory: `board_results/l6_tf_chromium_20260807/`
 
-## 1. 阶段零：环境复核
+## 1 . Phase zero: Environmental review
 
-### 1.1 身份门
+### 1.1 Identity Gate
 
-强制身份检查通过：
+Compulsory identity checks are carried out:
 
 ```text
 IDENTITY_OK_RPI4
@@ -21,9 +21,9 @@ BUILD_ID=<TEST_IMAGE_B>
 TZ_BUILD_PROJECT=Tizen-Unified-Toolchain
 ```
 
-内核含 `rpi4`，`os-release` 不含 `<PRODUCT_IMAGE>`。本轮未用镜像变体名作为排除条件。
+The kernel contains `rpi4`, `os-release` does not contain `<PRODUCT_IMAGE>`. This round does not use mirror variant names as an exclusion.
 
-### 1.2 glibc 身份与历史对照
+### 1.2 glibc identity versus history
 
 ```text
 glibc-2.40-2.8.armv7l
@@ -32,13 +32,13 @@ GNU C Library (GNU libc) stable release version 2.40.
 Compiled by GNU CC version 14.2.0.
 ```
 
-本轮 release `2.40-2.8` 与历史 AppUIA/AppUIB 测量使用的 `2.40-3.12` 不同；历史报告的镜像为 `<TEST_IMAGE_A>`，本轮为 `<TEST_IMAGE_B>`。两组数据分属不同镜像，不能直接并列为同镜像 A/B。
+This round release `2.40-2.8` is different from the `2.40-3.12` used in historical AppUIA/AppUIB measurements; the mirror image of the historical report is `<TEST_IMAGE_A>` and the current round is `<TEST_IMAGE_B>`. The two sets of data are distinct mirrors and cannot be directly classified as mirror A/B.
 
-### 1.3 资产
+### 1.3 Assets
 
-TensorFlow Lite 入口为 `/usr/bin/tflite_benchmark_model`，包版本 `tensorflow2-lite-util-2.18.0-1.armv7l`。模型目录存在且只读使用：
+TensorFlowLite entry is `/usr/bin/tflite_benchmark_model`, package version `tensorflow2-lite-util-2.18.0-1.armv7l`. Model directory exists and is read-only:
 
-| 文件 | 字节 |
+|Documentation|Bytes|
 |---|---:|
 | `Llama-3.2-1B-Instruct-Q4_0.gguf` | 773025824 |
 | `Llama-3.2-1B-Instruct-Q4_K_M.gguf` | 807694368 |
@@ -49,30 +49,30 @@ TensorFlow Lite 入口为 `/usr/bin/tflite_benchmark_model`，包版本 `tensorf
 | `nasnet_mobile.tflite` | 21361452 |
 | `squeezenet.tflite` | 5006664 |
 
-平台 Chromium appid 为 `AppK`，包为 `chromium-efl-1.1.144-1.armv7l`，运行日志回显 Chromium `144.0.7559.132`。旧 appid `AppL` 不存在。平台包同时提供 `efl_webview_app`、`mini_browser` 和 `AppUIC`。
+The platform Chromium appid is `AppK`, packaged as `chromium-efl-1.1.144-1.armv7l`, and the operating log echoes Chromium `144.0.7559.132`. The old appid `AppL` does not exist. The platform package also provides `efl_webview_app`, `mini_browser` and `AppUIC`.
 
-### 1.4 协变量
+### 1.4 Covariator
 
-| 项 | 实测 |
+|Item|Actual|
 |---|---|
 | MemTotal | 8,117,408 kB |
-| 初始 MemAvailable | 6,980,516 kB |
+|Initial MemAvailable| 6,980,516 kB |
 | `vm.overcommit_memory` | 0 |
-| swap | `/dev/zram0`, 3,246,960 kB，初始 Used=0 |
+| swap |`/dev/zram0`, 3,246,960 kB, initial Used = 0|
 | zram `mm_stat` | `4096 74 4096 0 4096 0 0 0 0` |
-| CPU | 4 核，online `0-3` |
-| governor | 4 核均为 `schedutil` |
-| THP | `/sys/kernel/mm/transparent_hugepage` 不存在 |
+| CPU |4 Nuclear, online `0-3`|
+| governor |4 = all `schedutil`|
+| THP |`/sys/kernel/mm/transparent_hugepage` does not exist|
 
 ### 1.5 LLDB
 
-镜像未自带可执行 `lldb`。使用官方 `lldb-22.1.8-19.1.armv7l.rpm` 的文件及精确版本 `libLLVM.so.22.1`、`libclang-cpp.so.22.1`，全部放在 256 MiB 临时 `/root` tmpfs，未安装 RPM、未改 RPM 数据库。
+Mirrors are not self-enabled to `lldb`. The official `lldb-22.1.8-19.1.armv7l.rpm` file and exact version `libLLVM.so.22.1` and `libclang-cpp.so.22.1` are all stored in 256 MiB temporary `/root` tmpfs, no RPM installed and no RPM database modified.
 
 ```text
 lldb version 22.1.8
 ```
 
-一次性 `sleep 300` 最小门通过：
+One-time `sleep 300` minimum door pass:
 
 ```text
 frame #0: libc.so.6`__GI___clock_nanosleep_time64
@@ -83,15 +83,15 @@ LLDB_RC=0
 SLEEP_CLEANED
 ```
 
-`malloc_info` 的 persistent variable、`fflush`、`fclose` 另行在一次性 sleep 上验证，生成 582 字节完整 XML 后删除，`LLDB_RC=0`。
+`malloc_info`'s persistent variable, `fflush`, `fclose` is separately validated on a single sleep, and is deleted after producing 582 byte XML, `LLDB_RC=0`
 
-## 2. 阶段一预筛
+## 2 . Phase 1 prescreening
 
 ### 2.1 TensorFlow Lite
 
-`ldd /usr/bin/tflite_benchmark_model` 仅列出 `libm`、`libstdc++`、`libgcc_s`、`libc` 和 loader；运行中 maps 也未出现 tcmalloc、jemalloc、mimalloc 或 scudo，记录为 `ALLOCATOR_SO_NONE`。
+`ldd /usr/bin/tflite_benchmark_model` lists only `libm`, `libstdc++`, `libgcc_s`, `libc` and loader; running Maps also does not appear tcmalloc, jemalloc, mimalloc or scido, recorded as `ALLOCATOR_SO_NONE`.
 
-第一轮用 quant MobileNet、1 线程、10 次 warmup、持续多轮推理：
+The first round uses Quant MobileNet, 1, 10 times warmup, and continued multiple rounds of reasoning:
 
 ```text
 --graph=/opt/usr/home/model/mobilenet_v1_1.0_224_quant.tflite
@@ -99,7 +99,7 @@ SLEEP_CLEANED
 --run_delay=0.001 --warmup_runs=10
 ```
 
-第二轮按规格改用 float MobileNet、4 线程和更多 warmup，制造中小分配累积：
+The second round, which was adapted to specifications, used the float MobileNet, 4 threads and more warmup, to create a small and medium distribution cumulative:
 
 ```text
 --graph=/opt/usr/home/model/mobilenet_v1_1.0_224.tflite
@@ -107,18 +107,18 @@ SLEEP_CLEANED
 --run_delay=0.001 --warmup_runs=20
 ```
 
-| 负载 | 点 | glibc-heap PD | other-anon PD | total PD | glibc 增长 |
+|Load|Points| glibc-heap PD | other-anon PD | total PD |glibc growth|
 |---|---|---:|---:|---:|---:|
-| quant, 1 thread | 启动暂停态 | 0 MiB | 0.027 MiB | 0.098 MiB | - |
-| quant, 1 thread | 推理 2/10/25 s | 0.180 MiB | 1.879 MiB | 2.168 MiB | 0.180 MiB |
-| float, 4 threads | 启动暂停态 | 0 MiB | 0.027 MiB | 0.098 MiB | - |
-| float, 4 threads | 推理 3/15 s | 0.633 MiB | 22.293 MiB | 23.035 MiB | 0.633 MiB |
+| quant, 1 thread |Commencing pause| 0 MiB | 0.027 MiB | 0.098 MiB | - |
+| quant, 1 thread |Logic 2/10/25 s| 0.180 MiB | 1.879 MiB | 2.168 MiB | 0.180 MiB |
+| float, 4 threads |Commencing pause| 0 MiB | 0.027 MiB | 0.098 MiB | - |
+| float, 4 threads |Logic 3/15 s| 0.633 MiB | 22.293 MiB | 23.035 MiB | 0.633 MiB |
 
-**预筛：不通过。** 两轮 glibc-heap 增长均小于冻结门 1 MiB；第二轮主要增长位于 `other-anon`。因此 TensorFlow 未进入阶段二，没有对该进程注入 LLDB、`malloc_info` 或 `malloc_trim`。
+** Pre-screened: not passed.** Both rounds of glibc-heap growth are smaller than the freeze door 1 MiB; the second round of growth is mainly in `other-anon`. As a result, TensorFlow is not in phase II and is not injected into the process LLDB, `malloc_info` or `malloc_trim`.
 
 ### 2.2 Chromium
 
-app control 路径实测：
+App control path based on:
 
 ```text
 app_launcher -s AppK __APP_SVC_URI__ https://example.com/
@@ -129,51 +129,51 @@ aul_test open_content https://example.com/
 ... test successful ret = 0
 ```
 
-`open_content` 返回 0，但进程内存与 dlog 未显示目标 URL 被加载。平台 `mini_browser` 即使给位置 URL仍固定请求 `http://www.google.com/`。同包 `AppUIC` 支持 `[URL]` 参数，以下直接入口成功：
+`open_content` returns 0, but the process memory and dlog do not show the target URL being loaded. Platform `mini_browser` still requests `http://www.google.com/` even if the URL is given. The same package `AppUIC` supports `[URL]` parameters, with the following direct entry success:
 
 ```text
 /usr/apps/AppK/bin/AppUIC file:///tmp/l6_chromium_heavy.html
 [INFO:...ewk_view.cc: ewk_view_url_set(151)] ... url: file:///tmp/l6_chromium_heavy.html
 ```
 
-进程架构为主进程 `AppUIC`、zygote `efl_webprocess`、renderer `efl_webprocess`。主进程与 renderer 前台存活 65 s。`/dev/uinput` 存在且为 `crw------- root root`，本轮按边界只探查、未实现或使用输入注入。
+The main process is `AppUIC`, zygote `efl_webprocess`, renderer `efl_webprocess`. The main process and renderer front desk live 65 s. `/dev/uinput` exists and is `crw------- root root`, which is only detected, unachieved or injected by input.
 
-有效预筛的主进程画像：
+A valid prescreened portrait of the main process:
 
-| 点 | 主进程 glibc-heap PD | 主进程 other-anon PD | renderer glibc-heap PD | renderer other-anon PD |
+|Points|Main process glibc-head PD|Main process(s)| renderer glibc-heap PD | renderer other-anon PD |
 |---|---:|---:|---:|---:|
-| 启动后 1 s | 3.133 MiB | 3.602 MiB | renderer 尚未出现 | renderer 尚未出现 |
-| URL 后 8 s | 9.926 MiB | 5.539 MiB | 1.043 MiB | 1.242 MiB |
-| URL 后 15 s | 9.969 MiB | 5.551 MiB | 1.043 MiB | 1.242 MiB |
-| 名义释放后 35 s | 9.969 MiB | 5.551 MiB | 1.043 MiB | 1.242 MiB |
+|After startup 1 s| 3.133 MiB | 3.602 MiB |Renderer has not yet appeared.|Renderer has not yet appeared.|
+|After URL 8 s| 9.926 MiB | 5.539 MiB | 1.043 MiB | 1.242 MiB |
+|After URL 15 s| 9.969 MiB | 5.551 MiB | 1.043 MiB | 1.242 MiB |
+|35 s after nominal release| 9.969 MiB | 5.551 MiB | 1.043 MiB | 1.242 MiB |
 | 65 s | 9.969 MiB | 5.551 MiB | 1.043 MiB | 1.242 MiB |
 
-**数值预筛：通过。** 主进程 glibc-heap 从 1 s 到 15 s 增长 6.836 MiB，超过 1 MiB 门，因此进入阶段二。
+** Numerical pre-screening: passed. ** Main process glibc-heap from 1 s to 15 s grew 6.836 MiB, exceeding 1 MiB door, thus entering phase II.
 
-**相位验证修正：不完整。** EWK 明确接受本地 URL并创建 renderer，但日志只出现 `LoadProgressChanged ... 0.1`，未出现 load-finished 或页面内 `L6_HEAVY` / `L6_RELEASED` hash 标记；T1 到名义 T2 的内存也保持不变。另有 4K TBM buffer `TBM_ERROR_OUT_OF_MEMORY`，不是内核 OOM/LMK。故下节数据是按固定时钟执行的名义 T0-T5，不能证明页面“重负载后集中释放”相位已实际发生。
+**Phase validation correction: incomplete.** EWK Explicitly accept local URLand create renderer, But the logs only appear.  `LoadProgressChanged ... 0.1` , Not present load-finished or on the page  `L6_HEAVY`  /  `L6_RELEASED`  hash Tag. T 1  To Noise T 2  The memory also remains unchanged.  4 K TBM buffer  `TBM_ERROR_OUT_OF_MEMORY` , Not the kernel. OOM/LMK.So the next section of the data is in the name of a fixed clock. T 0 -T 5 , Could not close temporary folder: %s.
 
-## 3. 阶段二正式测量
+## 3. Phase 2 formal measurements
 
-仅 Chromium 主进程进入本阶段。每轮均新起 `AppUIC`；T2 后独立执行 `thread list`、`bt all` 和所选线程栈检查。三轮所选 thread 1 均停在 `poll -> libecore -> ecore_main_loop_begin`，allocator frame 命中数为 0，随后才调用 `malloc_info` 与 `malloc_trim`。
+The Chromium main process is only at this stage. Each round is opened with `AppUIC`; the T 2 independently carries out `thread list`, `bt all` and the selected threadbar. The three rounds selected thread 1 are all stopped at `poll -> libecore -> ecore_main_loop_begin`, the allocator frame hit number is 0 and then call `malloc_info` and `malloc_trim`.
 
-### 3.1 核心数据
+### 3.1 Core Data
 
-PD 单位为 MiB。`A_ceiling` 按合同取名义 T2 到 T4 的 glibc-heap PD 下降；由于释放相位未独立验证，表中同时标记为“名义值”。
+PD units are MiB. `A_ceiling` has dropped glibc-heap PD from T 2 to T 4 by contract; because release phase has not been independently validated, the table is also marked as "nominal value".
 
-| rep | T0 glibc/other | T1a glibc/other | T1b glibc/other | T2 glibc/other | T4 glibc/other | T5 glibc/other | 名义 A_ceiling | A/T2 glibc | trim_return | T4->T5 min/maj | LLDB 注入包络 |
+| rep | T0 glibc/other | T1a glibc/other | T1b glibc/other | T2 glibc/other | T4 glibc/other | T5 glibc/other |Nominal A_ceiling| A/T2 glibc | trim_return | T4->T5 min/maj |LLDB Injecting Convey|
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | 1 | 1.434 / 0.676 | 9.941 / 5.961 | 9.941 / 5.961 | 9.941 / 5.961 | 9.922 / 5.449 | 9.922 / 5.449 | 0.019531 | 0.196% | 1 | 0 / 0 | 2590 ms |
 | 2 | 1.469 / 1.148 | 9.902 / 5.875 | 9.926 / 5.879 | 9.926 / 5.879 | 9.914 / 5.348 | 9.914 / 5.348 | 0.011719 | 0.118% | 1 | 0 / 0 | 2600 ms |
 | 3 | 1.906 / 1.523 | 10.113 / 5.270 | 10.152 / 5.273 | 10.152 / 5.273 | 10.109 / 5.246 | 10.109 / 5.246 | 0.042969 | 0.423% | 1 | 0 / 0 | 2550 ms |
-| 中位数 | 1.469 / 1.148 | 9.941 / 5.875 | 9.941 / 5.879 | 9.941 / 5.879 | 9.922 / 5.348 | 9.922 / 5.348 | **0.019531** | **0.196%** | 1 | 0 / 0 | 2590 ms |
+|Medium| 1.469 / 1.148 | 9.941 / 5.875 | 9.941 / 5.879 | 9.941 / 5.879 | 9.922 / 5.348 | 9.922 / 5.348 | **0.019531** | **0.196%** | 1 | 0 / 0 | 2590 ms |
 
-总 Private_Dirty 的 T2->T4 下降分别为 0.507812、0.519531、0.046875 MiB，中位数 0.507812 MiB。该总量包含 `other-anon` 和 LLDB/`malloc_info` 引起的分类变化，不替代 glibc-heap 口径的 `A_ceiling`。
+Total  Private_Dirty  T 2 ->T 4  The drop is on the other side.  0.507812 ,  0.519531 ,  0.046875 MiB , Medium  0.507812 MiB .This total contains  `other-anon`  and LLDB/ `malloc_info`  The resulting classification changes, no substitute glibc-heap caliber.  `A_ceiling` .
 
-三轮 zram `mm_stat` 未增长，swap Used 保持 0。T4 到 T5 的 minflt/majflt 均为 0/0；由于页面轻活动标记也未被验证，此 fault 差值只能记录为名义 T5 观测，不能作为已验证交互 refault。
+Three rounds of zram `mm_stat` have not increased, swap Used maintains 0. T 4 to T 5 are all minft/ majflt 0/0; as the page light action tag is not validated, this value difference can only be recorded as a nominal T5 observation and cannot be used as an interactive feedback.
 
-### 3.2 注入原文摘录
+### 3.2 Inserts original extract
 
-三轮返回一致：
+Three return rounds agreed:
 
 ```text
 (lldb) thread select 1
@@ -185,47 +185,47 @@ frame #9: libecore.so.1`ecore_main_loop_begin
 (lldb) detach
 ```
 
-“LLDB 注入包络”由 `/proc/uptime` 前后差计算，包含 attach、栈回溯、`malloc_info`、flush/fclose、`malloc_trim` 和 detach，不是 `malloc_trim` 函数自身耗时。
+“LLDB Injecting Package” is calculated by `/proc/uptime`, consisting of attach, logback trace, `malloc_info`, flush/flose, `malloc_trim` and detach, which are not `malloc_trim` functions.
 
-## 4. `malloc_info` 分布
+## 4. `malloc_info` Distribution
 
-XML 在名义 T2、trim 前采集。
+XML collects it in front of T 2, Trim.
 
-| rep | arena 数 | tcache | fastbin bytes | unsorted bytes | rest bytes | system current bytes | fast/system | unsorted/system | rest/system |
+| rep |arena| tcache | fastbin bytes | unsorted bytes | rest bytes | system current bytes | fast/system | unsorted/system | rest/system |
 |---:|---:|---|---:|---:|---:|---:|---:|---:|---:|
-| 1 | 8 | 不可见 | 944 | 86666 | 1041107 | 14307328 | 0.00660% | 0.60575% | 7.27674% |
-| 2 | 8 | 不可见 | 560 | 8954 | 1169391 | 14446592 | 0.00388% | 0.06198% | 8.09458% |
-| 3 | 8 | 不可见 | 408 | 11292 | 759091 | 14032896 | 0.00291% | 0.08047% | 5.40937% |
+| 1 | 8 |Not visible| 944 | 86666 | 1041107 | 14307328 | 0.00660% | 0.60575% | 7.27674% |
+| 2 | 8 |Not visible| 560 | 8954 | 1169391 | 14446592 | 0.00388% | 0.06198% | 8.09458% |
+| 3 | 8 |Not visible| 408 | 11292 | 759091 | 14032896 | 0.00291% | 0.08047% | 5.40937% |
 
-`malloc_info` XML 不导出 tcache residency，因此本轮不能从 XML给出 tcache 字节数。`fastbin` 取全局末行 `<total type="fast">`；`unsorted` 为各 heap `<unsorted total=...>` 求和；`rest` 取全局 `<total type="rest">`，它包含的不只是 unsorted，二者未混写。
+`malloc_info` XML does not export tcache residency, so the current round cannot give tcache bytes from XML. `fastbin` takes the last line of the global `<total type="fast">`; `unsorted` asks for a sum of hisap `<unsorted total=...>`; `rest` takes the global `<total type="rest">` and it contains more than unsorted.
 
-## 5. 与既有目标对照
+## 5.
 
-| 目标 | glibc 回收比例 | 镜像 | 可比性 |
+|Objective|glibc recovery ratio|Mirror|Comparability|
 |---|---:|---|---|
-| AppUIA | 4.48% | `<TEST_IMAGE_A>`, glibc `2.40-3.12` | 历史完整静置态测量 |
-| AppUIB | 5.03% | `<TEST_IMAGE_A>`, glibc `2.40-3.12` | 历史完整静置态测量 |
-| Chromium | 0.196% 中位数 | `<TEST_IMAGE_B>`, glibc `2.40-2.8` | 不同镜像，且释放相位未验证；仅列事实，不作直接 A/B |
-| TensorFlow | n/a | `<TEST_IMAGE_B>`, glibc `2.40-2.8` | 预筛未过，未 trim |
+| AppUIA | 4.48% | `<TEST_IMAGE_A>`, glibc `2.40-3.12` |Historical integrity static measurement|
+| AppUIB | 5.03% | `<TEST_IMAGE_A>`, glibc `2.40-3.12` |Historical integrity static measurement|
+| Chromium |0.196 % Median| `<TEST_IMAGE_B>`, glibc `2.40-2.8` |Different mirrors and release phase unverified; fact only, not direct A/B|
+| TensorFlow | n/a | `<TEST_IMAGE_B>`, glibc `2.40-2.8` |Not prescreened, not trim|
 
-## 6. 失败与限制
+## 6. Failures and limitations
 
-- TensorFlow 两轮均未达到 1 MiB glibc-heap 增长门，阶段二按合同跳过。
-- `AppK` 的 app control URL 注入失败或未实际导航；最终使用同一平台包的 `AppUIC` 直接 URL入口。
-- `mini_browser` 的位置 URL 参数实测被忽略并固定加载 Google，因此其试跑未用于数据。
-- 首次 direct-browser 采样跟踪了 `setsid` wrapper PID；发现实际进程多 fork 一层后重采，错误轮保留但未纳入表格。
-- Chromium EWK 接受 URL并创建 renderer，但只到 load progress 0.1；页面内重载、释放和轻活动标记均未获得。因此阶段二名义 T2 不等同于已证明的集中释放点。
-- 平台日志出现 4K TBM surface allocation failure；三轮 dmesg 没有新增 LMK、内核 OOM、SIGSEGV 或 fatal signal。`dmesg_alerts.txt` 的三行只是启动早期 `oom_control/oom_adj is deprecated` 文本。
-- `glibc-heap` 是 `[heap]` 加历史 1 MiB 对齐匿名段代理口径，不是 allocator ownership 的逐页证明。
-- `malloc_info` 本身会分配；它在计数窗口外、trim 前执行，但仍可能扰动 T2->T4。
-- LLDB attach 和表达式会制造 faults/映射变化；报告只以 glibc-heap PD 净下降计算名义 `A_ceiling`。
-- T5 没有可验证的页面轻活动，因此 0/0 fault 仅为观测值。
+- TensorFlow did not reach the 1 MiB glibc-heap growth gate in either round, and phase II was contracted to skip.
+- The app control URL for `AppK` failed or was not actually navigated; the `AppUIC` direct URL entry for the same platform package was eventually used.
+- `mini_browser`'s location URL parameter is ignored and loaded, and therefore its run-off is not used for data.
+- The first direct-browser sample tracked `setsid` wrapper PID; the actual process was found to be repeated after the fork layer, and the wrong rotation was kept but not included in the table.
+- Chromium EWK accepts URLs and creates renderer, but only goes to load project 0.1; neither reloading, release, nor light activity tags are obtained on the page. Thus the notion of Phase 2 T 2 is not equal to the proven centralized release point.
+- The platform log appears 4 K TBM history operation; three rounds of dmesg do not add LMK, kernel OOM, SIGEGV or material signature. The three lines of `dmesg_alerts.txt` are only the initial `oom_control/oom_adj is deprecated` text.
+- `glibc-heap` is a copy of `[heap]` plus historical 1 MiB alignment anonymous segment proxy, not allocator ownship.
+- `malloc_info` itself is allocated; it is executed outside the counting window and before trim, but may still disturb T 2 - >T 4.
+- LLDB attach and expressions create faults/magnification changes; the report is based only on a net decrease in glibc-heap PD `A_ceiling`.
+- T 5 does not have verifiable page light activity, so 0/0 value is only observed.
 
-## 7. 恢复现场
+## 7.
 
-三轮目标均记录 `CLEANUP_ALIVE=0`。`/tmp` 的 XML和 HTML 残留计数为 0，模型文件的名称与大小复核不变。
+`CLEANUP_ALIVE=0` is recorded for all three rounds. The XML and HTML residual count for `/tmp` is 0, and the name and size of the model file is maintained.
 
-首次卸载 `/root` tmpfs 因一个本轮 stdin 测试遗留的 `sh -s` PID 13222 仍以 `/root` 为 cwd 而返回 `target is busy`。该 shell 启动时间为本轮 20:18、PPID=1；未触碰先于本轮存在的 ttyS0 login bash PID 1060。终止本轮遗留 shell 后：
+First unmount  `/root`  tmpfs Because of one round stdin Test the legacy.  `sh -s`  PID  13222  Still by  `/root`  is cwd And back  `target is busy` .The shell Starts at current round  20:18 , PPID= 1 . Untouched before present ttyS 0  login bash PID  1060 .End of present-day legacy shell after:
 
 ```text
 ORPHAN_GONE
@@ -236,19 +236,21 @@ TARGETS
 TMP
 ```
 
-最终无 `AppUIC`、`mini_browser`、`efl_webprocess` 或 `lldb` 进程，无 `/root/l6tfprobe`，临时 LLDB 运行库随 tmpfs 卸载。
+No `AppUIC`, `mini_browser`, `efl_webprocess` or `lldb` process, no `/root/l6tfprobe`, temporary LLDB run library unmounted with tmpfs.
 
-## 8. 原始文件
+## 8. Original file
 
-完整逐文件清单为 `board_results/l6_tf_chromium_20260807/raw_file_manifest.txt`，共 160 项。主要证据目录：
+The complete list of documents by document is `board_results/l6_tf_chromium_20260807/raw_file_manifest.txt`, for a total of 160.
 
-- `stage0_environment.txt`、`stage0_lldb_setup.txt`、`stage0_lldb_minimal_retry.txt`：身份、glibc、协变量和 LLDB 门。
-- `tf_tool_identity.txt`、`tf_pre2/`、`tf_pre3/`：TF 入口、分配器和两轮预筛。
-- `chromium_identity.txt`、`chromium_pre/`：appid、进程树和 app control 尝试。
-- `chromium_ub_pre2/`：有效 Chromium 数值预筛。
-- `chromium_stage2/rep1/`、`rep2/`、`rep3/`：T0-T5、完整 LLDB 输出、XML、dmesg 和清理证据。
-- `chromium_stage2/derived.tsv`：逐点机械提取值。
-- `stage2_final_logs_and_precleanup.txt`：URL、renderer、load progress 与异常日志。
-- `cleanup_action*.txt`、`cleanup_verification*.txt`、`cleanup_holder_identity.txt`：卸载失败定位和最终恢复证据。
+- `stage0_environment.txt`, `stage0_lldb_setup.txt`, `stage0_lldb_minimal_retry.txt`: Identity, glibc, competitor and LLDB door.
+- `tf_tool_identity.txt`, `tf_pre2/`, `tf_pre3/`: TF entrance, dispenser and two rounds of pre-screening.
+- `chromium_identity.txt`, `chromium_pre/`: appid, process tree and app control attempt.
+- `chromium_ub_pre2/`: A valid Chromium numerical prescreen.
+- `chromium_stage2/rep1/` ,  `rep2/` ,  `rep3/` :T 0 -T 5 , Complete LLDB Output, XML, dmesg And clean up the evidence..
+- `chromium_stage2/derived.tsv`: point-by-point mechanical extraction value.
+- `stage2_final_logs_and_precleanup.txt`: URL, renderer, load protocol and anomaly log.
+- `cleanup_action*.txt`, `cleanup_verification*.txt`, `cleanup_holder_identity.txt`: Unmount failed location and eventual restoration of evidence.
 
-本报告只记录实测事实与派生量，不包含上线或重开裁决。
+This report records only factual and derivative measurements and does not include online or resuscitating decisions.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/l6_tf_chromium_probe.md)

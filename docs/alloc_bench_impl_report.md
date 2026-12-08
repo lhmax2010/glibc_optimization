@@ -2,16 +2,16 @@
 
 # alloc_bench implementation report
 
-## 1. 交付文件清单
+## 1. List of documents before the Conference
 
-- `bench/alloc_bench/alloc_bench.c`：单文件 C99 微基准，动态链接 libc + pthread。
-- `bench/alloc_bench/Makefile`：目标 `host`、`host-asan`、`armv7l`。
-- `bench/alloc_bench/selftest.sh`：一键执行 A1-A5。
-- `bench/alloc_bench/README.md`：CLI、四档 profile 参数表、external 直方图格式。
+- `bench/alloc_bench/alloc_bench.c`: Single file C 99 microbase, dynamic link libc + pthread.
+- `bench/alloc_bench/Makefile`: Target `host`, `host-asan`, `armv7l`.
+- `bench/alloc_bench/selftest.sh`: Execute A 1-A 5.
+- `bench/alloc_bench/README.md`: CLI, fourth-class formulae table, external histogram format.
 
-## 2. 验收门执行原文
+## 2. Receiving and Inspection Gate Executing Original
 
-构建命令：
+Build command:
 
 ```text
 + make -C bench/alloc_bench clean host host-asan armv7l
@@ -23,7 +23,7 @@ bwrap --tmpfs / --dir /home --bind /home /home --dir /tmp --bind /tmp /tmp --ro-
 make: Leaving directory '<WORKSPACE>/bench/alloc_bench'
 ```
 
-A1-A5 selftest：
+A1-A5 selftest:
 
 ```text
 + ./bench/alloc_bench/selftest.sh
@@ -36,13 +36,13 @@ PASS A5 armv7l ELF 32-bit ARM dynamic
 SUMMARY PASS=6 FAIL=0
 ```
 
-A5 `file` check：
+A5 `file` check:
 
 ```text
 bench/alloc_bench/alloc_bench.armv7l: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.3, BuildID[sha1]=b5365642fe5d390e24416f02158e5cbeefd16947, for GNU/Linux 3.2.0, with debug_info, not stripped
 ```
 
-Extra host-asan duration gate, shortened parameters `--warmup 1 --duration 5 --idle 2 --threads 4`：
+Extra host-asan duration gate, shortened parameters `--warmup 1 --duration 5 --idle 2 --threads 4`:
 
 ```text
 + env -u GLIBC_TUNABLES ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 bench/alloc_bench/alloc_bench.host-asan --profile small-churn --threads 4 --seed 20260708 --warmup 1 --duration 5 --idle 2 --outdir /tmp/alloc_bench_impl_logs/asan-duration/small-churn
@@ -55,11 +55,11 @@ stderr bytes: 0
 stderr bytes: 0
 ```
 
-## 3. 偏差清单
+## 3. List of deviations
 
-无。
+None.
 
-## 4. host C0 profile JSON 回显
+## 4. host C 0 contribution JSON echoes
 
 ### small-churn
 
@@ -82,10 +82,12 @@ stderr bytes: 0
 {"schema":"alloc_bench_v1","profile":"thread-churn","mode":"duration","threads":4,"seed":20260708,"warmup_s":1.000000,"duration_s":5.000000,"idle_s":2.000000,"ops_per_thread":0,"live_set_per_thread":4096,"churn_period_ms":2000,"large_period_ops":100,"large_hold_ops":100,"avg_size_bytes":6280.960,"theoretical_live_kb":100495.360,"histogram":[{"size":16,"weight":8},{"size":64,"weight":12},{"size":256,"weight":18},{"size":1024,"weight":24},{"size":4096,"weight":18},{"size":16384,"weight":12},{"size":32768,"weight":6},{"size":65536,"weight":2}],"measure_elapsed_s":5.000195949,"measure_ops":283945614,"throughput_ops_per_s":56786897.333,"thread_ops":[71099512,70989238,70846344,71010520],"thread_size_hash":["aa99b0005c90dcd4","e218c25f004e2a1d","f7957a10dc77798b","5a084832a777afb5"],"op_hash_fn":"fnv1a64_size_sequence","latency_ns":{"sample_every":64,"samples":4436655,"p50":110,"p99":133,"bucket_bounds":[100,120,143,172,205,246,294,352,422,505,604,723,866,1037,1241,1486,1778,2129,2548,3051,3652,4371,5233,6264,7499,8977,10746,12864,15399,18434,22067,26416,31623,37855,45316,54247,64938,77737,93057,111397,133352,159634,191095,228757,273842,327812,392419,469759,562341,673170,805842,964662,1154782,1382372,1654817,1980957,2371374,2838736,3398208,4067944,4869675,5829415,6978306,8353625,10000000],"hist":[4368252,40149,17360,5702,1672,424,75,21,89,420,597,412,558,387,169,200,56,38,20,27,16,3,0,1,1,2,1,0,0,0,0,0,2,0,0,1,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},"memory":{"measure_rss_kb_samples":[112508,112572,112572],"measure_pss_kb_samples":[110767,110768,110768],"measure_rss_kb_median":112572,"measure_pss_kb_median":110768,"idle_rss_kb":112608,"idle_pss_kb":110804,"vmhwm_kb":112624,"malloc_info_measure":"/tmp/alloc_bench_impl_logs/host-c0/thread-churn/malloc_info_thread-churn_141966_measure.xml","malloc_info_idle":"/tmp/alloc_bench_impl_logs/host-c0/thread-churn/malloc_info_thread-churn_141966_idle.xml"}}
 ```
 
-## 5. 已知限制
+## 5. Known limits
 
-- host C0 回显使用 `--threads 4`，用于匹配 rpi4 默认线程规模；host 在线 CPU 数可能不同。
-- 延迟 p50/p99 来自固定 64 桶 100 ns-10 ms 对数直方图插值，不是逐样本精确分位数。
-- `smaps_rollup` 和 `VmHWM` 依赖 Linux `/proc`；非 Linux host 不支持这些字段。
-- armv7l 默认构建依赖本机 GBS scratch root 和 `bwrap`，可用 `ARMV7L_ROOT` 或 `ARMV7L_CC` 覆盖。
-- `large-transient` 的精确定义已在 README 固化：每第 100 个 op 使用一个 256 KiB-2 MiB 大块并持有 100 ops。
+- Most 0 echoes `--threads 4` to match the rpi 4 default thread size; host online CPU numbers may differ.
+- Delays p 50/p 99 from fixed 64 barrels 100 ns - 10 ms logarithmic square graph plugins, which are not exact fractions by sample.
+- `smaps_rollup` and `VmHWM` depend on Linux `/proc`; not Linux host does not support these fields.
+- Armv 7 l defaults to build on its own GBS scratch root and `bwrap`, which can be covered by `ARMV7L_ROOT` or `ARMV7L_CC`.
+- `large-transient` is precisely defined as REDME solidified: each 100 op uses a 256 KiB - 2 MiB large block and holds 100 ops.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/alloc_bench_impl_report.md)

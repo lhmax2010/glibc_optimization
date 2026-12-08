@@ -23,7 +23,7 @@ Smart Development Bridge version 4.2.25
 
 ```text
 <TEST_BOARD_IP>:26101 is already connected
-List of devices attached 
+List of devices attached
 <TEST_BOARD_IP>:26101	device    	rpi4
 ```
 
@@ -142,7 +142,7 @@ VERDICT HINT: majority non-secure -> Tier 1/2 env levers viable
 
 ## Run Summary Table
 
-| profile | 格 | rep | 退出码 | throughput_ops_per_s | p50 | p99 | measure_rss_kb_median | idle_rss_kb | 运行前温度 |
+| profile |Grills| rep |Exit Code| throughput_ops_per_s | p50 | p99 | measure_rss_kb_median | idle_rss_kb |Pre-run temperature|
 |---|---|---:|---:|---:|---:|---:|---:|---:|---:|
 | small-churn | C0 | 1 | 0 | 3225587.54 | 111 | 453 | 968 | 996 | 34563 |
 | small-churn | C0 | 2 | 0 | 3227333.759 | 111 | 452 | 960 | 988 | 36511 |
@@ -244,7 +244,7 @@ VERDICT HINT: majority non-secure -> Tier 1/2 env levers viable
 | thread-churn | T-L1 | 2 | 0 | 1898762.826 | 247 | 1472 | 72748 | 72780 | 37485 |
 | thread-churn | T-L1 | 3 | 0 | 1895215.591 | 249 | 1483 | 72864 | 72896 | 37485 |
 
-## 异常清单
+## Anomalous list.
 
 - `board_results/batch2/exceptions.log` is empty.
 - `board_results/batch2/thermal_waits.log` is absent/empty; no thermal wait event was logged by the harness.
@@ -264,7 +264,7 @@ board_results/batch2_harness_smoke_exit_format_20260708T214724
   smoke/exit_code.txt: EXIT=0
 ```
 
-## 恢复现场证据
+## Restore the evidence on the scene.
 
 Post-run inventory summary:
 
@@ -1448,3 +1448,5 @@ board_results/batch2/thread-churn/T-L4b/rep3/stderr.txt
 board_results/batch2/thread-churn/T-L4b/rep3/thermal.txt
 board_results/batch2/uname.txt
 ```
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/board_ab_batch2_report.md)

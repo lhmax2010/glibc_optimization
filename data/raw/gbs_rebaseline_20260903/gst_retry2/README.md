@@ -1,15 +1,15 @@
-# GBS retry2 gst 既有紧凑证据补档
+# GBS retry 2 gst has a tight evidence file
 
-测量日：2026-09-03。公开补档日：2026-09-07（N6-03）。这是旧
-[`GBS rebaseline`](../../../../docs/gbs_rebaseline_20260903.md) 的 retry2 六格，
-不是本次新测量，也不是后续 alloc_bench held-out 四格。
+Measurement day: 2026-09-03. Open patch day: 2026-09-07 (N 6-03). This is old
+[`GBS rebaseline`](../../../../docs/gbs_rebaseline_20260903.md) retry 2 six.
+Not this new measurement, not the alloc_bench help-out four.
 
-[`publication.json`](publication.json) 登记完整 pull 的 manifest/大小清单哈希、
-实际 GBS gst/reclaim_probe 和媒体 SHA，以及各公开文件 SHA。补档前已从完整 pull
-重跑原分析器，逐文件校验 hash/size，并确认六个派生件与原归档逐字节相同。
-完整原始件本地留存，可按请求提供。
+[`publication.json`](publication.json) Registers the full manual/ size list of Hashi,
+The actual GBS gst/ reclaim_probe and the media SHA, as well as public documents SHA.
+Rerun the original analyser, verify the Hash/size by document and confirm that the six derivatives are the same bytes as the original archive.
+Complete originals are locally retained and are available upon request.
 
-从公开输入复算（在仓库根目录运行）：
+Rerun from open input (run at the root of the repository):
 
 ```sh
 out=$(mktemp -d)
@@ -21,8 +21,8 @@ cmp "$out/arm_summary.tsv" data/raw/gbs_rebaseline_20260903/gst_retry2/arm_summa
 cmp "$out/comparison.json" data/raw/gbs_rebaseline_20260903/gst_retry2/comparison.json
 ```
 
-预期：三条 `cmp` 静默且退出码 0。命令输出由
-[`comparison.json`](comparison.json) 对应的原统计口径产生；方向只报告。
-[`health.json`](health.json) 是原健康摘要，公开 cycles 重放不重新生成健康观测。
-重新从完整归档补档的入口为
-[`publish_gst_retry2.py`](../../../../tools/runners/demo_v7_delivery_20260907/publish_gst_retry2.py)。
+Expected: three `cmp` silently and exit code 0. Command output by
+[`comparison.json`](comparison.json) corresponds to the original caliber; direction only reports.
+[`health.json`](health.json) is the original health summary, which is publicly re-played without re-creating health observations.
+Restart the entry from the full archive to
+[`publish_gst_retry2.py`](../../../../tools/runners/demo_v7_delivery_20260907/publish_gst_retry2.py).

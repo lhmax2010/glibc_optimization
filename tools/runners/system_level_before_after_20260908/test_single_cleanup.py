@@ -85,7 +85,7 @@ class SingleCleanup(unittest.TestCase):
         self.assertEqual(wire.check_body("x" * 200), 200)
         with self.assertRaisesRegex(ValueError, "201 > 200.*NOT SENT"):
             wire.check_body("x" * 201)
-        for token in ("a", "中", "é", "🙂"):
+        for token in ("a", "\u4e2d", "é", "🙂"):
             with self.subTest(token=token):
                 path = "/" + token
                 initial = wire.request(["cat", path])
@@ -122,7 +122,7 @@ class SingleCleanup(unittest.TestCase):
         if not shell:
             self.skipTest("optional literal-argument integration needs executable sh")
         for arg in ("space name", "single'quote", 'double"quote', "$(printf INJECTED)",
-                    "`printf INJECTED`", "semi; printf INJECTED", "x|printf INJECTED", "中文"):
+                    "`printf INJECTED`", "semi; printf INJECTED", "x|printf INJECTED", "\u4e2d\u6587"):
             with self.subTest(arg=arg):
                 prelude = "cat() { printf '%s\\n' \"$1\"; }\n"
                 result = subprocess.run([shell, "-c", prelude + wire.request(["cat", arg])], text=True,

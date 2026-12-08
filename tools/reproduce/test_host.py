@@ -1224,7 +1224,7 @@ elif name == "cpio":
             self.assertRegex(artifacts[name]["gbs_build_sha256"], r"^[0-9a-f]{64}$")
         self.assertEqual(
             artifacts["small_320x240.mp4"]["delivery"],
-            "由交付方随交付邮件提供获取位置,收到后按本清单 SHA-256 核对",
+            "The publisher provides the media location with the delivery. Verify the file against the SHA-256 in this manifest.",
         )
         self.assertNotIn("channel", manifest)
         self.assertNotIn("owner", manifest)
@@ -1264,7 +1264,7 @@ elif name == "cpio":
         preregistration_violations: list[str] = []
         stale_b2: list[str] = []
         stale_round = "tizen_native_evidence_" + "20260905"
-        preregistration_term = "预" + "登记"
+        preregistration_term = "\u9884" + "\u767b\u8bb0"
         for raw_name in result.stdout.split(b"\0"):
             if not raw_name:
                 continue
@@ -1277,7 +1277,7 @@ elif name == "cpio":
                 stale_b2.append(relative)
             for line_number, line in enumerate(document.splitlines(), 1):
                 if preregistration_term in line and not any(
-                    qualifier in line for qualifier in ("不称", "不得称", "降级")
+                    qualifier in line for qualifier in ("\u4e0d\u79f0", "\u4e0d\u5f97\u79f0", "\u964d\u7ea7")
                 ):
                     preregistration_violations.append(f"{relative}:{line_number}:{line}")
         self.assertEqual(stale_b2, [])

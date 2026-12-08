@@ -1,9 +1,6 @@
-[中文](README.zh-CN.md) | English
-
 # Tizen glibc gated-trim Demo
 
-> This English entry is derived from the Chinese technical documentation. If
-> wording is ambiguous, the Chinese technical documents are authoritative.
+This English edition presents the frozen experiment results. The [demo-v14 release](https://github.com/lhmax2010/glibc_optimization/tree/demo-v14) retains the exact archived files and reproduction checks.
 
 ## What this is
 
@@ -36,7 +33,7 @@ All-cycle scope is 41.8% / 45.2% / 16.0% for G1/G2/G3. G2 is `45.322245%` for
 cycle=1 but `45.177290%` across both cycles × three repeats (six observations);
 these windows must not be conflated. See the [cycle inputs](data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv)
 and [L1 replay](docs/demo_reproduction_guide_20260901.md#l1-system-before-after).
-These are test-board scales, not product benefit. See the [definitions](docs/system_level_before_after_20260908.md#13-已验收矩阵合成与优化效果).
+These are test-board scales, not product benefit. See the [definitions](docs/system_level_before_after_20260908.md).
 
 Scope clarification (2026-09-15): the G3 all-cycle statistic pools 153 observations
 (51 cycles × 3 repeats; full range 13.282648–21.043165%). Cycle 1 has the highest
@@ -56,7 +53,7 @@ the frozen matrix ([evidence](data/raw/demo_reproduction_20260901/batch_release_
 ## Three ways to start
 
 1. **Read offline — minutes.** Open [`docs/demo_report.html`](docs/demo_report.html).
-2. **Verify on a host — minutes.** Use a real `git clone` (ZIP/source exports are
+2. **Verify the frozen release on a host — minutes.** Check out the archived demo-v14 tag in a real `git clone` (ZIP/source exports are
    unsupported), then run `bash tools/reproduce/reproduce.sh`. It needs Git,
    Python >=3.10, Bash/POSIX sh and the explicit system-command whitelist;
    GBS/RPM/ARM toolchains are
@@ -105,7 +102,7 @@ Unified remains available. This affects creating new GBS builds/proofs, not the
 existing SHA-verified bundle, execution proofs or published numbers. Do not repin
 the source silently. PM withdrew the N12-05 display nit and retained the v12
 entrypoint/proof checks; this source outage is not a v13 delivery condition.
-See the [decision and release follow-up](docs/demo_v13_delivery_20260915.md#4-2026-09-15-续裁决撤回显示项解除构建源阻塞).
+See the [decision and release follow-up](docs/demo_v13_delivery_20260915.md).
 
 For the three ELF files, GBS can be evaluated from a real `git clone` with
 `bash tools/reproduce/reproduce.sh gbs --output-dir /path/to/new-gbs-bundle`. This explicit path requires repository
@@ -137,7 +134,7 @@ prerequisite. See the
 [held-out report](docs/gbs_heldout_validation_20260904.md) and
 [`decision.json`](data/raw/gbs_heldout_validation_20260904/decision.json).
 
-[The four held-out cells cover alloc_bench only](docs/gbs_heldout_validation_20260904.md#7-workflow-发现与结论).
+[The four held-out cells cover alloc_bench only](docs/gbs_heldout_validation_20260904.md).
 The GBS gst_loop_decode/reclaim_probe ELF identities match the manifest; their
 board behavior comes from the earlier September 3 rebaseline retry2, whose
 [existing compact gst evidence](data/raw/gbs_rebaseline_20260903/gst_retry2/README.md)
@@ -151,7 +148,7 @@ artifacts. Inspect the exact reported path, then clean it with
 
 ## Repository map
 
-- [`docs/`](docs/) contains reports and guides. The technical body is Chinese; the
+- [`docs/`](docs/) contains reports and guides. The
   [HQ reproduction guide](docs/demo_reproduction_guide_20260901.md) is authoritative.
 - [`tools/`](tools/) contains harnesses, analyzers, the workflow, and report builder.
 - [`data/raw/`](data/raw/) contains public compact evidence.
@@ -169,7 +166,7 @@ or binary-size change. [Evidence and L1](docs/demo_reproduction_guide_20260901.m
 
 Delayed cleanup passed under the authorized rule, not a zero-residue claim:
 four nonempty GDB directories were listed and retained as known, nonblocking residue; the image's Python
-directory was preserved, and the session returned to UID 5001. [Disposition](docs/system_level_before_after_20260908.md#121-实际处置与收尾结果).
+directory was preserved, and the session returned to UID 5001. [Disposition](docs/system_level_before_after_20260908.md).
 
 [`acceptance_bands.json`](tools/reproduce/acceptance_bands.json) is the single
 machine-readable contract. The only deterministic numeric item is released-payload
@@ -206,7 +203,7 @@ meets its precommitted reclaim threshold → pass the cost budget**. Register th
 target/phase threshold before seeing results; no measurement, a below-threshold result,
 or unstable repeats keeps the feature off. M7, `rest`/`unsorted`, and histogram estimates
 cannot replace gate three. See the dated finalization and preserved older wording in the
-[landing recommendation](docs/product_landing_recommendation_20260901.md#1-启用门清单).
+[landing recommendation](docs/product_landing_recommendation_20260901.md).
 
 ## Boundaries and glossary
 
@@ -231,7 +228,7 @@ cannot replace gate three. See the dated finalization and preserved older wordin
 - Product enablement remains closed pending anti-signal exclusion, M7 retention
   confirmation, a same-target measured benefit above its precommitted threshold, and
   a cost budget: four hard gates. See the
-  [landing recommendation](docs/product_landing_recommendation_20260901.md#1-启用门清单).
+  [landing recommendation](docs/product_landing_recommendation_20260901.md).
 - **Retained floor:** Private_Dirty that stays elevated after a release observation;
   smaps alone cannot prove whether it is live or allocator-held.
 - **Nearest-rank:** sort `n` samples and select rank `ceil(p×n)`; with 50 gst primary

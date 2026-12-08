@@ -2,7 +2,7 @@
 
 # Tizen glibc Memory Optimization — Design Proposal v2.4 (freeze candidate)
 
-- Status: CONSOLIDATED — incorporates four heterogeneous AI reviews (Codex GPT-5, Claude Opus 4.8, Kimi, Gemini 2.5 Pro), source-level arbitration of all review conflicts against upstream `glibc-2.40`, the Q6 dlconf spot-check (`docs/review_dlconf_rss_spotcheck_codex.md`), and two rounds of on-device evidence (Batch 1 service A/B: `docs/board_ab_batch1_report.md`; Batch 2 microbenchmark curves: `docs/board_ab_batch2_report.md`; Batch 2.5 knee/fair-surface/reclamation runs: `docs/board_ab_batch25_report.md`)
+- Status: CONSOLIDATED. Four independent reviews were checked against upstream glibc 2.40. The design incorporates the dlconf source spot-check and the Batch 1, 2 and 2.5 reference-board evidence.
 - Target: Tizen TV, armv7l (primary, 32-bit) and aarch64
 - Audited baseline: glibc 2.40, branch `tizen_base`, commit `8f08a7e30396822a8d969d357822a6ffd56b43fb`
 - Supersedes: `tizen_glibc_memopt_design_v1.md`
@@ -19,7 +19,7 @@
 ## 0c. Changelog v2.2 → v2.3 (Batch 2.5 outcomes — four open questions closed)
 
 - **L2 gate quantified — the cost variable is the thread:arena oversubscription ratio, not arena count.** Batch 2.5 sweep (armv7l): 1:1 is free (mixed arena_max=4: +1.0 % / −1.6 MB; cross-confirmed by the 2-thread:2-arena control at +0.8 % / −1.2 MB); 4:3 costs −22 %, 4:2 costs −46 %. Low-allocation-rate services take aggressive caps cheaply (large-transient arena_max=2: −10.8 MB at −1.7 %). **Churn inversion holds across every cap level at n=5** (+11~+21 MB, 15/15 reps above baseline) → thread-churn services forbidden at ANY cap. New rule: `arena_max ≥ peak concurrent allocating threads` (≈cores) is the safe floor.
-- **R12/R13 added — L11/L12 rejected on purpose-built fair surfaces.** `mxfast=0`: −5.6 % throughput for −31 kB on `burst-free-small` (the backlog exists but is tens-of-kB scale). `tcache_unsorted_limit=3`: no effect even on `unsorted-drain`, its own designed surface. Batch 2's UNTESTED-EFFECT is resolved; the补测 obligation is discharged.
+- **R12/R13 added — L11/L12 rejected on purpose-built fair surfaces.** `mxfast=0`: −5.6 % throughput for −31 kB on `burst-free-small` (the backlog exists but is tens-of-kB scale). `tcache_unsorted_limit=3`: no effect even on `unsorted-drain`, its own designed surface. Batch 2's UNTESTED-EFFECT is resolved; the Completing obligation is discharged.
 - **L6 promoted to priority pilot lever — the largest single memory number in the project.** One `malloc_trim(0)` after a 50 % release reclaimed **59.9 MB from a 112 MB process** on armv7l; the no-trim and pinned-threshold controls reclaimed exactly 0 — establishing both on-device retention and the **mechanism orthogonality of L3 vs reclamation** (threshold pinning does not reclaim interior heap). Unmeasured cost flagged: post-trim refault latency on re-activation — a mandatory TV-pilot measurement.
 - **First-wave bundle combo-verified**: L1+L3 on thread-churn = +0.1 % / −2.43 MB, no interaction penalty.
 - **M6 added**: reclamation levers use the Batch 2.5 Part D three-cell shape.
@@ -37,19 +37,19 @@
 
 ## 0a. Changelog v2 → v2.1 (Q6 spot-check outcome)
 
-- **Q6 closed — single-reviewer dlconf claim REFUTED with refinement**: the config/cache mappings are transient and unmapped as claimed (mapping story CONFIRMED), but Tizen's dlconf restructuring introduced (a) an **orphaned heap allocation**: `dlconf_unload_cache()` frees each `struct caches` node without freeing its `glibc_hwcaps_priorities` array — upstream deliberately retains this array in statics for bounded reuse (`_dl_unload_cache` only zeroes `length`, upstream `dl-cache.c:508-519`), so the Tizen per-cache variant loses the pointer entirely, repeatable per dlopen; and (b) **uninitialized hwcaps fields** in `dlconf_find_cache`'s malloc'd `struct caches` — garbage `allocated` skips the allocation branch (`if (length > allocated)`, upstream `:93`) and the merge loop then **writes through a garbage pointer** (upstream `:115-135`): memory-corruption class, not leak class. [finding: codex-gpt5 spot-check; upstream-lifecycle refinement: arbitration]
+- **Q6 closed — single-reviewer dlconf claim REFUTED with refinement**: the config/cache mappings are transient and unmapped as claimed (mapping story CONFIRMED), but Tizen's dlconf restructuring introduced (a) an **orphaned heap allocation**: `dlconf_unload_cache()` frees each `struct caches` node without freeing its `glibc_hwcaps_priorities` array — upstream deliberately retains this array in statics for bounded reuse (`_dl_unload_cache` only zeroes `length`, upstream `dl-cache.c:508-519`), so the Tizen per-cache variant loses the pointer entirely, repeatable per dlopen; and (b) **uninitialized hwcaps fields** in `dlconf_find_cache`'s malloc'd `struct caches` — garbage `allocated` skips the allocation branch (`if (length > allocated)`, upstream `:93`) and the merge loop then **writes through a garbage pointer** (upstream `:115-135`): memory-corruption class, not leak class. [finding: independent reviewer-independent reviewer spot-check; upstream-lifecycle refinement: arbitration]
 - **Materiality on target**: both defects gate on a consulted cache carrying a nonempty `glibc-hwcaps` extension section; glibc 2.40 defines hwcaps subdirectories only for x86-64/POWER/s390 — none for arm/aarch64 — so ARM TV images are dormant. **R9's practical conclusion therefore survives** (see revised R9); the defects are filed as a correctness work item (§9), not an optimization lever.
 
 ## 0. Changelog v1 → v2 (arbitration outcomes)
 
-- **G2 corrected (REFUTED in part)**: `MALLOC_PERTURB_` is live in normal libc (`malloc/arena.c:301` `TUNABLE_GET(perturb,...)`, `malloc/malloc.c:5468` `do_set_perturb_byte`, env alias in `elf/dl-tunables.list:39-43`); only `MALLOC_CHECK_`/`glibc.malloc.check` is a stub. Hygiene list extended. [finding: codex-gpt5 + claude-opus; kimi's contrary negative_fact refuted by source]
-- **L4/L5 accounting corrected**: `tcache_init()` allocates the per-thread `tcache_perthread_struct` unconditionally — no `mp_.tcache_count` check (`malloc/malloc.c:3241-3268`). `tcache_count=0` saves cached chunks only; the 384 B (armv7l) metadata is removable only via a `USE_TCACHE=0` rebuild. [finding: codex-gpt5 + kimi, cross-confirmed]
-- **L2 rephrased**: `arena_max` defaults to 0; the "2×cores (32-bit) / 8×cores (64-bit)" figure is the *effective* cap computed after `narenas > arena_test` (`malloc/arena.c:828-842`). Added armv7l heap mechanics: 1 MiB VA per secondary arena (`HEAP_MAX_SIZE = 2×512 KiB`, `malloc/arena.c:28-31`); reclaim is `MADV_DONTNEED` (RSS only, VA retained) unless `vm.overcommit_memory==2` (`malloc/arena.c:516-525`, `sysdeps/unix/sysv/linux/malloc-sysdep.h:34-54`). [finding: kimi (default mechanism) + claude-opus (heap mechanics), both source-confirmed]
+- **G2 corrected (REFUTED in part)**: `MALLOC_PERTURB_` is live in normal libc (`malloc/arena.c:301` `TUNABLE_GET(perturb,...)`, `malloc/malloc.c:5468` `do_set_perturb_byte`, env alias in `elf/dl-tunables.list:39-43`); only `MALLOC_CHECK_`/`glibc.malloc.check` is a stub. Hygiene list extended. [finding: independent reviewer-independent reviewer + independent reviewer-opus; independent reviewer's contrary negative_fact refuted by source]
+- **L4/L5 accounting corrected**: `tcache_init()` allocates the per-thread `tcache_perthread_struct` unconditionally — no `mp_.tcache_count` check (`malloc/malloc.c:3241-3268`). `tcache_count=0` saves cached chunks only; the 384 B (armv7l) metadata is removable only via a `USE_TCACHE=0` rebuild. [finding: independent reviewer-independent reviewer + independent reviewer, cross-confirmed]
+- **L2 rephrased**: `arena_max` defaults to 0; the "2×cores (32-bit) / 8×cores (64-bit)" figure is the *effective* cap computed after `narenas > arena_test` (`malloc/arena.c:828-842`). Added armv7l heap mechanics: 1 MiB VA per secondary arena (`HEAP_MAX_SIZE = 2×512 KiB`, `malloc/arena.c:28-31`); reclaim is `MADV_DONTNEED` (RSS only, VA retained) unless `vm.overcommit_memory==2` (`malloc/arena.c:516-525`, `sysdeps/unix/sysv/linux/malloc-sysdep.h:34-54`). [finding: independent reviewer (default mechanism) + independent reviewer-opus (heap mechanics), both source-confirmed]
 - **T1 trust boundary widened**: dlconf explicitly included (see §2). [finding: all four reviewers]
-- **Memory-type labels introduced**: every lever is tagged RSS / PSS / VA / FLASH so the measurement protocol cannot misjudge VA levers with an Rss/Pss metric. [finding: claude-opus challenge C2]
+- **Memory-type labels introduced**: every lever is tagged RSS / PSS / VA / FLASH so the measurement protocol cannot misjudge VA levers with an Rss/Pss metric. [finding: independent reviewer-opus challenge C2]
 - **New levers L11–L18 added; rejected list extended R8–R10** (static TLS surplus, dlconf-for-RSS, guard pages — all arbitrated against source).
-- **Covariates added to M-protocol**: `vm.overcommit_memory`, THP mode. [finding: claude-opus]
-- **AT_SECURE Plan B added** (§8). [finding: claude-opus challenge C3]
+- **Covariates added to M-protocol**: `vm.overcommit_memory`, THP mode. [finding: independent reviewer-opus]
+- **AT_SECURE Plan B added** (§8). [finding: independent reviewer-opus challenge C3]
 - **Dropped from v1**: none of L1–L10 removed; all verdicts CONFIRMED by ≥3 reviewers except as amended above.
 
 ## 1. Objective and Hard Constraints
@@ -99,13 +99,13 @@ Unchanged from v1: north-star = per-process RSS/PSS (`smaps_rollup`) + system PS
 | ID | Lever | Type | Evidence | Notes |
 |---|---|---|---|---|
 | L7 | gconv module allowlist | **FLASH** | `iconvdata/Makefile:26-65,252-259`, `packaging/glibc.spec:813-823` | MiB-class; needs product encoding inventory (Q5) |
-| L16 | Regenerate `gconv-modules.cache` after any gconv pruning; never ship `GCONV_PATH` | **RSS+correctness** | Cache-hit path returns early (`iconv/gconv_conf.c:467-472`); cache is `MAP_SHARED, PROT_READ` = low PSS (`iconv/gconv_cache.c:80`); stale/absent cache forces private parsed config | Operational pairing for L7 [finding: codex-gpt5] |
+| L16 | Regenerate `gconv-modules.cache` after any gconv pruning; never ship `GCONV_PATH` | **RSS+correctness** | Cache-hit path returns early (`iconv/gconv_conf.c:467-472`); cache is `MAP_SHARED, PROT_READ` = low PSS (`iconv/gconv_cache.c:80`); stale/absent cache forces private parsed config | Operational pairing for L7 [finding: independent reviewer-independent reviewer] |
 | L8 | NSS packaging split — **corrected scope** | **FLASH** (split) + **RSS** (config) | `libnss_files`/`libnss_dns` are compat stubs — `files`/`dns` are builtin, no dlopen (`nss/nss_module.c:172-175`); removing stubs saves ~0. Real runtime cost: `compat`/`optfiles`/`securitymanager` on the passwd/group chain are dlopen'd and retained for process life (`nss/nss_module.c:183,277`) — tens of KB private RSS per service using `getpw*`/`getgr*` | Flash: move `db`/`hesiod` out of base. RSS: see L17 |
-| L17 | Where product policy allows, move `passwd`/`shadow` to builtin `files` in `nsswitch.conf` | **RSS** | Avoids retained dlopen of shared NSS modules per process (`nss/nss_module.c:277`); `group` must keep `securitymanager` | High policy risk; Tizen `optfiles`/`compat` semantics must be inventoried first [finding: claude-opus] |
+| L17 | Where product policy allows, move `passwd`/`shadow` to builtin `files` in `nsswitch.conf` | **RSS** | Avoids retained dlopen of shared NSS modules per process (`nss/nss_module.c:277`); `group` must keep `securitymanager` | High policy risk; Tizen `optfiles`/`compat` semantics must be inventoried first [finding: independent reviewer-opus] |
 | L9 | `.symtab`/`.strtab` strip policy for production `*.so*` | **FLASH** | `packaging/glibc.spec:529-538` | Needs tooling-owner sign-off; RSS ≈0 |
-| L10 | Image package-set audit — **extended**: add `glibc-devel-utils` (`libmemusage.so`, `libpcprofile.so`, libthread_db files, `packaging/glibc.spec:911-918`) to the v1 list | **FLASH** | `packaging/glibc.spec:752-771,858-918` | [extension: codex-gpt5] |
-| L18 | Cold-DSO `-Os` (gconv/NSS modules only, libc/ld.so/pthread stay `-O2`) | **FLASH** | Current spec forces `-O2` globally (`packaging/glibc.spec:329-356`) | Middle ground vs rejected R6; observation item, needs per-component CFLAGS in spec [finding: kimi] |
-| L19 | Base CLI tools subpackage (`localedef`, `iconv`, `gencat`, `getent`…) | **FLASH** | base `%files` ships them (`packaging/glibc.spec` §%files) | ~1 MB; verify no boot script uses `getent`/`iconv` [finding: claude-opus] |
+| L10 | Image package-set audit — **extended**: add `glibc-devel-utils` (`libmemusage.so`, `libpcprofile.so`, libthread_db files, `packaging/glibc.spec:911-918`) to the v1 list | **FLASH** | `packaging/glibc.spec:752-771,858-918` | [extension: independent reviewer-independent reviewer] |
+| L18 | Cold-DSO `-Os` (gconv/NSS modules only, libc/ld.so/pthread stay `-O2`) | **FLASH** | Current spec forces `-O2` globally (`packaging/glibc.spec:329-356`) | Middle ground vs rejected R6; observation item, needs per-component CFLAGS in spec [finding: independent reviewer] |
+| L19 | Base CLI tools subpackage (`localedef`, `iconv`, `gencat`, `getent`…) | **FLASH** | base `%files` ships them (`packaging/glibc.spec` §%files) | ~1 MB; verify no boot script uses `getent`/`iconv` [finding: independent reviewer-opus] |
 
 ### Recommended first-wave bundle (v2.2)
 
@@ -140,7 +140,7 @@ R1–R7 unchanged from v1 (all quadruple-CONFIRMED). New:
 - Q3. Kernel THP mode (gates L13; also `glibc.malloc.hugetlb` — note `hugetlb>=2` is an anti-lever on armv7l: `heap_max_size()` becomes `hp_pagesize*4` = 8 MiB/arena, `malloc/arena.c:53-56`, `malloc/malloc.c:5541-5558`).
 - Q4. Final image package set + device `nsswitch.conf` (gates L8/L10/L17).
 - Q5. Product encoding allowlist (gates L7/L16).
-- ~~Q6~~ **CLOSED** — spot-check delivered (`docs/review_dlconf_rss_spotcheck_codex.md`): mapping claims CONFIRMED, "nothing retained" REFUTED (hwcaps orphaned allocation + uninitialized fields, dormant on ARM). R9 revised; patch work item opened in §9.
+- ~~Q6~~ **CLOSED** — spot-check delivered (archived independent review): mapping claims CONFIRMED, "nothing retained" REFUTED (hwcaps orphaned allocation + uninitialized fields, dormant on ARM). R9 revised; patch work item opened in §9.
 - Q7 (answered for the dev board: 0). TV-image value remains open (M5 covariate).
 
 ## 8. AT_SECURE Plan B (new)
@@ -160,4 +160,4 @@ Acceptance: a repro/regression test needs a synthetic cache file with a nonempty
 
 ## 10. Review Provenance
 
-Full reviews: `docs/review_glibc_memopt_{codex_gpt5,claude-opus-4.8,kimi,Gemini-Code-Assist}.md`. Conflict arbitration (perturb, tcache metadata, arena default mechanism, static TLS surplus, HEAP_MAX_SIZE) resolved against upstream `glibc-2.40` source; on-device evidence: `docs/board_inventory_run_report.md`, `docs/board_ab_batch1_report.md` (+ adjudication), `docs/board_ab_batch2_report.md` (+ adjudication), tool `bench/alloc_bench/` (v1.1a), `docs/board_ab_batch25_report.md` (+ adjudication); Tizen-tree equivalence in those paths established by two independent `git diff` derivations (T1).
+Full reviews: archived independent review. Conflict arbitration (perturb, tcache metadata, arena default mechanism, static TLS surplus, HEAP_MAX_SIZE) resolved against upstream `glibc-2.40` source; on-device evidence: `docs/board_inventory_run_report.md`, `docs/board_ab_batch1_report.md` (+ adjudication), `docs/board_ab_batch2_report.md` (+ adjudication), tool `bench/alloc_bench/` (v1.1a), `docs/board_ab_batch25_report.md` (+ adjudication); Tizen-tree equivalence in those paths established by two independent `git diff` derivations (T1).

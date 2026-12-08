@@ -2,65 +2,67 @@
 > sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is
 > intentionally public for reproducibility.
 
-# HQ Demo 复现指南
+# HQ Demo Recurring Guide
 
-- 日期：2026-09-01
-- 目标：让具备 LLVM/Tizen 工具链基础、但不了解本项目的工程人员分层复现 Demo 数字
-- 证据边界：L1 只读公开仓库；L2 重跑测试板合成实验；L3 可选重采产品板只读时序
-- 主报告：[`demo_narrative_20260901.md`](demo_narrative_20260901.md)
+The archived [demo-v14 release](https://github.com/lhmax2010/glibc_optimization/tree/demo-v14) provides the exact inputs for these frozen verification and replay commands.
 
-三个层级相互解耦。L1 可以逐字节核对已发布派生证据；L2 可以独立重跑测试板
-S4 与真实多线程 GStreamer release 实验；L3 只在需要重新取得产品侧时序时执行，
-不是 L1/L2 的前置。
+- Date: 2026-09-01
+- Target: Recreate Demo numbers by engineering staff with LLVM/Tizen tool chain base but who are not aware of the project
+- Proof boundary: L 1 Open warehouse only; L 2 Rerun Test Board Synthesis Experiment; L 3 Select re-mining product board only read time order
+- Main report: [`demo_narrative_20260901.md`](demo_narrative_20260901.md)
 
-同板性说明（2026-09-07，F12）：同一轮中的对照格由同一受控 workflow 会话串行执行，
-有连续运行时间线与逐次身份/环境门记录；跨轮“同板”沿用交付方对测试板的指认。
-公开件未归档可独立认证物理设备的唯一硬件序列号，因此环境指纹相同或 IP 相同本身
-不能证明跨轮为同一块物理板；不把该局限提升为新的同板证明。
+Three levels of decoupling. L 1 can check by bytes the release of derivative evidence; L 2 can independently run the rerun test panel
+S 4 and real multi-line GStreamer release; L 3 is only implemented when re-routing the product is required.
+Not a prefix for L 1/L 2.
+
+Same-sex statement (2026-09-07, F 12): The contrast in the same round is executed by the same controlled workflow session sequence, which is a series of events that can be used to create a common web-based web-based web-based information platform.
+There are running time lines and serial identity/environment gates; cross-wheel “symmetric” follows the identification of the test panel by the delivery party.
+Unarchived public files can independently authenticate the only hardware serial number of the physical device, so the environment is the same or the IP is the same itself
+It cannot be proved that the cross wheel is the same physical plate; the limitation is not elevated to a new simultaneous certificate.
 
 <a id="workflow-fast-path"></a>
-## Workflow 快速通道
+## Workflow Fast Channel
 
-仓库提供单入口 [`tools/reproduce/reproduce.sh`](../tools/reproduce/reproduce.sh)，它只编排
-本指南链接的既有 harness/分析器，统计逻辑仍由各轮分析器唯一维护：
+The warehouse provides a single portal, [`tools/reproduce/reproduce.sh`](../tools/reproduce/reproduce.sh), which is organized only
+The guide is linked to a harness/analyst, and the statistical logic is maintained by the only analyser in each wheel:
 
 ```sh
-# 默认模式；host-only，分钟级
+# default mode;host-only, minute
 bash tools/reproduce/reproduce.sh
 
-# 与上行等价
+# Equivalent to upper line
 bash tools/reproduce/reproduce.sh verify
 
-# 完整 L2；需本节规定的 RPI4、镜像、SDB 与内部产物包，小时级
+# Full L 2; RPI 4, mirror, SDB and internal product packages, hourly
 bash tools/reproduce/reproduce.sh board --ip <addr>
 ```
 
-入口必须在真实 `git clone` 内运行，GitHub ZIP/source export 不受支持；workflow 会把
-`HEAD` 与 [`delivery_refs.json`](../tools/reproduce/delivery_refs.json) 记录的交付引用比较。
-默认 `verify` 的依赖是 Git、Python ≥3.10、Bash/POSIX sh 及显式白名单中的系统命令，
-包括 `awk`、`sha256sum`、`cat`、`wc`、`stat`、`sort`。完整清单与逐项 preflight 见
-[`默认 verify 系统依赖`](../tools/reproduce/README.md#default-verify-system-dependencies)。
-基础 userland 也计入依赖；GBS、RPM 工具链、ARM 工具链、SDB、root 与网络均不是
-默认硬门。缺少可选环境时必须输出带理由的 `SKIPPED`，不能由测试 fixture 反向失败；
-逐测试文件审计见 [`workflow README`](../tools/reproduce/README.md#default-host-test-dependency-audit)。
-仅开发调试可显式设置 `REPRODUCE_ALLOW_DIRTY=1`、`REPRODUCE_SKIP_TESTS=1` 或
-`REPRODUCE_EXPECTED_SHA=<commit-or-ref>`；交付验收不得隐式跳过这些门。
+The entrance must run in real `git clone`, GitHub ZIP/source report unsupported; workflow will
+`HEAD` compares the delivery references to [`delivery_refs.json`](../tools/reproduce/delivery_refs.json) records.
+The default `verify` relies on system commands from Git, Python  ⁇  3.10, Bashir/POSIX sh and the visible white list.
+Including `awk`, `sha256sum`, `cat`, `wc`, `stat`, `sort`. Full list and item by item preflight
+[`Default verify System Dependence`](../tools/reproduce/README.md#default-verify-system-dependencies).
+Base userland also counts dependency; not both GBS, RPM Tool Chain, ARM Tool Chain, SDB, root and Network
+Default hard door. The `SKIPPED` must be exported if the environment is not available. The test fixture has failed backwards;
+See [`workflow README`](../tools/reproduce/README.md#default-host-test-dependency-audit) for a document-by-document audit.
+Only develop debugable visible settings for `REPRODUCE_ALLOW_DIRTY=1`, `REPRODUCE_SKIP_TESTS=1` or
+`REPRODUCE_EXPECTED_SHA=<commit-or-ref>`; delivery acceptances cannot jump through these doors in secret.
 
-`verify` 依次执行全部 L1 复算与 `cmp`、重建离线 HTML、检查本地链接、运行 host
-测试，并输出逐项 `PASS/FAIL`；任一失败返回非零。`board` 执行身份/环境/能力门、资产
-哈希、S4 与 gst 冻结矩阵、拉回解析、v2 known-alert waiver、精确清理和 governor 复核。两种模式
-共同读取机器可读的
-[`acceptance_bands.json`](../tools/reproduce/acceptance_bands.json)：未观测已登记告警时输出
-`REGISTERED/NOT-EVALUATED`；`EXPECTED` 只表示实际命中登记且板上已完成归档/清理/复核；
-`REPORT_ONLY` 表示方向性结果或非我方/归属不明状态，
-不做处置；`FAIL` 使总流程失败。手工步骤仍是流程权威参考，可与 workflow 输出互验。
+`verify` executes all L 1 in turn, recalculates and `cmp`, rebuilds offline HTML, checks local links, runs host
+Test and output item by item `PASS/FAIL`; any failure returns non-zero. `board` executes identity/environment/capacity door, assets
+Hashi, S 4 and gst freeze matrix, pullback, v 2 known-alert waiter, precise clean-up and governor review. Two models
+Read machine-readable together.
+[`acceptance_bands.json`](../tools/reproduce/acceptance_bands.json): Output when registered
+`REGISTERED/NOT-EVALUATED`; `EXPECTED` indicates only actual hits registered and filed/cleaned/reviewed on board;
+`REPORT_ONLY`  Express directional results or non-others/Unidentified attribution,
+No disposal; `FAIL` fails the total process. Manual steps are still authoritative references to the process and cross-check with the workflow output.
 
-## L1 · 派生数字复算
+## L 1 .
 
-### 通用环境
+### General environment
 
-在仓库根目录执行，唯一运行时依赖是 Python 3。以下命令不会连接板端，也不会
-改写 `data/raw/`。需要输出目录的分析器统一写到 host 临时目录。
+Execute in the repository root directory. The only running dependent is Python 3. The following commands do not connect to the panel end, nor do they
+Rewrite `data/raw/`. The analyser that needs an output directory should write to the host temporary directory.
 
 ```sh
 REPO=/path/to/glibc_optimization
@@ -70,13 +72,13 @@ python3 --version
 ```
 
 <a id="l1-servicea"></a>
-### ServiceA：峰谷、换出排除与时长伪影
+### ServiceA: Peak Valley, Change the Exclusion and Time Hypothetical
 
-输入是产品周期探针的
-[`timeseries.tsv`](../data/raw/product_cyclic_target_probe_20260814/raw/timeseries.tsv)、
-[`key_timeline.tsv`](../data/raw/product_cyclic_target_probe_20260814/raw/key_timeline.tsv)，
-以及已发布的独立复算程序
-[`recompute_cyclic.py`](../data/raw/cyclic_fall_mechanism_attribution_20260831/recompute_cyclic.py)。
+The input is from the product cycle probe.
+[`timeseries.tsv`](../data/raw/product_cyclic_target_probe_20260814/raw/timeseries.tsv),
+[`key_timeline.tsv`](../data/raw/product_cyclic_target_probe_20260814/raw/key_timeline.tsv),
+and the independent recovery process that was issued
+[`recompute_cyclic.py`](../data/raw/cyclic_fall_mechanism_attribution_20260831/recompute_cyclic.py).
 
 ```sh
 python3 data/raw/cyclic_fall_mechanism_attribution_20260831/recompute_cyclic.py \
@@ -85,16 +87,16 @@ python3 data/raw/cyclic_fall_mechanism_attribution_20260831/recompute_cyclic.py 
   --output "$OUT/cyclic"
 ```
 
-预期输出原文如下。这里同时复核逐轮 PD 实跌、zram 没有正增量、majflt
-下降窗为零、无缺行和无 PID 变化；中位峰谷为 `6212 KiB`，即 Demo 中的
-`6.07 MiB`。这些值也已固化在
+The expected output is as follows. This is also a review of the PD-round drop, Zram-no positive increment, majflt
+Down window zero, no business and no PID changes; Middle Peak Valley is `6212 KiB`, or among Demo
+`6.07 MiB`. These values are also solidified in
 [`cyclic_rounds.tsv`](../data/raw/cyclic_fall_mechanism_attribution_20260831/cyclic_rounds.tsv)
-与
-[`cyclic_quality.json`](../data/raw/cyclic_fall_mechanism_attribution_20260831/cyclic_quality.json)。
-下方 `minflt_rise` 是旧复算器保留的字段名，实际口径是
-`minflt_start_to_peak`，不是正式的 10%→90% 上升沿；Demo 的归因链不使用该列，口径
-修正见
-[`归因 v2 §2`](cyclic_fall_mechanism_attribution_v2_20260901.md#2-决定性归因链)。
+and
+[`cyclic_quality.json`](../data/raw/cyclic_fall_mechanism_attribution_20260831/cyclic_quality.json).
+Below `minflt_rise` is the field name retained by the old recalcitrant. The actual caliber is
+`minflt_start_to_peak`, not an official 10 %  ⁇  90 % Upward route; Demo 's attribute chain does not use the column, calibration
+For amendments, see
+[`Attribution v2 §2`](cyclic_fall_mechanism_attribution_v2_20260901.md).
 
 ```text
 ServiceA
@@ -111,8 +113,8 @@ zram_total -262144 -256
 missing_rows 0 pid_changes {'ChannelLoader': 0, 'ServiceA': 0, 'ServiceB': 0, 'WebRuntime': 0}
 ```
 
-全窗口 `majflt` 的首末计数来自同一质量摘要
-([证据](../data/raw/cyclic_fall_mechanism_attribution_20260831/cyclic_quality.json))：
+All window `majflt` first and last count is from the same quality summary
+([evidence](../data/raw/cyclic_fall_mechanism_attribution_20260831/cyclic_quality.json)):
 
 ```sh
 python3 -c 'import json; q=json.load(open("data/raw/cyclic_fall_mechanism_attribution_20260831/cyclic_quality.json")); x=q["target_counters"]["ServiceA"]; print("ServiceA majflt=%d->%d delta=%d"%(x["majflt_first"],x["majflt_last"],x["majflt_delta"]))'
@@ -122,7 +124,7 @@ python3 -c 'import json; q=json.load(open("data/raw/cyclic_fall_mechanism_attrib
 ServiceA majflt=167->167 delta=0
 ```
 
-F2/F3 使用当前 host 分析器重建，并和提交中的紧凑文件逐字节比较：
+F 2 / F 3 is reconstructed using the current host analyser and compared by bytes with the compact files being submitted:
 
 ```sh
 python3 tools/runners/cyclic_fall_attribution_20260901/analyze_attribution.py \
@@ -138,16 +140,16 @@ cmp "$OUT/attribution/summary.json" \
   data/raw/cyclic_fall_attribution_20260901/summary.json
 ```
 
-三个 `cmp` 均应静默返回成功。关键预期值见
-[`summary.json`](../data/raw/cyclic_fall_attribution_20260901/summary.json)：
-`32` 个大步、近等幅互补为 `0`、释放步 total PD 实跌 `14/14`；旧
-`fall_edge` 中位 `19.683240 s`，而首次进入谷底 `5%` 带的延迟上界为
-`5.223693–8.910626 s`。因此 Demo 只把前者当作算法伪影，不再当释放时长。
+Three.  `cmp`  All should return quietly.
+[`summary.json`](../data/raw/cyclic_fall_attribution_20260901/summary.json):
+`32` large steps, near-equipment complementary to `0`, release step total PD drop `14/14`; old
+`fall_edge` medium `19.683240 s` while the delay in entering the valley floor `5%` belt is as follows:
+`5.223693–8.910626 s`. So Demo only treats the former as a pseudonym and no longer as long as it is released.
 
 <a id="l1-phenotypes"></a>
-### 表型普查与候选 retained floor
+### Tabled census and candidate
 
-运行公开判别器并逐字节对照两张提交表：
+Runs the public sentencing device and crosses two submissions bytes:
 
 ```sh
 python3 tools/runners/cyclic_fall_attribution_20260901/audit_phenotypes.py \
@@ -158,7 +160,7 @@ cmp "$OUT/phenotypes/plateau_cyclic_crosscheck.tsv" \
   data/raw/cyclic_fall_attribution_20260901/plateau_cyclic_crosscheck.tsv
 ```
 
-两个 `cmp` 均应静默返回成功。下列一行 Python 只从这两张表抽取 Demo 字段：
+Both `cmp` should return quietly. Python only extracts Demo fields from these tables:
 
 ```sh
 python3 - <<'PY'
@@ -177,7 +179,7 @@ print("ServiceB class=%s" % pc["ServiceB"]["classification"])
 PY
 ```
 
-预期输出原文：
+Expected original text:
 
 ```text
 enlightenment class=a-self-reclaim+b-retention retained=+1736kB drawdown=120kB ratio=6.912442%
@@ -189,14 +191,14 @@ ServiceB class=u-cross-probe-unstable
 ```
 
 <a id="l1-batch-release"></a>
-### 批量处理释放相位
+### Batch process release phase
 
-公开紧凑输入
+Open compact input
 [`batch_release_phase.tsv`](../data/raw/demo_reproduction_20260901/batch_release_phase.tsv)
-逐行转录自单进程报告和八进程扩展报告；来源说明见同目录
-[`README.md`](../data/raw/demo_reproduction_20260901/README.md)。
-这些数字来自 `<TEST_IMAGE_B>` / `glibc-2.40-2.8` 的相容性对照，不属于冻结矩阵。
-转录一致性可单独运行 `python3 tools/reproduce/check_batch_transcription.py` 验证。
+Line-by-line transcription of the single-process report and the eight-process extension report; source description available in the same directory
+[`README.md`](../data/raw/demo_reproduction_20260901/README.md).
+These figures are derived from the compatible comparison of `<TEST_IMAGE_B>` / `glibc-2.40-2.8`, which is not part of the freeze matrix.
+Transfer consistency can be run separately by `python3 tools/reproduce/check_batch_transcription.py` authentication.
 
 ```sh
 python3 -c 'import csv,statistics; r=list(csv.DictReader(open("data/raw/demo_reproduction_20260901/batch_release_phase.tsv"),delimiter="\t")); s=[x for x in r if x["series"]=="single"]; m=[x for x in r if x["series"]=="scale"]; print("single median=%.4f%%/%.6fMiB; demo=48.9%%/1.36MiB"%(statistics.median(float(x["reclaim_pct"]) for x in s),statistics.median(float(x["reclaimed_mib"]) for x in s))); print("scale process_count=%d pct_range=%.4f-%.4f%%"%(len(m),min(float(x["reclaim_pct"]) for x in m),max(float(x["reclaim_pct"]) for x in m)))'
@@ -208,14 +210,14 @@ scale process_count=8 pct_range=48.5232-49.3671%
 ```
 
 <a id="l1-s4"></a>
-### S4 锚点、回收效果与代价
+### S 4 anchorpoints, recovery effects and costs
 
-输入为
-[`a_cells.tsv`](../data/raw/s4_retention_20260901/a_cells.tsv)、
-[`b_cells.tsv`](../data/raw/s4_retention_20260901/b_cells.tsv)、
-[`b_cycles.tsv`](../data/raw/s4_retention_20260901/b_cycles.tsv) 和
-[`health.json`](../data/raw/s4_retention_20260901/health.json)。以下命令保留报告使用的
-十进制半入舍出规则：
+Enter as
+[`a_cells.tsv`](../data/raw/s4_retention_20260901/a_cells.tsv),
+[`b_cells.tsv`](../data/raw/s4_retention_20260901/b_cells.tsv),
+[`b_cycles.tsv`](../data/raw/s4_retention_20260901/b_cycles.tsv) and
+[`health.json`](../data/raw/s4_retention_20260901/health.json). The following commands keep the report for use
+Decimal semi-rounded rules:
 
 ```sh
 python3 - <<'PY'
@@ -253,7 +255,7 @@ print("zram_deltas=%d,%d,%d dmesg_increment=%d oom_lmk=%d" % (h["zram_original_d
 PY
 ```
 
-预期输出原文：
+Expected original text:
 
 ```text
 A anchors: mixed=51.074077% medium-only=50.387886%
@@ -268,11 +270,11 @@ zram_deltas=0,0,0 dmesg_increment=0 oom_lmk=0
 ```
 
 <a id="l1-a-anchor-replication"></a>
-### A 锚点 v4 复算
+### A anchor v 4
 
-S4 原始两格仍用于复算历史单次值；现行跨 frozen/GBS 校准带由 A2 固定合同重放产生。
-GBS 观测参与建带，因此该带不构成 GBS 路径的独立通过证据。
-只读公开 12 格即可重建四组摘要与 H-V 裁决：
+S 4 original two cells are still used to recalculate historical single values; the current cross-frozen/GBS calibration belt is generated by re-issuing A 2 fixed contract.
+The GBS observation is involved in the construction of the belt and therefore it does not constitute independent evidence of passage through the GBS path.
+Read only the public 12 grid to recreate the four sets of abstracts and the H-V award:
 
 ```sh
 python3 tools/runners/a_anchor_replication_20260904/analyze_a_anchor.py \
@@ -284,21 +286,21 @@ cmp "$OUT/a-anchor/decision.json" \
   data/raw/a_anchor_replication_20260904/decision.json
 ```
 
-预期输出原文如下，两个 `cmp` 均静默成功：
+The output is expected to be as follows, and two `cmp` are silently successful:
 
 ```text
 replayed cells=12 verdict=H-V
 ```
 
-机器裁决得到 mixed `52.794499% ±4.304705 pp`、medium-only
-`50.669791% ±4.918088 pp`，各合并 `n=8/profile`，两条 ELF 路径共用。数据与裁决解释见
-[`A2 报告`](a_anchor_replication_20260904.md)。
+Machine ruling gets mixed `52.794499% ±4.304705 pp`, media-only
+`50.669791% ±4.918088 pp`, merge `n=8/profile`, two ELF paths are shared. See data and decision explanation
+[`A2 Report`](a_anchor_replication_20260904.md).
 
 <a id="l1-gbs-heldout"></a>
-### GBS held-out 独立判定复算
+### GBS help-out independent validation
 
-四格均在 A2 建带样本之外，合同先由轻量 tag
-`gbs-heldout-contract-20260904` 固定。仅从公开 TSV 重建逐格闭区间判定：
+All four are in addition to the sample of A 2 belts, and the contract starts with light tag
+`gbs-heldout-contract-20260904` is fixed.
 
 ```sh
 python3 tools/runners/gbs_heldout_validation_20260904/analyze_heldout.py \
@@ -310,20 +312,20 @@ cmp "$OUT/gbs-heldout/decision.json" \
   data/raw/gbs_heldout_validation_20260904/decision.json
 ```
 
-预期原文是 `replayed cells=4 verdict=PASS passed=4/4`，两条 `cmp` 静默。四格为
-mixed `49.492012% / 54.266910%`、medium-only `51.806724% / 49.656064%`；判定与
-健康边界见 [`held-out 报告`](gbs_heldout_validation_20260904.md)。
+The original text is expected to be `replayed cells=4 verdict=PASS passed=4/4`, with two `cmp` silent.
+Mixed `49.492012% / 54.266910%`, Media-only `51.806724% / 49.656064%`; determination and
+See [`held-out Report`](gbs_heldout_validation_20260904.md) for the health boundary.
 
 <a id="l1-gst-trim-cost"></a>
-### GStreamer 真实多线程目标的业务 p99、trim 分布与首次回收
+### GStreamer Real Multi-Range Target Business P 99, Trim Distribution and First Recovery
 
-这一入口只读取公开紧凑件
-[`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv)。格级 external 样本数、
-overrun 与退出码已在每个 cycle 行中重复保存，因此该文件可以独立重建
-[`repetitions.tsv`](../data/raw/gst_trim_cost_20260901/repetitions.tsv)、
-[`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv) 和
-[`comparison.json`](../data/raw/gst_trim_cost_20260901/comparison.json)，不读取本地
-`board_results/` 或其他公开证据文件。
+This entrance is open only.
+[`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv). Level external samples,
+Overrun and exit codes have been saved repeatedly in each cycle line, so the file can be independently rebuilt
+[`repetitions.tsv`](../data/raw/gst_trim_cost_20260901/repetitions.tsv),
+[`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv) and
+[`comparison.json`](../data/raw/gst_trim_cost_20260901/comparison.json), do not read local
+`board_results/` or other public evidence documents.
 
 ```sh
 python3 tools/runners/gst_trim_cost_20260901/analyze_gst_trim_cost.py \
@@ -337,15 +339,15 @@ cmp "$OUT/gst-trim-cost/comparison.json" \
   data/raw/gst_trim_cost_20260901/comparison.json
 ```
 
-分析器预期输出原文如下；三个 `cmp` 均应静默返回成功。分位口径仍是
-nearest-rank，主统计仍固定取每重复 cycle 2–51 的 50 个样本。
+The expected output of the analyser is as follows:  `cmp`  The specter is still a specter.
+nearest-rank, Main statistics still fixed for each repetition cycle  2 – 51  50  A sample..
 
 ```text
 replayed cells=6 cycles=306 primary=300
 delta_p99_ms=6.228611 none_dispersion_ms=6.784167 visible=false
 ```
 
-trim 合并分布与三个首次 release 直接从同一输入逐值复算：
+Trim merge distribution with three first releases directly from the same input-by-value recalculation:
 
 ```sh
 python3 - <<'PY'
@@ -373,9 +375,9 @@ gst first-release=51.014041-51.406250% / 1.277344-1.285156 MiB
 ```
 
 <a id="l1-tizen-native-b2"></a>
-### Tizen 原生 B2 与整页估算器
+### Tizen Native B 2 and the entire page estimater
 
-以下命令只抽取公开紧凑件，并从公开 XML 重建整页估算验证表；不连接测试板：
+The following commands will only extract public compacts and recreate the entire page estimate validation form from the open XML; no test boards are connected:
 
 ```sh
 python3 - <<'PY'
@@ -408,7 +410,7 @@ cmp "$OUT/trimmable-validation.tsv" \
   data/raw/trimmable_estimator_20260905/validation.tsv
 ```
 
-预期输出原文如下，`cmp` 应静默成功：
+The output is expected to be as follows, and `cmp` should succeed silently:
 
 ```text
 B2 completion gst=5/5 app=5/5 e4=1/1
@@ -418,25 +420,25 @@ estimator outside=15/15 E4=2200-7976KiB measured=36KiB
 ```
 
 <a id="l1-system-before-after"></a>
-### L1 · 系统前后对照（已验收 18+3，延期收尾后集成）
+### L 1 . System back-to-back comparison (accepted 18 + 3, delayed end-to-end integration)
 
-仅需本仓库与 Python ≥3.10；不连板、不重跑测量。原 annotated 合同/analyzer 一字不改，
-历史两个 STOP 回执保留。已验收数据分为重启前 18 格与重启后 G4 三格，另以延期收尾
-核验闭合；这不是一次不中断的连续运行。来源身份链见
-[composition.json](../data/raw/system_level_before_after_20260908/accepted_matrix/composition.json)。
+The only thing that is needed is this warehouse and Python  ⁇  3.10; no board, no rerun. The original contract/analizer remains unchanged.
+Two STOPs in history. Received data are divided into 18 cells before restart and G 4 3 cells after restart, and end with a further delay
+Validation closed; this is not a continuous operation without interruption.
+[composition.json](../data/raw/system_level_before_after_20260908/accepted_matrix/composition.json).
 
-收尾重放以 [contract_refs.json](../tools/runners/system_level_before_after_20260908/contract_refs.json)
-中的固定 commit 与两份文件哈希核对原字节；机器不解析 tag 名。因此 Git 全量与
-`--no-tags` 克隆均可复算。浅克隆缺该对象时明确非零退出、不跳过；获取后执行同一命令：
+Replay to [contract_refs.json](../tools/runners/system_level_before_after_20260908/contract_refs.json)
+in which the fixedcommittee checks the original byte with two files; the machine does not parse the tag name.
+`--no-tags` cloning can be recalculated. Light cloning is clearly not zero when the object is missing; the same command is executed after acquisition:
 
 ```sh
 git fetch --no-tags --unshallow origin
-# 或只获取固定 commit/tree，保留浅克隆边界：
+# Or just get fixed line/tree, keep light cloned boundaries:
 git fetch --no-tags origin 54ee2ba8d2819014f3e5656de023ffaf283b4a4a
 ```
 
-此处仅是 host 校验对象的获取方式；板上新轮次 annotated tag、推送时间和可审计
-间隔门不变。[门分离裁决与验证](demo_v12_delivery_20260911.md)。
+This is only the method of obtaining the host verification object; new rounds on the board
+The interval door is the same. [Separating decision and authentication](demo_v12_delivery_20260911.md).
 
 ```sh
 system_out=$(mktemp -d)
@@ -451,36 +453,36 @@ cmp "$system_source/gst_arms.tsv" "$system_out/gst_arms.tsv"
 cmp "$system_source/gst_comparison.json" "$system_out/gst_comparison.json"
 ```
 
-预期唯一输出如下，五个 cmp 静默且 RC=0；预计分钟级。workflow verify 已纳入同一
-`system-before-after-public-replay-cmp`，调用原 analyzer，不复制统计逻辑。
+The only expected output is five cmps silent and RC=0; expected minutes. Workforce is included in the same
+`system-before-after-public-replay-cmp`, call old analizer, do not copy statistical logic.
 
 ```text
 PASS system-before-after compact replay cells=21 cycles=333 group_arms=7
 ```
 
-| 新 Demo 数字 | 公开输入与派生字段 | 判读 / 单位 |
+|New Demo Number|Open input and derivative fields|Interpretation/ Unit|
 |---|---|---|
-| mixed RSS 13.015625→7.718750 MiB，40.696279%；medium-only 13.152344→7.191406 MiB，45.322245% | [point_source.json](../data/raw/system_level_before_after_20260908/accepted_matrix/point_source.json) → [summary.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/summary.tsv) 的 rss_pre/post_kib_median、rss_drop_pct_median | KiB/1024；cycle=1，每臂三重复，三列各自取中位 |
-| gst RSS 8.671875→6.859375 MiB，21.009919%；前三组 none RSS 下降 0 | 同上 summary；[cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv) | 不是用前后中位相减计算百分比；0 只指 RSS 下降 |
-| 系统配对净效应 −0.167969/+5.304688/+1.855469 MiB | summary 的 memavailable_net_mb_median，或 cycles 的 memavailable_net_mib | summary 旧字段是十进制 MB，除以 1.048576 转 MiB；同重复/周期顺序 none 对照，不是并行同期 |
-| 调用中位 1.458574/1.478167/0.843612 ms | summary 的 trim_elapsed_ms_median | G1/G2/G3 释放点约 1 ms，不含 G4 |
-| G4 heap 88/0/4 KiB，RSS 0.033659%，注入 1899.209517 ms | cycles 的 heap_drop_kib；summary 的 rss_drop_pct_median、trim_elapsed_ms_median | 约 0.03% 的分母为 RSS；计时含 gdb/ptrace；无 none，系统净效应 NA |
-| gst p99 −1.652834 ms 对 none 离散 11.794149 ms，未检出 | [gst_cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_cycles.tsv) → [gst_comparison.json](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_comparison.json) | 原 nearest-rank 与固定规则；方向 REPORT_ONLY，不等于零代价，不与旧 gst 轮混池 |
-| major fault 0；G4 静置 minflt 1/0/1 | cycles 的 capture_majflt、next_cycle_majflt、idle_120s_minflt/majflt | 最后周期 next-cycle NA，不宣称首启任意窗口无 faults |
+| mixed RSS 13.015625→7.718750 MiB, 40.696279%. medium-only 13.152344→7.191406 MiB, 45.322245% |[point_source.json](../data/raw/system_level_before_after_20260908/accepted_matrix/point_source.json)  →  [summary.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/summary.tsv)  rss_pre / post_kib_median ,  rss_drop_pct_median|KiB/ 1024; ccycle=1, repeats in three arms, with three rows taking the median|
+|gst RSS 8.671875  ⁇  6.859375 MiB, 21.009919 %; none RSS down 0|Ibid. Summary; [cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv)|Not counting percentages using median; 0 means only RSS drops|
+|Net effect of the system pair - 0.167969 / + 5.304688 / + 1.855469 MiB|memavailable_net_mb_median, or cycles memavailable_net_mib|old field is decimal MB divided by 1.048576 to MiB; compared to none in duplicate/cycle order, not parallel period|
+|Call Median 1.458574/1.478167/0.843612 ms|trim_elapsed_ms_median from Summary|G 1 / G 2 / G 3 Release Point About 1 ms does not contain G4|
+|G 4 head 88/0/4 KiB, RSS 0.033659 %, injected 1899.209517 ms|heap_drop_kib for cycles; rss_drop_pct_median for Summary; trim_elapsed_ms_median|The denominator for approximately 0.03% is RSS; time count is gdb/ptrace; no none, system net effect NA|
+|gst p 99 - 1.652834 ms for none separated 11.794149 ms, undetected| [gst_cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_cycles.tsv) → [gst_comparison.json](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_comparison.json) |Old nearest-rank and fixed rules; orientation REPORT_ONLY, not equal to zero cost, not mixed with old gst wheel|
+|major fine 0; G 4 static Minflt 1/0/1|capture_majflt, next_cycle_majflt, idle_120s_minflt/majflt|Last cycle next-cycle NA, does not declare any window without initials|
 
-2026-09-15 口径补充（N12-01/02、V12-5）：G3 为 51 周期负载，头条为 cycle=1；
-全周期三重复共 153 点的 RSS 降幅中位 16.038164%（13.28–21.04%，完整范围
-13.282648–21.043165%）。收益首周期与业务代价 primary_cycles="2-51"（排除首周期）
-窗口不同，首周期不代表持续周期典型收益。G1/G2/G3 的系统净效应重复极差分别为
-9.394531/8.136719/2.816406 MiB；中位均未超过极差，NOT-DETECTED。G4 RSS 下降
-0.003906 MiB 对极差 0.089844 MiB，同样 NOT-DETECTED。沿用 gst p99 的幅度/离散
-原则，系统判双向 |中位| > 极差，gst 原正向劣化规则不变；不是显著性检验或已证实整机收益。
-以上可从 cycles 的 rss_pre/drop_kib、memavailable_net_kib 复算，builder 独立断言。
+2026-09-15 caliber supplement (N 12-01/02, V 12-5): G 3 is loaded on 51 cycle with headline cycle = 1;
+Three repeats of the cycle.  153  Light it. RSS Medium Decline  16.038164 %( 13.28 – 21.04 %, Full Scope
+13.282648 – 21.043165 %).First-time income and operational costs  primary_cycles =" 2-51 "(Exclude first cycle)
+Different windows, the first cycle does not represent typical benefits of a continuous cycle. G 1 / G 2 / G 3 have very poor systems net effects to repeat.
+9.394531/8.136719/2.816406 MiB; neither of the medians is above extreme, NOT-DESTECTED. G 4 RSS dropped
+0.003906 MiB is extremely poor for 0.089844 MiB, the same as NOT-DESTECTED. Follow gst p 99 range/dispersion
+In principle, the system has a two-way median > very poor, and gst has a positive downgrading rule; it is not a significant test or has proven the benefit of the whole machine.
+The above can be recalculated from cycles rss_pre / drop_kib, memavailable_net_kib, independent assertion.
 
-2026-09-15 续订正（Codex N13-01）：全周期口径为 G1/G2/G3 的 41.8% / 45.2% / 16.0%。
-G2 首周期 45.322245%，全周期 45.177290%（两周期 × 三重复的 6 点）；不可混称。
-输入仍是[原 cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv)，
-从整数 KiB 独立复算，不修改任何已发布 TSV/JSON：
+2026-09-15  Revision(independent review N 13-01 ):Full-cycle caliber is G 1 /G 2 /G 3  41.8 % /  45.2 % /  16.0 %.
+G 2 first cycle 45.322245 %, full cycle 45.177290 % (two cycles x three repeat 6 points); not commingled.
+The input is still [Original cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv),
+Rerun from integer KiB independently, without modifying any published TSV/JSON:
 
 ```sh
 python3 - <<'PY'
@@ -493,83 +495,83 @@ for label, selected in [('cycle=1', [r for r in rows if r['cycle']=='1']), ('all
 PY
 ```
 
-预期原文：
+Original language:
 
 ```text
 G2 cycle=1: 45.322245%
 G2 all cycles: 45.177290%
 ```
 
-`gst_arms.tsv` 的旧字段 `trim_max_ms_across_repeats` 实为“逐重复最大值的重复中位”
-1.097408 ms；全池真实最大 1.376555 ms。冻结字段不改名以保留五项逐字节 cmp，
-详见[字段注释及输入](../data/raw/system_level_before_after_20260908/accepted_matrix/README.md#display-scope-correction-2026-09-15-n12-0102-v12-5)。
+The old `gst_arms.tsv` field `trim_max_ms_across_repeats` is actually a "repeated median of maximum value by value"
+1.097408 ms; the pool is the real largest 1.376555 ms. Freezing fields do not change their name to keep five bytes of cmp,
+See [Field Comment and Input](../data/raw/system_level_before_after_20260908/accepted_matrix/README.md#display-scope-correction-2026-09-15-n12-0102-v12-5) for further details.
 
-本节公开复算不依赖 tag 名，但完整 verify 另有交付身份与历史对象门；缺 tag 可取
-`git fetch origin tag demo-v14`（当前快照）或用可信 commit 的 `REPRODUCE_EXPECTED_SHA` 指定身份，
-缺历史对象按诊断 `git fetch --no-tags origin <sha>` 获取，不跳过任何校验。
-[完整 Git 要求](../tools/reproduce/README.md#public-replay-versus-full-verify)。
+This section publicly recalculates without the name of the tag, but complete delivery has another identity and historical object; missing tag is desirable
+@`git fetch origin tag demo-v14` (current snapshot) or identify with a credible `REPRODUCE_EXPECTED_SHA` identity, which can be found in the website of the #ChooseChooseChoosePhoto.commit
+Missing historical object obtained by diagnostic `git fetch --no-tags origin <sha>`, without skipping any verification.
+[Complete Git Request](../tools/reproduce/README.md#public-replay-versus-full-verify).
 
-所有原始件 SHA/拉回完整性在 host 组合入口二次校验；完整原始件本地留存，可按请求
-提供。公开 L1 只重放解析后的点和 gst cycle 转录，不替代原始件独立来源审计。
-收尾原文与独立复核见[报告 §12.1](system_level_before_after_20260908.md#121-实际处置与收尾结果)：
-四个非空 GDB 目录按 PM 裁决作为已知残留保留，不将此项写成“零残留”。
-测试板量级不等于产品收益；整机/产品侧仍需另行验证，mixed 的负系统净效应保留原符号。
+All originals SHA/Runback integrity double-checked at the host combination entrance; complete originals are left locally, as requested
+Available. Open L 1 only redisguised points and gst cycle transcribes, not replacing the original independent source audit.
+For the final text and independent review, see [Report §12.1](system_level_before_after_20260908.md):
+The four non-empty GDB directories were retained as known residuals by the PM award and were not written as “zero residuals”.
+The test plate size is not equal to the product yield; the whole machine/product side still needs to be verified separately, and the negative system net effect of mixed retains the original symbol.
 
-### Demo 数字到公开输入的总表
+### Demo numbers to a publicly entered summary table
 
-| Demo 展示值 | 公开输入 | 复算入口 |
+|Demo display value|Open Inputs|Recosting portal|
 |---|---|---|
-| ServiceA `6.07 MiB`（精确中位 `6212 KiB`） | [`serviceA_fall_recheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/serviceA_fall_recheck.tsv) | [ServiceA](#l1-servicea) |
-| 旧 `19.683240 s` 为伪影 | [`summary.json`](../data/raw/cyclic_fall_attribution_20260901/summary.json) | [ServiceA](#l1-servicea) |
-| `enlightenment +1736 KiB` | [`release_ratio_phenotypes.tsv`](../data/raw/cyclic_fall_attribution_20260901/release_ratio_phenotypes.tsv) | [表型](#l1-phenotypes) |
-| `ServiceH 2360/+868/+580 KiB` | [`plateau_cyclic_crosscheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/plateau_cyclic_crosscheck.tsv)、[`release_ratio_phenotypes.tsv`](../data/raw/cyclic_fall_attribution_20260901/release_ratio_phenotypes.tsv) | [表型](#l1-phenotypes) |
-| `ServiceA +788 KiB` | [`plateau_cyclic_crosscheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/plateau_cyclic_crosscheck.tsv) | [表型](#l1-phenotypes) |
-| 批量相位 `48.9% / 1.36 MiB × 8`（`<TEST_IMAGE_B>` / `glibc-2.40-2.8` 相容性对照，非冻结矩阵） | [`batch_release_phase.tsv`](../data/raw/demo_reproduction_20260901/batch_release_phase.tsv) | [批量相位](#l1-batch-release) |
-| S4 历史单次值 `51.07% / 50.39%`；现行 A 带 mixed `52.794499% ±4.304705 pp`、medium-only `50.669791% ±4.918088 pp`（各合并 n=8） | [`S4 a_cells.tsv`](../data/raw/s4_retention_20260901/a_cells.tsv)、[`A2 decision.json`](../data/raw/a_anchor_replication_20260904/decision.json) | [S4](#l1-s4)、[A2](#l1-a-anchor-replication) |
-| S4 `80.175875%–85.453954%`、调用中位 mixed `1.233269 ms` / medium-only `1.218361 ms`、`+1351/+1465 minflt` | [`b_cycles.tsv`](../data/raw/s4_retention_20260901/b_cycles.tsv)、[`b_cells.tsv`](../data/raw/s4_retention_20260901/b_cells.tsv) | [S4](#l1-s4) |
-| S4 `majflt=0`、zram 三项 `Δ=0`、OOM/LMK `0` | [`health.json`](../data/raw/s4_retention_20260901/health.json) | [S4](#l1-s4) |
-| gst p99 `+6.228611 ms` 对 none 离散 `6.784167 ms`，margin `0.555556 ms`（91.8%）；同规则 p50 `+1.870462` 对 `0.173927 ms`；`+359 minflt/循环` | [`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv)、[`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv) | [gst L1](#l1-gst-trim-cost) |
-| gst trim `0.671556/0.818315/0.842185/0.856944 ms`（p50/p95/p99/max） | [`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv) | [gst L1](#l1-gst-trim-cost) |
-| gst 首次 release `51.014041%–51.406250% / 1.277344–1.285156 MiB` | [`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv) | [gst L1](#l1-gst-trim-cost) |
-| Tizen GST `5/5`、回收 `8/16/16/20/16 KiB`、间隔 `120.122271759–120.142672892 s` | [`cells_derived.tsv`](../data/raw/tizen_native_evidence_b2_20260904/cells_derived.tsv)、[`summary.json`](../data/raw/tizen_native_evidence_b2_20260904/summary.json) | [原生 B2 L1](#l1-tizen-native-b2) |
-| E4′ rest `6019572 B`、heap `3324→3288 KiB`、回收 `36 KiB` | [`malloc_info_E4_PRIME.xml`](../data/raw/tizen_native_evidence_b2_20260904/malloc_info_E4_PRIME.xml)、[`summary.json`](../data/raw/tizen_native_evidence_b2_20260904/summary.json) | [原生 B2 L1](#l1-tizen-native-b2) |
-| 整页估算 E4′ `2200–7976 KiB`；严格配对 `15/15` 区间外 | [`validation.tsv`](../data/raw/trimmable_estimator_20260905/validation.tsv) | [原生 B2 L1](#l1-tizen-native-b2) |
-| 系统前后对照 RSS / 配对系统净效应 / 释放点与注入代价 / 本轮 gst p99 | [点转录](../data/raw/system_level_before_after_20260908/accepted_matrix/point_source.json)、[gst cycles](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_cycles.tsv) | [系统前后对照 L1](#l1-system-before-after)，上表逐项字段映射 |
+|ServiceA `6.07 MiB` (accurate medium `6212 KiB`)| [`serviceA_fall_recheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/serviceA_fall_recheck.tsv) | [ServiceA](#l1-servicea) |
+|The old `19.683240 s` is a fake| [`summary.json`](../data/raw/cyclic_fall_attribution_20260901/summary.json) | [ServiceA](#l1-servicea) |
+| `enlightenment +1736 KiB` | [`release_ratio_phenotypes.tsv`](../data/raw/cyclic_fall_attribution_20260901/release_ratio_phenotypes.tsv) |[Table](#l1-phenotypes)|
+| `ServiceH 2360/+868/+580 KiB` | [`plateau_cyclic_crosscheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/plateau_cyclic_crosscheck.tsv), [`release_ratio_phenotypes.tsv`](../data/raw/cyclic_fall_attribution_20260901/release_ratio_phenotypes.tsv) |[Table](#l1-phenotypes)|
+| `ServiceA +788 KiB` | [`plateau_cyclic_crosscheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/plateau_cyclic_crosscheck.tsv) |[Table](#l1-phenotypes)|
+|Batch phase `48.9% / 1.36 MiB × 8` (`<TEST_IMAGE_B>` / `glibc-2.40-2.8` compatibility contrast, non-freezing matrix)| [`batch_release_phase.tsv`](../data/raw/demo_reproduction_20260901/batch_release_phase.tsv) |[Batch phase](#l1-batch-release)|
+|S 4 historical single value `51.07% / 50.39%`; current A with mixed `52.794499% ±4.304705 pp`, medium-only `50.669791% ±4.918088 pp` (merger n= 8)| [`S4 a_cells.tsv`](../data/raw/s4_retention_20260901/a_cells.tsv), [`A2 decision.json`](../data/raw/a_anchor_replication_20260904/decision.json) | [S4](#l1-s4), [A2](#l1-a-anchor-replication) |
+|S 4 `80.175875%–85.453954%`, call to medium mid-term `1.233269 ms` / medium-only `1.218361 ms`, `+1351/+1465 minflt`| [`b_cycles.tsv`](../data/raw/s4_retention_20260901/b_cycles.tsv), [`b_cells.tsv`](../data/raw/s4_retention_20260901/b_cells.tsv) | [S4](#l1-s4) |
+|S 4 `majflt=0`, Zram 3 `Δ=0`, OOM/LMK `0`| [`health.json`](../data/raw/s4_retention_20260901/health.json) | [S4](#l1-s4) |
+|gst p 99 `+6.228611 ms` pair of none separated `6.784167 ms`, margin `0.555556 ms` (91.8 %); same rule p 50 `+1.870462` versus `0.173927 ms`; `+359 minflt/`| [`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv), [`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv) | [gst L1](#l1-gst-trim-cost) |
+| gst trim `0.671556/0.818315/0.842185/0.856944 ms`(p50/p95/p99/max) | [`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv) | [gst L1](#l1-gst-trim-cost) |
+|gst first request `51.014041%–51.406250% / 1.277344–1.285156 MiB`| [`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv) | [gst L1](#l1-gst-trim-cost) |
+|Tizen GST `5/5`, Recycle `8/16/16/20/16 KiB`, interval `120.122271759–120.142672892 s`| [`cells_derived.tsv`](../data/raw/tizen_native_evidence_b2_20260904/cells_derived.tsv), [`summary.json`](../data/raw/tizen_native_evidence_b2_20260904/summary.json) |[Native B2 L1](#l1-tizen-native-b2)|
+|E 4, rest `6019572 B`, heap `3324→3288 KiB`, recovery `36 KiB`| [`malloc_info_E4_PRIME.xml`](../data/raw/tizen_native_evidence_b2_20260904/malloc_info_E4_PRIME.xml), [`summary.json`](../data/raw/tizen_native_evidence_b2_20260904/summary.json) |[Native B2 L1](#l1-tizen-native-b2)|
+|E 4' `2200–7976 KiB`; strict matching of `15/15`| [`validation.tsv`](../data/raw/trimmable_estimator_20260905/validation.tsv) |[Native B2 L1](#l1-tizen-native-b2)|
+|Control system front and back RSS / pairing system net effect / release point and injection cost / gst p 99|[Point Record](../data/raw/system_level_before_after_20260908/accepted_matrix/point_source.json), [gst cycles](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_cycles.tsv)|[System back-to-back check L1](#l1-system-before-after), field-by-field map of the above table|
 
-## L2 · 测试板实验复跑
+## L 2 . Test plate rerun
 
 <a id="l2-prerequisites"></a>
-### 镜像、SDB 与二进制前置
+### Mirror, SDB and binary prefix
 
-镜像必须在启动后得到
-`BUILD_ID=tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l`，测试批次的
-glibc 必须是 `glibc-2.40-1.6.armv7l`；两项原始基线见
-[`preflight_and_integrity.txt`](../data/raw/s4_retention_20260901/preflight_and_integrity.txt) 和
-[`board_baseline_llvm_image_20260831.md`](board_baseline_llvm_image_20260831.md#3-三重身份门)。
+The mirror must be available after start-up.
+`BUILD_ID=tizen-unified-toolchain_20260814.092727_tizen-headed-armv7l`, test batch
+glibc must be `glibc-2.40-1.6.armv7l`; both original baselines are available
+[`preflight_and_integrity.txt`](../data/raw/s4_retention_20260901/preflight_and_integrity.txt) and
+[`board_baseline_llvm_image_20260831.md`](board_baseline_llvm_image_20260831.md).
 
-本仓库不分发镜像文件，也没有记录可验证的镜像文件名、镜像 SHA 或专用烧写器。
-HQ 应从负责该 Tizen Unified Toolchain 构建的内部镜像交付渠道取得与上述 BUILD_ID
-绑定的 RPI4 镜像，核对交付方校验和，再按该镜像包随附的 RPI4 SD/eMMC 烧写说明
-写入介质。仓库中记录的 `reference` 软件源是移动指针，不能代替不可变镜像标识；
-这一限制见
-[`board_baseline_llvm_image_20260831.md`](board_baseline_llvm_image_20260831.md#3-三重身份门)。
-烧写完成后只以三重身份门和 BUILD_ID 判定，不以地址或设备名称判板。
+No mirror files are distributed in this warehouse, nor are verifiable mirror filenames, mirrors SHA or special burners recorded.
+HQ should obtain the above-mentioned BUILD_ID from the internal mirror delivery channel constructed by Tizen United Toolchain
+It’s bound. RPI 4  Mirror, check the delivery side for the check and then follow the mirror package. RPI 4  SD/eMMC Burn Note
+Writes in media. The `reference` software source recorded in the repository is a mobile pointer and cannot replace the non-variable mirror identification;
+See the limit.
+[`board_baseline_llvm_image_20260831.md`](board_baseline_llvm_image_20260831.md).
+The burning was completed and determined only as a triple door and BUILD_ID and not as an address or device name board.
 
-SDB 随 Tizen Studio 提供。基线使用
+SDB provided with Tizen Studio. Baseline used
 `Smart Development Bridge version 4.2.25`
-([证据](../data/raw/s4_retention_20260901/preflight_and_integrity.txt))；将 Tizen Studio
-的 `tools/` 加入 `PATH` 后运行 `sdb version` 核对。板只走 SDB，不配置 SSH。
+([evidence](../data/raw/s4_retention_20260901/preflight_and_integrity.txt)); will Tizen Studio
+`tools/`  Add  `PATH`  Run After  `sdb version`  Check. The board will go. SDB, Do Not Configure SSH.
 
-ARM 二进制不入公开仓库。GBS 是默认 L2 路径（经独立 held-out 四格 4/4 验证）；
-冻结件与固定目录源码重建是备选。以下两条给出备选路径：
+ARM binary does not enter an open repository. GBS is the default L 2 path (validated by independent help-out four-barrel 4/4);
+Freezing units and fixed directory source re-establishment are optional. The following two give alternative paths:
 
-1. 从内部制品交付取得 S2/S4 使用过的 `alloc_bench.armv7l`，先核对 SHA-256 必须为
+1. Obtained 2 / S 4 used `alloc_bench.armv7l` from internal product delivery, checking SHA-256 must
    `dca27ec8a027356c3eea2962d936d06e688351499ce56a7c66aa69cd1ea761fd`
-   ([证据](../data/raw/s4_retention_20260901/preflight_and_integrity.txt))。
-2. 通过负责镜像构建的同源 Tizen Unified Toolchain/GBS 工程准备
-   `scratch.armv7l.0`；其中编译器基线为 GCC `14.2.0`
-   ([构建记录](cyclic_s2_board_replication_20260831.md#3-二进制目录与-governor))。随后按
-   [`tools/alloc_bench/README.md`](../tools/alloc_bench/README.md#build) 构建：
+   ([evidence](../data/raw/s4_retention_20260901/preflight_and_integrity.txt) )
+2. Co-source preparation through the Tizen United Toolchain/GBS Project for mirror construction
+   `scratch.armv7l.0`; where the compiler baseline is GCC `14.2.0`
+   ([Build Record](cyclic_s2_board_replication_20260831.md) ) Then press
+   [`tools/alloc_bench/README.md`](../tools/alloc_bench/README.md#build) Build:
 
 ```sh
 make -C tools/alloc_bench armv7l ARMV7L_ROOT=/path/to/scratch.armv7l.0
@@ -577,89 +579,89 @@ file tools/alloc_bench/alloc_bench.armv7l
 sha256sum tools/alloc_bench/alloc_bench.armv7l
 ```
 
-`file` 应报告动态链接的 ARM EABI5 ELF。旧冻结制品 SHA 与当前固定路径、
-`-fdebug-prefix-map=<dir>=.` 构建链的可复现 SHA 分开登记，不能混为一个预期值；完整
-SHA、体积与交付方式以
-[`deliverables_manifest.json`](../tools/reproduce/deliverables_manifest.json) 为唯一 manifest。
-可在两条不同 checkout 路径运行以下 host 测试，核验三个可构建 ELF 的路径独立 SHA：
+`file` should report the dynamic link to the ARM EABI 5 ELF. The old SHA is associated with the current fixed path,
+`-fdebug-prefix-map=<dir>=.` Recurring of the build chain SHA is registered separately and cannot be mixed into an expected value; complete
+SHA, volume and delivery mode
+[`deliverables_manifest.json`](../tools/reproduce/deliverables_manifest.json) is the only manifest.
+Runs the following host test in two different checkout paths to verify the independent path of the three ELF builders SHA:
 
 ```sh
 python3 tools/reproduce/check_reproducible_build_paths.py
 ```
 
-若当前工具链构建值与 manifest 的 `reproducible_build_sha256` 不同，先核对源码、GCC、
-scratch/sysroot 和 flags；仍不一致时登记为新构建批次，不能称为字节级复跑。
+Check the source code, GCC, if the current tool chain construct value is different from the `reproducible_build_sha256` of the first
+Scratch/ sysroot and flags; registered as a new build batch if still inconsistent and cannot be called byte runback.
 
-因此“全新 clone + 单独使用本仓库”仍不足以启动含媒体输入的 L2。交付方必须在开始前另行提供
-带 SHA-256 manifest 的内部产物包（S4 bench，gst bench/probe/media），或提供可用的
-scratch root/sysroot 路径。媒体资产的自产/可再分发 provenance 尚未建立，因此不入
-公开仓库；由交付方随交付邮件提供获取位置，收到后按 manifest SHA-256 核对。
-**没有内部 bundle 时 board 模式不可启动**，必须登记为外部前置阻断，
-不得在板上即兴找文件替代。
+Therefore, the "new line + standalone use of this repository" is not enough to start L 2 with media input. The deliverer must provide it separately before starting.
+Internal package with SHA-256 mine (S 4 bench, gst bench/probe/media) or available
+Scratch root/ sysroot path. Self-produced/redistributable project of media assets is not yet established and is therefore not available
+Open warehouse; pick-up location provided by the deliverer with the delivery mail, checked on the best SHA-256 after receipt.
+** The board mode cannot be started without an internal booklet** and must be registered as an external front block.
+There is no room for improvisation on the board to replace documents.
 
 <a id="l2-gbs-build"></a>
-### HQ 默认 L2 路径：GBS 构建三项 ELF（经 held-out 4/4 验证）
+### HQ Default L 2 Path: GBS constructs three ELFs (validated by help-out 4/4)
 
-2026-09-15 可用性追注：固定 Base `20260813.050338` repomd 已 HTTP 404，Unified
-仍可用；新建 GBS 构建/证明受阻，不影响既有执行证明、已交付 SHA 核验产物或已发布
-数字。不得自行换源。PM 撤回 N12-05 显示 nit，入口/current-proof 保持 v12 原字节，
-源失效不再作为本轮交付条件；正式 release 建议长期可得源或内部 repodata/产物归档。
-见[裁决记录](demo_v13_delivery_20260915.md#4-2026-09-15-续裁决撤回显示项解除构建源阻塞)。
+2026-09-15 Available Acquiring: fixed Base `20260813.050338` repomd already HTTP 404, United
+still available; construction/certification of new GBS is blocked without prejudice to existing performance certificates, delivered SHA verifications or issued
+Numerical. Do not change the source. PM withdraws N12-05 display nit, entry/current-proof to keep v 12 original bytes,
+Source failure is no longer a condition for this round of delivery; formal release recommends long-term availability or internal repodata/product archiving.
+See [Record of the award](demo_v13_delivery_20260915.md).
 
-对三项 ELF，可从真实 `git clone` 使用仓库内 spec 和固定快照配置构建。真实 GBS
-构建不属于分钟级 host verify；推荐通过显式入口执行：
+For three ELFs, build from the real `git clone` using the spec and fixed snapshot configuration in the repository. Real GBS
+Build not a minute-scale host Verify; recommended to be executed through a visible entrance:
 
 ```sh
 git clone <repository-url> glibc_optimization
 cd glibc_optimization
 bash tools/reproduce/reproduce.sh gbs --output-dir /path/to/new-gbs-bundle
-# checker 实际执行：gbs -c <unique-temporary-config> build -A armv7l --overwrite -c 20ab8c80d7b357254542dd841212ed8d7e7085c8
+# checker Actual implementation:gbs -c <unique-temporary-config> build -A armv 7 l  --overwrite  -c  20 ab 8 c 80 d 7 b 357254542 dd 841212 ed 8 d 7 e 7085 c 8
 rpm -qpl /path/to/new-gbs-bundle/glibc-memopt-tools-1.0.0-1.armv7l.rpm
 sha256sum /path/to/new-gbs-bundle/*.armv7l
 # Add the separately delivered, SHA-verified small_320x240.mp4 before board mode.
 ```
 
-[`glibc-memopt-tools.spec`](../packaging/glibc-memopt-tools.spec) 一次生成
-`alloc_bench`、`gst_loop_decode` 和 `reclaim_probe`；
-[`gbs_llvm.conf`](../config/gbs_llvm.conf) 固定到与镜像 BUILD_ID 同源的 Unified
-`20260814.092727` 和其 build metadata 指向的 Base `20260813.050338`。RPM NVR、体积、
-SHA、buildroot 编译器/glibc 版本及三 ELF 的 `gbs_build_sha256` 记录在
-[`deliverables_manifest.json`](../tools/reproduce/deliverables_manifest.json) 和
-[`GBS 构建记录`](../data/raw/gbs_package_20260903/README.md)。官方四仓按包名、Provides、
-filelists 的来源排查及五项 BuildRequires 版本复核见
-[`三工具来源声明`](tool_provenance_20260903.md)。`verify` 只做 spec、`%files`、manifest
-一致性等静态硬门，绝不启动真实 GBS 构建。显式 `reproduce.sh gbs` 需要仓库网络、
-可执行 root 构建的 GBS 环境、buildroot 磁盘空间和显著长于分钟级 verify 的时间；它
-使用每次唯一 buildroot 与跨进程锁。环境不可用/锁超时记 `NOT-EVALUATED` 并非零退出，
-RPM 或任一 ELF 缺失/身份哈希门失败记 `FAIL`；`--output-dir` 内没有完整核验产物不能
-判过。root 属主文件导致临时 buildroot 清理失败只记 `REPORT_ONLY gbs-buildroot-residue`，
-人工核验该次具体路径后可用 `sudo rm -rf -- <path>` 清除；不改变产物门判定。
-`build_summary.json` 的 `command` 保留历史调用原文，不是复跑命令；复跑以 checker 为准。
+[`glibc-memopt-tools.spec`](../packaging/glibc-memopt-tools.spec) Generates
+`alloc_bench`, `gst_loop_decode` and `reclaim_probe`;
+[`gbs_llvm.conf`](../config/gbs_llvm.conf) fixed to the same source as BUILD_ID
+`20260814.092727` and its built metadata point to Base `20260813.050338`. RPM NVR, volume,
+SHA, buildroot compiler/ glibc version and three ELF `gbs_build_sha256` are recorded in
+[`deliverables_manifest.json`](../tools/reproduce/deliverables_manifest.json) and
+[`GBS Build Record`](../data/raw/gbs_package_20260903/README.md). The official four warehouses are by name, Provides,
+Source Quilelists and five BuildRequires versions reviewed
+[`Three Tool Source Statement`](tool_provenance_20260903.md). `verify` is only a spec, `%files`, manifest
+Static hard doors such as Consistency do not activate real GBS construction. Visible `reproduce.sh gbs` requires a warehouse network,
+(a) The implemented root built GBS environment, the built root disk space and the time significantly longer than the minute verify;
+Use the only buildroot and cross-process lock each time. Environments are not available/ locked in `NOT-EVALUATED` without a zero exit.
+RPM or any ELF missing/identified Hashimen failure `FAIL`; `--output-dir` does not have complete verification product to be allowed
+Yes. The root file led to temporary bildroot clean-up only `REPORT_ONLY gbs-buildroot-residue`, which is the only source of information that can be found in the file.
+The manual verification of the specific path can be cleared using `sudo rm -rf -- <path>`; no change in the product door determination.
+`command` of `build_summary.json` retains its historical call in its original language and is not a runback command; the runback is based on checker.
 
-GBS 三项 ELF 参与了
-[`A2 固定合同 H-V 校准`](a_anchor_replication_20260904.md)，故该批本身只用于建带。
-之后由事前提交与轻量 tag 固定的 GBS-only 四格 held-out 合同独立得到 4/4 落带，且
-不回灌建带样本；见
-[`held-out 报告`](gbs_heldout_validation_20260904.md) 与
-[`decision.json`](../data/raw/gbs_heldout_validation_20260904/decision.json)。因此 workflow
-现默认选择 `gbs_build_sha256`；即 GBS 为默认 L2 路径（alloc_bench 经 held-out 验证），冻结 bundle 为显式备选
-`--artifact-source frozen`。即使三项 ELF 由 GBS 产生，媒体仍须按 manifest 的包外方式
-交付。
+GBS Three ELF was involved
+[`A2 Fixed contracts H-V Calibration`](a_anchor_replication_20260904.md) , So the batch itself is only for the belt..
+Later on, the 4/4 was independently released by submitting a prior and lightweight tag fixed GBS-only four-bed-out contract, and
+No refilling strip samples; see
+[`held-out Report`](gbs_heldout_validation_20260904.md) with
+[`decision.json`](../data/raw/gbs_heldout_validation_20260904/decision.json). Therefore workflow
+Select `gbs_build_sha256` by default; i. e. GBS is the default L 2 path (alloc_bench verified by help-out) and freeze bookle is the visible option
+`--artifact-source frozen`. Even if three ELFs are created by GBS, the media must be left out of the box
+Delivery.
 
-**2026-09-07 范围限定：** held-out 四格只验证 `alloc_bench`。GBS `gst_loop_decode` 与
-`reclaim_probe` 有 manifest 身份链，其板上行为依据 2026-09-03 rebaseline retry2；
-该轮因 A 格停止门未同步紧凑件，现已补公开
-[`gst retry2 原有紧凑件与复算命令`](../data/raw/gbs_rebaseline_20260903/gst_retry2/README.md)。
-它们不属于 held-out 四格，也不并入 A 建带样本。
+** 2026-09-07 Scope Limit: ** help-out 4 boxes validate only `alloc_bench`. GBS `gst_loop_decode` and
+`reclaim_probe` has the best identity chain, which is based on 2026-09-03 behavior retry 2;
+The round is now open because the A-Glock has stopped the door without synchronized compacts.
+[`gst retry2 Previous compact and recalculated commands`](../data/raw/gbs_rebaseline_20260903/gst_retry2/README.md).
+They do not belong to the help-out four cells, nor do they fit in with the A belt sample.
 
 <a id="l2-run"></a>
-### 完整执行命令
+### Complete execution of the command
 
-冻结规格的唯一来源是
-[`S4 §1`](s4_reference_and_retention_trim_20260901.md#1-执行前冻结规格)，可执行合同是
-[`tools/runners/s4_retention_20260901/`](../tools/runners/s4_retention_20260901/)。
-不要修改 `run_s4_remote.sh` 内参数。以下示例保留脱敏地址；执行人员在自己的 shell
-中替换变量值，报告仍写 `<TEST_BOARD_IP>`。
+The only source of freezing specifications is
+[`S4 §1`](s4_reference_and_retention_trim_20260901.md), enforceable contract
+[`tools/runners/s4_retention_20260901/`](../tools/runners/s4_retention_20260901/).
+Do not modify the parameters in `run_s4_remote.sh`. The following examples keep the dissensitized address; the implementer has his shell
+, the report still writes `<TEST_BOARD_IP>`.
 
 ```sh
 export SDB_SERIAL='<TEST_BOARD_IP>:26101'
@@ -682,7 +684,7 @@ printf 'remote_path\tsize\tmtime_epoch\tsha256\n' >"$S4_HOST/stability_before.ts
 tr -d '\r' <"$S4_HOST/stability_before.tsv.raw" | awk -F '\t' 'NF==4 && $1 ~ /^\/opt\/usr\/share\/crash\/livedump\// {print}' >>"$S4_HOST/stability_before.tsv"
 ```
 
-只有上述门全部成功后才创建固定工作目录并推送四个资产：
+Only after all the above-mentioned doors have succeeded in creating a fixed work catalogue and transferring four assets:
 
 ```sh
 sdb -s "$SDB_SERIAL" shell "test ! -e '$S4_REMOTE' && mkdir -p '$S4_REMOTE'; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_CREATE_WORKDIR || echo FAIL_CREATE_WORKDIR" | tee "$S4_HOST/create_workdir.txt"
@@ -701,8 +703,8 @@ grep -Fx RC=0 "$S4_HOST/asset_verify.txt"
 grep -Fx DONE_ASSET_VERIFY "$S4_HOST/asset_verify.txt"
 ```
 
-控制器会再次执行身份/环境/哈希门，记录四核 governor，切到 `performance`，按
-S4 §1 顺序运行 A/B 全格，并在所有退出路径恢复 `schedutil`：
+The controller will re-enact I.D./Environment/Hashimon, record the four cores governor, cut to `performance`, press
+S 4 § 1 Runs the A/B full grid and restores `schedutil` in all exit paths:
 
 ```sh
 sdb -s "$SDB_SERIAL" shell "EXPECTED_ALLOC_SHA='$S4_EXPECTED_SHA' sh '$S4_REMOTE/run_s4_remote.sh'; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_S4_REMOTE_INVOKE || echo FAIL_S4_REMOTE_INVOKE" | tee "$S4_HOST/remote_invoke.txt"
@@ -715,25 +717,25 @@ printf 'remote_path\tsize\tmtime_epoch\tsha256\n' >"$S4_HOST/stability_after.tsv
 tr -d '\r' <"$S4_HOST/stability_after.tsv.raw" | awk -F '\t' 'NF==4 && $1 ~ /^\/opt\/usr\/share\/crash\/livedump\// {print}' >>"$S4_HOST/stability_after.tsv"
 ```
 
-自 2026-09-02 起，每个板上轮次还必须在负载前后分别保存
-stability-monitor/livedump 的精确文件清单和计数。v1 规则保留为历史判定；v2 新增
-“固定合同预期告警”类。新增件必须从归档内部 `dump_reason` 与 `info.json` 核对 PID、
-进程名、executable path、发生窗口与数量：与已登记的触发理由、窗口、owner 和数量
-上界全部匹配时，记录、归档、按精确路径清理并复核后记为 `EXPECTED` 通过；未观测时
-只记 `REGISTERED/NOT-EVALUATED`，不能把“已登记”写成“已发生且通过”。可归因
-本轮但未登记或超界的告警仍为 `FAIL`；非本轮或归属不明告警只记 `REPORT_ONLY`，
-原样报告且不处置。本项与 dmesg OOM/LMK、zram 和 governor 门并列，不得因数值分析
-成功而忽略。机器可读规则见
-[`acceptance_bands.json`](../tools/reproduce/acceptance_bands.json)，报告模板与归档/清理
-命令见 [`health_gate_template.md`](../tools/reproduce/health_gate_template.md)。
+From 2026-09-02, each plate must be stored separately before and after load
+A precise list and count of documents for the status-monitor/livedump. v 1 Rules retained as a historical decision; v 2 added
+The new items must be checked from the internal `dump_reason` and `info.json` files.
+Process name, execute path, occurrence window and number: with registered trigger reason, window, owner and number
+Record, archive, clean up and review as `EXPECTED` passes when all upper bounds match; when not observed
+Only `REGISTERED/NOT-EVALUATED` cannot be written as "included and passed".
+This round of unregistered or ultra-frontier alerts is still `FAIL`; only `REPORT_ONLY` is not the current round or belongs to the unknown.
+As reported and not disposed of. This item is paralleled to the dmesg OOM/LMK, Zram and governor doors and cannot be analysed by value
+Success and neglect. See machine readable rules.
+[`acceptance_bands.json`](../tools/reproduce/acceptance_bands.json), report template and archive/cleanup
+Command to [`health_gate_template.md`](../tools/reproduce/health_gate_template.md).
 
-首条登记为 S4 A 组：`alloc_bench.armv7l` 在 `A/mixed/rep1` 与
-`A/medium-only/rep1` 窗口因 `cpu.relative` 产生的 livedump 合计至多 `2` 个，适用
-known-alert waiver。这里只证明触发理由与窗口可复现，**未做根因证明**；触发理由、
-二进制、窗口或数量任一不符都不在该登记覆盖范围内。
+The first entry is registered as S4A group: `alloc_bench.armv7l` in `A/mixed/rep1` with
+`A/medium-only/rep1` window created by `cpu.relative` gives a total of up to `2` and applies
+This is proof that the trigger and the window are re-emergible,** which is not proven by the root cause**; trigger reason,
+Any discrepancy between binary, window or quantity is not covered by that registration.
 
-运行完成后在固定目录内生成 hash/size 清单，拉回并用发布的分析器验证；任何一项
-失败都先保留 host 证据，不把该格记为完成：
+Generate a Hash/ size list in a fixed directory after running; pull back and validate it with the released analyser; any one of these items
+If you fail, you keep the host evidence and don't record it as complete:
 
 ```sh
 sdb -s "$SDB_SERIAL" shell "cd '$S4_REMOTE' && find . -type f ! -name board_manifest.sha256 ! -name board_file_sizes.tsv | LC_ALL=C sort | while IFS= read -r f; do sha256sum \"\$f\" || exit 1; done > board_manifest.sha256 && find . -type f ! -name board_file_sizes.tsv | LC_ALL=C sort | while IFS= read -r f; do n=\$(wc -c < \"\$f\") || exit 1; printf '%s\\t%s\\n' \"\$n\" \"\$f\"; done > board_file_sizes.tsv; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_MANIFEST || echo FAIL_MANIFEST" | tee "$S4_HOST/manifest.txt"
@@ -746,7 +748,7 @@ python3 tools/runners/s4_retention_20260901/analyze_s4.py \
   --pull "$S4_HOST/board_pull" --output "$S4_HOST/derived"
 ```
 
-分析成功后才清理精确目录；控制器 trap 已恢复 governor，host 再独立复核：
+Analyse successfully to clean up the precise directory; control track has been restored governor, host and independently reviewed:
 
 ```sh
 sdb -s "$SDB_SERIAL" shell "test '$S4_REMOTE' = '/opt/usr/glibc_memopt/s4_retention_20260901' && rm -rf '$S4_REMOTE' && test ! -e '$S4_REMOTE'; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_FINAL_CLEANUP || echo FAIL_FINAL_CLEANUP" | tee "$S4_HOST/cleanup.txt"
@@ -763,74 +765,74 @@ grep -Fx DONE_GOVERNOR_FINAL "$S4_HOST/governor_final.txt"
 ```
 
 <a id="l2-acceptance"></a>
-### 验收带：确定性项、validity gates 与容差项
+### Accept and accept belts: certainty items, Validity Gates and tolerance items
 
-验收配置只维护在
-[`acceptance_bands.json`](../tools/reproduce/acceptance_bands.json)；本节是它的人工可读
-解释。唯一确定性数字来自冻结 payload
-([逐周期 TSV](../data/raw/s4_retention_20260901/b_cycles.tsv)、
-[健康 JSON](../data/raw/s4_retention_20260901/health.json))：
+The acceptance configuration is only maintained in
+[`acceptance_bands.json`](../tools/reproduce/acceptance_bands.json); this section is its manual readable
+Explanation. Unique certainty figures from freeze payload
+([Periodicity TSV](../data/raw/s4_retention_20260901/b_cycles.tsv),
+[Health JSON](../data/raw/s4_retention_20260901/health.json):
 
-- released payload 字节数必须与相同 profile/cycle 的冻结值逐值一致；公开基准为
-  mixed `5742256/6566672 B`、medium-only `6288384/6293504 B`。
-- validity gates：trim 回收量必须是 `4 KiB` 页粒度整数倍；下一周期 `majflt=0`；
-  zram `orig/compressed/mem_used_total` 三项 `Δ=0`；dmesg OOM/LMK 零命中。
+- The bytes must be consistent with the same freeze-by-value value for file/cycle; the open base is
+  mixed `5742256/6566672 B`, medium-only `6288384/6293504 B`.
+- validity dates: trim recovery must be several times the size of `4 KiB`; `majflt=0` for the next cycle;
+  Zram `orig/compressed/mem_used_total` three `Δ=0`; dmesg OOM/LMK zero hit.
 
-因此“同条件复现同样的数据”的正式含义是：payload 字节逐值一致，容差项落带，且
-validity gates 全部通过。回收量字节值本身不是确定性项。bench/sampler/controller 的
-远端 `RC=0/DONE_*`、JSON/XML 可解析、manifest 和现场恢复属于流程完整性前置；任一
-失败同样终止该格。
+The formal meaning of “repeated data with the same conditions” is therefore: payload by bytes consistent with the value, with the margin band, and
+All pass by the value bytes. The recovery bytes are not definitive in themselves. bench/ sampler/controller 's
+Remote `RC=0/DONE_*`, JSON/XML parsing, rehabilitation and site restoration are pre-conditions for process integrity; any
+Failure also terminates the cell.
 
-容差项是本指南的跨板/跨批次建议判据，不是新增测量值；A 校准带依据固定合同
-[`A2 H-V 裁决`](a_anchor_replication_20260904.md#33-v4-共同锚点带)，B 带依据
-[`S4 结果`](s4_reference_and_retention_trim_20260901.md#3-a-组结果新镜像锚点)：
+The difference item is the cross-board/cross-barrel recommendation of the Guide and is not a new measurement value; A calibration belt is based on a fixed contract
+[`A2 H-V award`](a_anchor_replication_20260904.md), B has the basis
+[`S4 Result`](s4_reference_and_retention_trim_20260901.md):
 
-- A 组瞬时释放回收率：mixed `52.794499% ±4.304705 pp`、medium-only
-  `50.669791% ±4.918088 pp`；每档合并 frozen/GBS 共 `n=8`，分母为 pre-trim heap。
-  旧“各 `n=1` 锚点”的现行局限已由 H-V 复测撤销；历史单次值仍保留为来源记录。
-  这仍是校准带；未参与建带的 GBS held-out 四格以 4/4 落带独立通过，见
-  [`heldout_cells.tsv`](../data/raw/gbs_heldout_validation_20260904/heldout_cells.tsv)。
-- B 组 trim 回收/已释放：验收单位固定为每个 profile 的三重复中位，即先取每个重复
-  两周期的中位、再取三重复中位；mixed 锚定发布值 `81.661264% ±5 pp`，medium-only
-  锚定发布值 `84.446566% ±5 pp`。`n=3` 中位能容忍一个离群重复，但不能覆盖两个偏移
-  重复；不以单重复或单周期的回收字节值作硬门。
-- 每周期 `trim_reclaimed_kb` 是 banded 参考项，相对同 profile/rep/cycle 发布值允许
-  `±1024 KiB`；它用于暴露约 1 MiB arena 台阶，不提升为确定性项。
-- 释放点 trim（B 组 valley 与 gst loop-release）：每次调用 `<5 ms`。
-- A 组瞬时锚点 trim：每次调用 `<20 ms`；它是大释放锚点的完成时延，不是运行时
-  钩子代价数字。
-- 下一周期 minflt 增量应与回收页数处于同一数量级；仍要求 majflt 为零。
+- A group release rate instantaneously: mixed `52.794499% ±4.304705 pp`, medium-only
+  `50.669791% ±4.918088 pp`; for each set, the combination of frozen/GBS is `n=8`, with the denominator being pre-trim head.
+  The current limitation of the old `n=1` anchor points has been revoked by H-V; historical single values remain as source records.
+  This is still a calibration belt; the four cells that did not participate in the belt are independently passed by 4/4. See
+  [`heldout_cells.tsv`](../data/raw/gbs_heldout_validation_20260904/heldout_cells.tsv).
+- Group B trim recovery/released: the receiving and inspection unit is fixed to three medians of each duplicate, i.e., each duplicate first
+  Median, repeated three times medium for two cycles; mixed anchor release `81.661264% ±5 pp`, mediam-only
+  The anchor release value `84.446566% ±5 pp`. The median `n=3` tolerates one stratum repetition, but does not cover two deviations
+  repeats;no hard door is used for single repetition or single-cycle recovery bytes.
+- `trim_reclaimed_kb` is a Banded reference item per cycle, relative to profile/rep/cycle release value allowed
+  `±1024 KiB`; it is used to expose about 1 MiB steps, not to be elevated to the element of certainty.
+- Release point trim (B group valley and gst loop-release): `<5 ms` every call.
+- A group instant anchor trim: every call to `<20 ms`; it is completed with a large release anchor, not running time
+  The hook cost number.
+- Minflt increments for the next cycle should be on the same order of magnitude as the recovery pages; the majflt is still required to be zero.
 
-固定 `seed` 决定负载随机序列，但不钉死 glibc arena 指派。因调度与 arena 归属变化，
-单重复可出现约 `1 MiB` 的页粒度台阶；HQ 彩排的 medium-only `rep2` 两个周期就是该
-实例，其中逐重复中位实测为 `68.169197%`，两周期分别比发布批少 `1024000 B`。这不
-改写发布数字，也不把差异“放宽”为任意波动：
-固定合同用每档三重复中位和 `±5 pp` 带吸收该离散，payload 字节、4 kB 对齐、
-majflt、zram 与 OOM/LMK validity gates 仍须成立。实例紧凑证据见
-[`s4_medium_only_rep2_reclaim.tsv`](../data/raw/demo_rehearsal_20260902/s4_medium_only_rep2_reclaim.tsv)，
-解释见 [`彩排报告 §8.2`](demo_rehearsal_20260902.md#82-s4-验收带对照)。
+Fixed `seed` determines the load of random sequences, but does not crucify the glibc arena assignment. Because of the change in the schedule and the status of the arena, it's not possible for you to be able to use the cipher.
+A single repetition can occur.  `1 MiB`  ..of the step of the particle scale. HQ It’s a rehearsal. medium-only  `rep2`  Two cycles.
+Example, which repeats the median `68.169197%` with two cycles less than the release batch `1024000 B`. No
+Rewriting the release figures and not “relaxing” the differences into random fluctuations:
+Fixed contract absorbs the separation with three repeat medians and `±5 pp` bands, payload bytes, 4 kB alignment,
+majflt, Zram and OOM/LMK value cases still need to be created. Examples are available at the end of the day.
+[`s4_medium_only_rep2_reclaim.tsv`](../data/raw/demo_rehearsal_20260902/s4_medium_only_rep2_reclaim.tsv),
+See [`Rehearsal report. §8.2`](demo_rehearsal_20260902.md) for explanation.
 
-MemTotal 或 kernel 小版本变化不自动否决以上机制判据，但必须记录为批次协变量。
-glibc 主版本必须属于 `2.40` 系；若为 `2.41+`，停止沿用本基线，并按
-[`状态报告 §2.5`](glibc_memopt_program_status_report_zh.md#25-版本依赖) 的版本告警重新审计。
+MemTotal or Kernel small version changes do not automatically reject the above-mentioned mechanism, but must be recorded as a batch variable.
+glibc main version must belong to `2.40`; if `2.41+`, stop using this baseline and press
+The version of `Status report §2.5` was re-audited.
 
 <a id="l2-gst-trim-cost"></a>
-### 真实并发 GStreamer 目标的 trim 代价复跑
+### Real and simultaneous GStreamer target trim resembling costs
 
-本节复跑第 2 周的 2 臂 × 3 重复实验。冻结参数与判定规则以
-[`gst_trim_cost_20260901.md §1`](gst_trim_cost_20260901.md#1-建连前冻结规格) 为唯一来源，
-可执行合同位于
-[`tools/runners/gst_trim_cost_20260901/`](../tools/runners/gst_trim_cost_20260901/)。媒体资产
-继续使用 `l6_gst_release_phase_20260811` 的 `small_320x240.mp4`，必须从内部制品归档取得
-并核对 SHA-256
-`3df34a234c69d51d543aed8d379aa0e18fe01839e20ac213a1b3061acb67f72d`；公开仓库不分发媒体
-或 ARM ELF。
+This section repeats the 2 arm x 3 in the 2 week week. Freezing parameters and rules are used for
+The only source is [`gst_trim_cost_20260901.md §1`](gst_trim_cost_20260901.md), which is the first of its kind.
+The place where the enforceable contract is
+[`tools/runners/gst_trim_cost_20260901/`](../tools/runners/gst_trim_cost_20260901/). Media assets
+Continue  `l6_gst_release_phase_20260811`  `small_320x240.mp4` , It has to be taken from the internal product archive.
+SHA-256
+`3df34a234c69d51d543aed8d379aa0e18fe01839e20ac213a1b3061acb67f72d`; open warehouse does not distribute media
+Or ARM ELF.
 
-当前 GBS 默认 bench 的 SHA-256 为
-`7549f309fd26da2d2aff3e36772fecdceb9394931b0f74d597788dc645fcc034`；冻结备选为
-`204d64f5d66419025d2d4c4af40c86a9fb5301bd6e7cde2d8cf9e5df5caf62e6`，也可用
-GCC `14.2.0` 的 glibc-2.40 scratch root 与含 GStreamer 1.24 armv7l devel/runtime 链接
-输入的兼容 sysroot 重建：
+The current GBS default bench SHA-256 is
+`7549f309fd26da2d2aff3e36772fecdceb9394931b0f74d597788dc645fcc034`;freeze option
+`204d64f5d66419025d2d4c4af40c86a9fb5301bd6e7cde2d8cf9e5df5caf62e6`, also available
+GCC  `14.2.0`  glibc- 2.40  scratch root And Ham GStreamer  1.24  armv 7 l devel/runtime Link
+Enter compatible sysroot reconstruction:
 
 ```sh
 TOOLCHAIN_ROOT=/path/to/toolchain/scratch.armv7l.0 \
@@ -840,16 +842,16 @@ GST_SYSROOT=/path/to/gstreamer/scratch.armv7l.0 \
 sha256sum tools/gst_loop_decode/gst_loop_decode.c /tmp/gst_loop_decode.armv7l
 ```
 
-已验源码 SHA-256 为
-`4b00e4ad7fb38c5e51c772e1ba0d8a7d7eb44045d45ec34978317ecaae5d9552`。同一 toolchain、
-sysroot 和源码通过固定 `.build/armv7l/gst_loop_decode/` 与
-`-fdebug-prefix-map=<dir>=.` 重建；预期 canonical SHA 取 manifest 的
-`reproducible_build_sha256`，不是旧冻结制品 SHA。不一致时登记为新构建批次并保留 ELF、
-编译器、sysroot 与 SHA 记录，不能声称字节级复跑。
+Checked source SHA-256 is
+`4b00e4ad7fb38c5e51c772e1ba0d8a7d7eb44045d45ec34978317ecaae5d9552`. Same tolchain,
+sysroot and source code by fixing `.build/armv7l/gst_loop_decode/` with
+`-fdebug-prefix-map=<dir>=.` Rebuild; expected from expected human SHA
+`reproducible_build_sha256`, not an old frozen SHA. Registers new build batches and retains ELF,
+Compiler, sysroot and SHA records, cannot claim to run bytes.
 
-先只读执行身份/环境和能力门。能力脚本会列出 GStreamer 核心、六个 element 的 RPM
-归属/安装大小，以及 `/`、`/opt/usr` 空间；若缺包，不得跳过本轮报告中的 `1.2 GiB`
-根分区余量预算和安装事务记录。
+Read only the implementation of the identity/environment and capability portal. The competency script lists the RPMs of the GStreamer core, six element
+The size of the belonging/installation, and `/`, `/opt/usr` space; cannot skip `1.2 GiB` in the current cycle report without the package
+The residual budget of the root section and the recording of installation services.
 
 ```sh
 export SDB_SERIAL='<TEST_BOARD_IP>:26101'
@@ -878,9 +880,9 @@ printf 'remote_path\tsize\tmtime_epoch\tsha256\n' >"$GST_HOST/stability_before.t
 tr -d '\r' <"$GST_HOST/stability_before.tsv.raw" | awk -F '\t' 'NF==4 && $1 ~ /^\/opt\/usr\/share\/crash\/livedump\// {print}' >>"$GST_HOST/stability_before.tsv"
 ```
 
-门通过后才创建固定 `/opt/usr` 目录并推送。当前默认冻结路径的三个资产 SHA 必须分别为
-`204d64…f62e6`、`3b0703…441e7`、`3df34a…f72d` 的完整 manifest 值；执行时必须检查完整
-输出而不是只比较此处缩写。
+Creates a fixed `/opt/usr` directory and sends it after the door passes. The three assets of the current default freeze path SHA must be separate
+`204d64…f62e6`, `3b0703…441e7` and `3df34a…f72d` full manfect values; complete check for execution
+Output instead of comparing only this abbreviation.
 
 ```sh
 sdb -s "$SDB_SERIAL" shell "test ! -e '$GST_REMOTE' && mkdir -p '$GST_REMOTE'; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_CREATE_WORKDIR || echo FAIL_CREATE_WORKDIR"
@@ -892,8 +894,8 @@ sdb -s "$SDB_SERIAL" push tools/runners/gst_trim_cost_20260901/sample_smaps_1s.s
 sdb -s "$SDB_SERIAL" shell "chmod 0755 '$GST_REMOTE/gst_loop_decode.armv7l' '$GST_REMOTE/reclaim_probe.armv7l' '$GST_REMOTE/run_gst_trim_cost_remote.sh' '$GST_REMOTE/sample_smaps_1s.sh' && cd '$GST_REMOTE' && sha256sum gst_loop_decode.armv7l reclaim_probe.armv7l small_320x240.mp4; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_ASSET_VERIFY || echo FAIL_ASSET_VERIFY"
 ```
 
-controller 固定运行 `none-r1 → trim-r1 → trim-r2 → none-r2 → none-r3 → trim-r3`，每格
-51 轮、每轮 PLAYING `20 s`、NULL valley `1 s`；不要编辑脚本内矩阵：
+Controller fixed running `none-r1 → trim-r1 → trim-r2 → none-r2 → none-r3 → trim-r3`, each cell
+51 wheel, PLAYING `20 s`, NULL valley `1 s`; do not edit script internal matrices:
 
 ```sh
 sdb -s "$SDB_SERIAL" shell "EXPECTED_GST_SHA='$GST_EXPECTED_SHA' EXPECTED_RECLAIM_SHA='$GST_PROBE_EXPECTED_SHA' EXPECTED_MEDIA_SHA='$GST_MEDIA_EXPECTED_SHA' sh '$GST_REMOTE/run_gst_trim_cost_remote.sh'; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_GST_TRIM_REMOTE_INVOKE || echo FAIL_GST_TRIM_REMOTE_INVOKE" | tee "$GST_HOST/remote_invoke.txt"
@@ -906,7 +908,7 @@ printf 'remote_path\tsize\tmtime_epoch\tsha256\n' >"$GST_HOST/stability_after.ts
 tr -d '\r' <"$GST_HOST/stability_after.tsv.raw" | awk -F '\t' 'NF==4 && $1 ~ /^\/opt\/usr\/share\/crash\/livedump\// {print}' >>"$GST_HOST/stability_after.tsv"
 ```
 
-运行成功后生成清单、拉回并强制解析所有 JSON；只有分析器成功后才能清理：
+Generate lists after running successfully, pull back and compute all JSON; only when the analyser succeeds can the clean-up be done:
 
 ```sh
 sdb -s "$SDB_SERIAL" shell "cd '$GST_REMOTE' && find . -type f ! -name board_manifest.sha256 ! -name board_file_sizes.tsv | LC_ALL=C sort | while IFS= read -r f; do sha256sum \"\$f\" || exit 1; done > board_manifest.sha256 && find . -type f ! -name board_file_sizes.tsv | LC_ALL=C sort | while IFS= read -r f; do n=\$(wc -c < \"\$f\") || exit 1; printf '%s\\t%s\\n' \"\$n\" \"\$f\"; done > board_file_sizes.tsv; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_MANIFEST || echo FAIL_MANIFEST"
@@ -920,71 +922,71 @@ sdb -s "$SDB_SERIAL" shell "rmdir /opt/usr/glibc_memopt && test ! -e /opt/usr/gl
 sdb -s "$SDB_SERIAL" shell "ok=1; n=0; for p in /sys/devices/system/cpu/cpu[0-3]/cpufreq/scaling_governor; do if g=\$(cat \"\$p\"); then echo \"\$p=\$g\"; test \"\$g\" = schedutil && n=\$((n+1)); else ok=0; fi; done; test \$ok -eq 1 && test \$n -eq 4; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_GOVERNOR_FINAL || echo FAIL_GOVERNOR_FINAL"
 ```
 
-当前基准批次的分析器预期输出原文为：
+The analyser of the current base batch is expected to output the original text:
 
 ```text
 validated cells=6 cycles=306 primary=300
 delta_p99_ms=6.228611 none_dispersion_ms=6.784167 visible=false
 ```
 
-可用发布的紧凑输入逐字节复算当前结果：
-[`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv)、
-[`repetitions.tsv`](../data/raw/gst_trim_cost_20260901/repetitions.tsv)、
-[`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv)、
-[`comparison.json`](../data/raw/gst_trim_cost_20260901/comparison.json) 与
-[`health.json`](../data/raw/gst_trim_cost_20260901/health.json)。完整解释见
-[`实验报告`](gst_trim_cost_20260901.md)。
+The current result can be recalculated with the release of compact input by bytes:
+[`cycles.tsv`](../data/raw/gst_trim_cost_20260901/cycles.tsv),
+[`repetitions.tsv`](../data/raw/gst_trim_cost_20260901/repetitions.tsv),
+[`arm_summary.tsv`](../data/raw/gst_trim_cost_20260901/arm_summary.tsv),
+[`comparison.json`](../data/raw/gst_trim_cost_20260901/comparison.json) with
+[`health.json`](../data/raw/gst_trim_cost_20260901/health.json). See full explanation
+[`Experimental report`](gst_trim_cost_20260901.md).
 
-流程完整性项：资产 SHA 与冻结批次一致；6 格顺序、每格 51 轮、主统计每重复 50 个
-样本逐项齐全；none 臂全部是未调用哨兵、trim 臂每格恰有 51 次调用；306 组 pre/post
-JSON 均可解析且 PID 恒定；bench/sampler/controller 全部退出 0；dmesg 零 OOM/LMK；四核
-最终均为 `schedutil`；板端目录已删除。zram 三列必须取得同批前后值并报告 delta，不把
-跨批次绝对值当作常量。
+Process integrity item: Assets SHA corresponds to the frozen batch; 6 grid, 51 wheel, master count repeats 50
+Samples are itemized; none arm is all uncalled sentry, Trim arm calls 51 every time; 306 group pre/post
+JSON can be parsed and PID is constant; bench/sampler/controller exits all 0; dmesg zero OOM/LMK; nuclei
+Ultimately `schedutil`; the plate-end directory has been deleted. The Zram three columns must obtain the same round-to-front value and report delta, not
+cross-barrel absolutes as constants.
 
-同一 stability-monitor v2 健康门也适用于 gst：运行前后记录告警清单与计数，
-对新增件逐一做 PID/进程/可执行路径归因。当前没有 gst 登记项，因此可归因本轮的
-新增告警仍是 `FAIL`；非本轮或归属不明的新增告警记 `REPORT_ONLY`、只报告不动。
+The same health portal of the same status-monitor v 2 also applies to gst: recording the alarm list and count before and after running.
+PID/process/enable path attribution for new items. There are no gst entries at this time, so they can be attributed to the current cycle
+The new alarm is still `FAIL`; the new alarm, `REPORT_ONLY`, which is not the current round or belongs to an unknown group, is reported to remain unchanged.
 
-当前已执行批次的附加 capture-meta `majflt` 因 POSIX sh `$10` 展开错误而统一为 `S0`；
-发布 controller 已改用 `${10}`。分析器只允许整批 306 对均为这一已知缺陷或整批均为
-数值，当前批明确标作不可用；目标内逐循环 `getrusage` 与外部 1 s `/proc/stat` majflt
-仍是两条强制数值源。复跑发布版 harness 时该字段应为数值，不应再出现 `S0`。
+Additional Capture-meta `majflt`, currently executed, is unified to `S0` because of an error by POSIX sh `$10`;
+Release controller changed to `${10}`. The analyser allows only the whole batch 306 to be the known defect or the whole batch
+value, current batch is clearly marked as not available; target cycle `getrusage` and external 1 s `/proc/stat` majflt
+Still two mandatory numerical sources. The field should be a value when running back to the release of the Harness release, and `S0` should not appear again.
 
-业务 p99 方向是 `REPORT_ONLY`：workflow 只硬校验 nearest-rank、三重复中位、none
-`max−min` 离散带和严格 `>` 比较是否正确执行；`visible=true/false` 本身都不触发验收
-FAIL。若复跑板上得到“可见”，应保留三重复原值，报告超出 none 离散带的 margin，并
-作为该批业务代价发现上报，不改写为 workflow 故障。回收量只与既有
-`48.9451% / 1.359375 MiB` 做相容性对照；该值来自 `<TEST_IMAGE_B>` /
-`glibc-2.40-2.8`，是相容性参考、非冻结矩阵。
-并发 trim 的 p50/p95/p99/max 必须完整报告，并与 S4 合成释放点分档中位
-mixed `1.233269 ms` / medium-only `1.218361 ms` 比较，不能
-用单个中位数代替尾部。
+Operations p 99 in the direction of `REPORT_ONLY`: workflow only hard-check Nearest-rank, three-over, nonone
+`max−min` Whether or not `>` compares correctly; `visible=true/false` does not itself trigger acceptance or acceptance
+FAIL. If visible on the backtrack, the triple recovery value should be maintained, reporting beyond the noon free zone margin, and
+As a cost to the business, the report is not rewritten as a workflow failure. The amount recovered is only current.
+`48.9451% / 1.359375 MiB` for compatibility; value from `<TEST_IMAGE_B>` /
+`glibc-2.40-2.8`, which is a compatible, non-freezing matrix.
+p 50 / p 95 / p 99 / max must be reported in full and in the middle of S4 synthesis release point
+Mixed `1.233269 ms` / media-only `1.218361 ms`
+Replace the end with a single median.
 
-当前批次的 153 次 trim p50/p95/p99/max 为
-`0.671556/0.818315/0.842185/0.856944 ms`；首次 release 为
-`51.014041–51.406250% / 1.277344–1.285156 MiB`。这些是复跑的参考结果而非新的硬阈值；
-正式输出仍按上面的固定合同 p99 规则计算，方向记 `REPORT_ONLY`。
+153 times per tim p 50 / p 95 / p 99 / max is
+`0.671556/0.818315/0.842185/0.856944 ms`; first request is
+`51.014041–51.406250% / 1.277344–1.285156 MiB`. These are the reference results of the runback, not the new hard threshold;
+The official output is still calculated according to the fixed contract p 99 rule above, the orientation log `REPORT_ONLY`.
 
 <a id="l2-tizen-native-evidence"></a>
-### Tizen 原生进程与工具交叉见证
+### Tizen Processes and Tools Cross-View
 
-本节复现 [`tizen_native_evidence_20260904.md`](tizen_native_evidence_20260904.md)，
-不属于 S4/gst acceptance matrix。它只验证 Tizen 守护进程、Tizen `memps`、官方仓库
-`gdb` 与 glibc `malloc_info` 能否对同一回收事件形成交叉见证。冻结项以
+This section reproduces [`tizen_native_evidence_20260904.md`](tizen_native_evidence_20260904.md),
+Not S 4 / gst access matrix. It only validates Tizen daemon, Tizen `memps`, official repository
+Can `gdb` and glibc `malloc_info` cross-witness the same recovery event?
 [`fixed_contract.json`](../tools/runners/tizen_native_evidence_20260904/fixed_contract.json)
-为准，已知完成边界不得隐去：T1 `1/5`、UI 释放相位 `0/1`，T2 两个前置采样间隔
-`119.806876910/119.856460299 s`，均略低于固定合同的 120 s。
+Yes, the boundary is known to be closed: T 1, `1/5`, UI Release Phase `0/1`, T 2 two presamples between
+`119.806876910/119.856460299 s`, both slightly lower than 120 s on fixed contracts.
 
-当前公开紧凑件可复算的 T2 M7 `rest` 约为 `5.84 MiB`，三次主堆回收量依次为
-`272 / 4 / 4 KiB`；每次 Tizen `memps [heap]` 与项目分类口径逐值一致。以上只是当前
-完成格的观测值，不是验收阈值，输入见
-[`summary.json`](../data/raw/tizen_native_evidence_20260904/summary.json) 与
-[`cells_derived.tsv`](../data/raw/tizen_native_evidence_20260904/cells_derived.tsv)。
+T 2 M 7 `rest` of the current publicly available compact package is approximately `5.84 MiB`, with three main stacks in descending order
+`272 / 4 / 4 KiB`; Tizen `memps [heap]` corresponds to the item 's calibration. The above is only current
+The observations of the completed cells, not the receiving and inspection threshold, are entered.
+[`summary.json`](../data/raw/tizen_native_evidence_20260904/summary.json) with
+[`cells_derived.tsv`](../data/raw/tizen_native_evidence_20260904/cells_derived.tsv).
 
-先执行本指南既有三重身份/环境门，并保存 stability-monitor、dmesg、zram 与 governor
-前值。镜像初始没有 `gdb`；以下 helper 只从官方 Base Toolchain
-`20260813.050338` 快照下载并核对 6 个 ARM RPM，先做事务预检，并保证按安装体积预算后
-根分区仍至少剩 `1.2 GiB`：
+First implement this guide with a triple identity/environment door and keep status-monitor, dmesg, zram and governor
+Prevalue. The mirror initially does not have `gdb`; the following is the only value of the original image from the official Base Toolchain
+`20260813.050338` Fast download and check 6 ARM RPM, pre-check services, and ensure that the size budget is applied
+Root partition still has at least `1.2 GiB`:
 
 ```sh
 export NATIVE_ADDR='<TEST_BOARD_IP>'
@@ -998,23 +1000,23 @@ SDB_SERIAL="$NATIVE_SERIAL" sh \
   tools/runners/s4_retention_20260901/preflight_gate.sh "$NATIVE_HOST/preflight"
 grep -Fx IDENTITY_AND_ENV_GATE_PASS "$NATIVE_HOST/preflight/gate_verdict.txt"
 sha256sum "$NATIVE_MEDIA"
-# 必须等于 3df34a234c69d51d543aed8d379aa0e18fe01839e20ac213a1b3061acb67f72d
+# It must be equal to 3 df 34 a 234 c 69 d 51 d 543 aed 8 d 379 aa 0 e 18 fe 01839 e 20 ac 213 a 1 b 3061 acb 67 f 72 d
 
 sh tools/runners/tizen_native_evidence_20260904/manage_gdb_official_snapshot.sh \
   install --ip "$NATIVE_ADDR" --cache "$NATIVE_HOST/rpm-cache"
 ```
 
-helper 的完整安装集合为 `gdb-16.3-1.1.armv7l`、`python3-3.14.2-1.5.armv7l`、
-`python3-base-3.14.2-1.6.armv7l`、`libpython3_141_0-3.14.2-1.6.armv7l`、
-`libgmp-4.2.1-1.6.armv7l`、`gdbm-1.8.3-1.7.armv7l`，合计安装体积
-`53,010,679 B`。若任何 SHA、事务预检或空间门失败，停止，不使用移动仓或替代包。
-安装后按报告 §1.2 先在本轮启动的 `alloc_bench` PID 上运行
-[`trim_via_gdb.sh`](../tools/reclaim_probe/trim_via_gdb.sh)，要求 trim 返回值存在、detach
-后该 PID 仍存活；禁止把首次 attach 自测放到系统进程上。
+Helper's complete installation collections are `gdb-16.3-1.1.armv7l`, `python3-3.14.2-1.5.armv7l`,
+`python3-base-3.14.2-1.6.armv7l`, `libpython3_141_0-3.14.2-1.6.armv7l`,
+`libgmp-4.2.1-1.6.armv7l`, `gdbm-1.8.3-1.7.armv7l`, total installation volume
+`53,010,679 B`. If any SHA, service pre-screening or space door fails, stop and no mobile warehouse or alternative package is used.
+Run § 1.2 first on `alloc_bench` PID starting this round after installation
+[`trim_via_gdb.sh`](../tools/reclaim_probe/trim_via_gdb.sh), request trim return value exists, setach
+The PID is still alive; it is forbidden to place the first attach self-detection on the system process.
 
-推送媒体和两个脚本，板端再次核对媒体 SHA。正式 T1 使用无 override 的 controller；
-当前冻结组合预期在 T1_1 后以非零状态停止，必须先拉回，不得改参数续跑。确认原因与
-已发布 EOS 一致后，T2 可作为独立相位执行：
+Send media and two scripts, and check media SHA again at the end. Official T1 uses a controller without override;
+The current freeze combination is expected to stop in non-zero status after T1_1 and must be pulled back without changing parameters.
+T 2 can be executed as a stand-alone phase after EOS is published:
 
 ```sh
 sdb -s "$NATIVE_SERIAL" push "$NATIVE_MEDIA" "$NATIVE_REMOTE/small_320x240.mp4"
@@ -1042,8 +1044,8 @@ python3 tools/runners/tizen_native_evidence_20260904/analyze_native_evidence.py 
   --output "$NATIVE_HOST/derived"
 ```
 
-完成后按通用健康门比较 stability/dmesg/zram，先归档并核验所有文件，再卸载本轮 6 包
-并只清理精确轮次目录：
+Compared by General Health Gate upon completion Status/dmesg/zram, archive and verify all files and unload the current round 6 package
+And clean up precise rotor directory only:
 
 ```sh
 sh tools/runners/tizen_native_evidence_20260904/manage_gdb_official_snapshot.sh \
@@ -1052,30 +1054,30 @@ sdb -s "$NATIVE_SERIAL" shell \
   "test '$NATIVE_REMOTE' = /opt/usr/glibc_memopt/tizen_native_evidence_20260904 && find '$NATIVE_REMOTE' -depth -delete && test ! -e '$NATIVE_REMOTE'; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_NATIVE_CLEANUP || echo FAIL_NATIVE_CLEANUP"
 ```
 
-确定性/有效性检查为身份、媒体 SHA、TSV/XML 可解析、PID + starttime 不变、
-`memps [heap]` 与项目主堆逐值一致、majflt/zram/OOM-LMK/新增告警增量为 0，以及包、
-目录、进程、governor 恢复。原生进程的回收量和含 ptrace 的 gdb 耗时没有固定容差带；
-它们只按观测值报告，不能套 S4 带，也不能作为钩子代价。当前完成数与间隔偏差的正确
-复现判读是 `INCOMPLETE/PROTOCOL-DEVIATION`，不是整轮 PASS。
+Identification/validity check as identity, media SHA, TSV/XML parable, PID + starttime unchanged,
+`memps [heap]` corresponds to the project's main stack value, majflt/zram/OOM-LMK/Additional alarms are 0, and packages,
+Directory, process, governor recovery. The amount recovered from the original process and the gdb containing ptrace do not have fixed bands;
+They are reported only by observation, not by the S4 belt, or by the cost of hooks. Current completion and spacing deviations are correct
+Recurring interpretation is `INCOMPLETE/PROTOCOL-DEVIATION`, not the whole round of PASS.
 
 <a id="l2-tizen-native-evidence-b2"></a>
-#### 2026-09-04 B2：固定合同重放与整页估算器
+#### 2026-09-04 B 2: Fixed contract re-laying and page-wide estimater
 
-B2 不改写上述旧格；它以新合同补跑官方 GST 5 格与 UI 活动后 E4′，E1–E3 不重跑。
-权威规格与结果是
+B 2 does not rewrite the above-mentioned old; it runs the official GST 5 with a new contract and E 4 after the UI event, E 1-E 3 does not run again.
+Authoritative specifications and results
 [`fixed_contract.json`](../tools/runners/tizen_native_evidence_b2_20260904/fixed_contract.json)
-和 [`报告 §6–§8`](tizen_native_evidence_20260904.md#6-b2-补跑固定合同重放实际板上执行日-2026-09-04)。
+And [`Report §6–§8`](tizen_native_evidence_20260904.md).
 
-原始纳秒时间戳确认实际板上执行日为 2026-09-04。该轮没有独立事前 commit/tag，故以下
-内容是固定合同重放，不称预登记；完整原始 pull 本地留存、可按请求提供，公开紧凑件
-不足以单独重跑完整 `analyze_b2.py`。
-已发布 B2 预期输出为：T1′ `5/5`，回收 `8/16/16/20/16 KiB`；四个间隔落在
-`120.122271759–120.142672892 s`；E4′ rest `6019572 B`、回收 `36 KiB`，项目 heap
-与 `memps` 前后逐值一致。估算器给 E4′ `2200–7976 KiB`，连同历史配对验证为
-`15/15` 区间外；原始字段见
-[`B2 summary.json`](../data/raw/tizen_native_evidence_b2_20260904/summary.json) 与
-[`cells_derived.tsv`](../data/raw/tizen_native_evidence_b2_20260904/cells_derived.tsv)。
-先重走身份/环境门，再准备仓库外媒体与 GBS `alloc_bench`：
+The original nanosecond time stamp confirms that the actual date of execution on the board is 2026-09-04. There is no pre-independence commission/tag, so the following
+Content is re-encumbering of fixed contracts, not pre-registration; complete original pull local retention, availability as requested, public compacts
+Not enough to run the complete `analyze_b2.py` alone.
+B 2 is published with an expected output of: T 1' `5/5` for recycling `8/16/16/20/16 KiB`; four intervals
+`120.122271759–120.142672892 s`; E 4 'rest `6019572 B`, Recycle `36 KiB`, heap
+This is the same value-by-value as `memps`. The estimater for E 4 '`2200–7976 KiB` is certified with a history pair
+`15/15` Outside; original field
+[`B2 summary.json`](../data/raw/tizen_native_evidence_b2_20260904/summary.json) with
+[`cells_derived.tsv`](../data/raw/tizen_native_evidence_b2_20260904/cells_derived.tsv).
+Re-open the ID/environment door and prepare the outside media and GBS `alloc_bench`:
 
 ```sh
 export B2_ADDR='<TEST_BOARD_IP>'
@@ -1106,9 +1108,9 @@ sh tools/runners/tizen_native_evidence_b2_20260904/manage_gdb_official_snapshot.
   install --ip "$B2_ADDR" --cache "$B2_HOST/rpm-cache"
 ```
 
-helper 仍只允许前述六个官方快照 RPM、逐包 SHA 和清理后根分区 `≥1.2 GiB` 预算。安装
-后必须先在本轮自研进程做 attach 自测，再做两个冻结前侦察；每条板端命令只接受远端
-`RC=0` 与对应 `DONE_*`：
+Helper still allows only the six official snapshots described above to be installed by RPM, SHA and the `≥1.2 GiB` budget for cleaning the root sector.
+After that, you have to do a self-study process in this cycle, attach self-measure and two pre-frozen detections; each plate-end command is only for the far end.
+`RC=0` and corresponding `DONE_*`:
 
 ```sh
 sdb -s "$B2_SERIAL" shell \
@@ -1128,9 +1130,9 @@ sdb -s "$B2_SERIAL" shell \
   "'$B2_REMOTE/recon_app_remote.sh' setting-myaccount-efl; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_APP_RECON_INVOKE || echo FAIL_APP_RECON_INVOKE"
 ```
 
-GST 侦察必须 5/5 单次软解正常退出、每格 30 秒仍存活、有 buffer、ERROR=0，总跨度
-`≥300 s`；应用必须在 30 秒时同 starttime 存活且 `-t` 正常终止。全部通过后才推送已
-版本化的合同与正式 runner，禁止在板端编辑：
+GST reconnaissance must be 5/5 single-softly defunct, 30 seconds alive, buffer, ERROR = 0, total width
+`≥300 s`; application must survive with starttime in 30 seconds and `-t` is not sent until all is passed
+The version of the contract and the official runner are banned from editing at the end of the board:
 
 ```sh
 sdb -s "$B2_SERIAL" push tools/reclaim_probe/trim_via_gdb.sh "$B2_REMOTE/trim_via_gdb.sh"
@@ -1143,10 +1145,10 @@ sdb -s "$B2_SERIAL" shell \
   | tee "$B2_HOST/formal_invoke.txt"
 ```
 
-runner 自带身份、环境、SHA、governor、zram、dmesg 与 stability-monitor 门；T1′按绝对
-纳秒截止时刻保证相邻注入开始间隔 `≥120000000000 ns`。E4′固定做 5 次应用 30 秒
-存活/终止验证后才取得 enlightenment M7 并 trim。退出后先确认四核 `schedutil`，再
-生成清单、拉回与核验，最后卸包、删除精确目录：
+Runner takes his own identity, environment, SHA, governor, Zram, dmesg and stability-monitor; T 1's absolute
+Substantial cut-off time to ensure that the next-door injection starts at `≥120000000000 ns`. E 4's fixed for 5 applications 30 seconds
+Survive./Could not close temporary folder: %s enlightenment M 7  and trim.Confirm 4 cores after exit.  `schedutil` , Again.
+Generate lists, pull back and verify, eventually unpack, delete precise directories:
 
 ```sh
 sdb -s "$B2_SERIAL" shell \
@@ -1162,8 +1164,8 @@ sdb -s "$B2_SERIAL" shell \
   "test '$B2_REMOTE' = /opt/usr/glibc_memopt/tizen_native_evidence_b2_20260904 && rm -rf -- '$B2_REMOTE' && test ! -e '$B2_REMOTE'; rc=\$?; echo RC=\$rc; test \$rc -eq 0 && echo DONE_B2_CLEANUP || echo FAIL_B2_CLEANUP"
 ```
 
-B2 的确定性/有效性项与容差/观察项见报告 §8。host 另可逐字节复算估算器；`cmp`
-应静默，但算法一致不等于板端回收通过：
+B 2 's certainty/validity and tolerance/observation items are listed in § 8. host can also be calculated by word; `cmp`
+It should be silent, but it is not the same algorithm as a plate recovery that passes:
 
 ```sh
 python3 tools/analysis/validate_trimmable_estimator.py \
@@ -1173,20 +1175,20 @@ cmp "$B2_HOST/trimmable-validation.tsv" \
   data/raw/trimmable_estimator_20260905/validation.tsv
 ```
 
-`15/15` 配对失败的量化门裁决见
-[`trimmable_estimator_20260905.md`](trimmable_estimator_20260905.md)。
+`15/15` Quantified decision on failure of pairs
+[`trimmable_estimator_20260905.md`](trimmable_estimator_20260905.md).
 
-## L3 · 产品板测量复现（可选）
+## L 3 . Re-emergence of product plate measurements (optional)
 
-该层需要产品板访问、可用的遥控按键注入环境，以及继续执行“只读采集、不改配置、
-不装包、不替换产品二进制”的纪律。产品板地址属于外部依赖，执行前需由 PM 提供
-当时地址；报告必须使用既有脱敏代号。
+It requires access to the product board, available remote key injections into the environment, and continued implementation of "read-only collection, no modification of configuration,
+The product board addresses are externally dependent and are provided by PM before execution.
+Address at that time; report must use an existing dissensitization code.
 
-采集合同位于
-[`tools/runners/product_cyclic_target_probe_20260814/`](../tools/runners/product_cyclic_target_probe_20260814/)。
-先运行 `vk_preflight.sh` 验证按键与生命周期；再并行启动
-`collect_timeseries.sh` 和 `run_vk_rounds.sh`。采集脚本固定写入板端
-`/tmp/product_cyclic_target_probe_20260814`，拉回后必须清理并复核不存在。
+Collection contract
+[`tools/runners/product_cyclic_target_probe_20260814/`](../tools/runners/product_cyclic_target_probe_20260814/).
+Run `vk_preflight.sh` first, verify the key and life cycle; then start in parallel
+`collect_timeseries.sh` and `run_vk_rounds.sh`. Collect scripts for fixed writing boardends
+`/tmp/product_cyclic_target_probe_20260814`, must be cleaned up and reviewed for non-existent recovery.
 
 ```sh
 export PRODUCT_SERIAL='<PRODUCT_BOARD_IP>:26101'
@@ -1207,7 +1209,7 @@ wait "$collector_host_pid"
 sdb -s "$PRODUCT_SERIAL" pull /tmp/product_cyclic_target_probe_20260814 "$PRODUCT_HOST/raw"
 ```
 
-已发布分析器依赖原始 `raw/`、脚本 `scripts/` 的同级布局；复制后运行：
+Released analyser relies on the original `raw/` and script `scripts/` homogene layout; running after copying:
 
 ```sh
 cp tools/runners/product_cyclic_target_probe_20260814/analyze_cyclic.py "$PRODUCT_HOST/scripts/analyze_cyclic.py"
@@ -1219,24 +1221,26 @@ python3 tools/runners/cyclic_fall_attribution_20260901/analyze_attribution.py \
   --output "$PRODUCT_HOST/attribution"
 ```
 
-拉回和解析完成后，删除上面的精确 `/tmp` 目录和四个辅助脚本，复核目标 PID 未变化、
-临时路径不存在，并保存清理原文。L3 不执行，不影响 L1 对已发布数字的逐字节复算，
-也不影响 L2 对 S4 Demo 数字的板上独立复跑覆盖。
+When the reconciliation is completed, the exact `/tmp` directory and four supporting scripts above are deleted, and the PID is reviewed as the target remains unchanged,
+The temporary path does not exist and the original cleanup is saved. L 3 is not executed without prejudice to L 1's by-the-word recalculation of published numbers.
+L 2 does not affect the independent runback over the board of S 4 Demo.
 
 ```sh
 sdb -s "$PRODUCT_SERIAL" shell 'test /tmp/product_cyclic_target_probe_20260814 = /tmp/product_cyclic_target_probe_20260814 && rm -rf /tmp/product_cyclic_target_probe_20260814 /tmp/vk_preflight.sh /tmp/collect_baseline.sh /tmp/collect_timeseries.sh /tmp/run_vk_rounds.sh && test ! -e /tmp/product_cyclic_target_probe_20260814; rc=$?; echo RC=$rc; test $rc -eq 0 && echo DONE_PRODUCT_CYCLIC_CLEANUP || echo FAIL_PRODUCT_CYCLIC_CLEANUP'
 ```
 
-## 后续板上报告的复现合同
+## Recurring contracts reported on the follow-up board
 
-自本指南起，任何板上轮次报告都必须自带“复现”小节，并作为 review 检查项：
+Since this Guide, any cycled report on board must be accompanied by a “recurring” subsection and as a review entry:
 
-- 给出该轮 `tools/runners/<轮次目录>/` harness 路径；
-- 链接先于结果冻结的参数规格，禁止依据结果回改；
-- 分开列确定性验收项、validity gates 与跨板/跨批次容差带；
-- 给出身份门、完整性、退出标志、现场恢复与清理的判定方法。
-- 给出 stability-monitor 运行前后告警计数与新增归因；按 v2 区分已登记
-  实际命中后的 `EXPECTED`、未观测的 `REGISTERED/NOT-EVALUATED`、未登记我方 `FAIL`
-  与非我方/不明 `REPORT_ONLY`。预期告警必须满足理由、
-  窗口、owner 和数量上界，并完成归档、精确清理与二次复核；登记表与报告字段见
-  [`health_gate_template.md`](../tools/reproduce/health_gate_template.md)。
+- Give the wheel `tools/runners/<>/` path;
+- Linking to parameter specifications before the result freeze, and prohibiting recasting on the basis of result;
+- Lists the definitive acceptances, the Validity Gates and the cross-board/spread load bands;
+- The method of determining the identity, integrity, exit signs, site recovery and clean-up.
+- Give pre- and post-danger alarm count and new attribution; distinguish registered by v 2
+  After actual hits  `EXPECTED` , Unobserved  `REGISTERED/NOT-EVALUATED` , We’re not registered.  `FAIL`
+  With non-other/ unknown `REPORT_ONLY`. The expected police must meet the reasons,
+  Window, owner and quantitatively upper bounds, with archiving completed, precise clean-up and secondary review; the registration form and reporting fields are available
+  [`health_gate_template.md`](../tools/reproduce/health_gate_template.md).
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/demo_reproduction_guide_20260901.md)

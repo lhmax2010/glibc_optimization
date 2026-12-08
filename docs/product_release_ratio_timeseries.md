@@ -1,14 +1,14 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# 产品板目标释放比例只读时间序列
+# Target release ratio of productboards read time series only
 
-采集日期：2026-08-14（host，Asia/Shanghai）  
-板端采集窗口：2026-08-13 23:19:07.737833050 - 23:29:06.862798574（板端 `-0700`）  
-通道：SSH root、无 PTY；采集脚本经 `ssh ... 'sh -s'` stdin 注入。未推送二进制。
+Date collected: 2026-08-14 (host, Asia/Shanghai)
+Board Capture Window: 2026-08-13   23:19:07.737833050  -  23:29:06.862798574 (on-device  `-0700` )
+Channel: SSH root, no PTY; collection script injected via `ssh ... 'sh -s'` stdin. No binary.
 
-## 1. 身份门与环境
+## 1. Identity and environment
 
-身份门通过，原文为：
+The identification door was adopted, which reads:
 
 ```text
 IDENTITY_OK
@@ -25,43 +25,43 @@ zram_mm_stat=92983296 23737405 34074624 0 38830080 2 0 17 33 0 0 1310528
 overcommit=1
 ```
 
-内核串不含 `rpi4`，系统标识含 `<PRODUCT_IMAGE>`，架构为 `armv7l`。采集期间
-`MemAvailable` 范围为 993844-1060328 kB，zram 已用范围为
-79504-92816 kB。
+The kernel does not contain `rpi4`, the system identifier contains `<PRODUCT_IMAGE>` and is structured as `armv7l`.
+`MemAvailable` range is 993844-1060328 kB and Zram is already in use
+79504-92816 kB.
 
-## 2. 方法与完整性
+## 2. Methodology and completeness
 
-分类口径沿用既有 `parse_smaps.pl`：`[heap]` 加上起始地址按 1 MiB 对齐、
-长度不超过 1 MiB 的匿名 `rw-p` 段计入 `glibc-heap`；其余匿名可写段计入
-`other-anon`；其他段计入 `file-backed`。每段累计 `Private_Dirty`。
+The class calibration follows the existing `parse_smaps.pl`: `[heap]` plus the initial address is aligned with 1 MiB
+No longer than  1 MiB  Anonymous  `rw-p`  Account  `glibc-heap` . The remaining anonymously available paragraphs are included
+`other-anon`; other paragraphs are included in `file-backed`. Each paragraph aggregates `Private_Dirty`.
 
-正式采集每 2 秒一次，共 300 个时间点、10 个目标、3000 行。每行同时记录
-三分类 Private Dirty、`minflt`/`majflt`、`MemAvailable` 和 zram。完整性结果：
+The official collection takes every 2 seconds, with a total of 300 time points, 10 targets, 3000 rows.
+Category III Private Dirty,  `minflt` / `majflt` ,  `MemAvailable`  and zram.Complete results:
 
-| 项 | 原始值 |
+|Item|Original value [v]|
 |---|---:|
-| 请求时间点 | 300 |
-| 数据行 | 3000 |
-| 字段数不为 17 的行 | 0 |
-| 每目标行数 | 300 |
-| `PID=NA` 行 | 3 |
-| 实际总时长 | 599.125 s |
+|Request time.| 300 |
+|Data Rows| 3000 |
+|The number of fields is not a line for 17| 0 |
+|Number of lines per target| 300 |
+|`PID=NA` Line| 3 |
+|Actual total duration| 599.125 s |
 | deadline overrun | 2 |
-| 相邻采样间隔 min / median / max | 1.429136 / 2.000110 / 2.817370 s |
-| 大于 2.1 s 的相邻间隔 | 1 |
+|Neighbourhood sampling interval Min / median / max| 1.429136 / 2.000110 / 2.817370 s |
+|More than 2.1 s adjacent interval| 1 |
 
-一次 2.817 s 延迟后下一间隔为约 1.43 s，绝对 deadline 追赶完成；未丢时间点。
+The next interval after a 2.817 s delay is about 1.43 s, absolutely deadline complete; no point lost.
 
-形态分类采用本任务门槛：极差小于基线 10% 为“平缓型”；存在段内峰值到
-后续谷值下降至少基线 10% 为“锯齿型”；达到 10% 极差但没有该类下降为
-“阶梯型”。PID 变化处强制分段，不跨进程计算跌落。
+The morphological classification uses this task threshold: it's much smaller than the baseline 10 % is a "smoothing " ; the intra-situation peak to
+10 % is "sawn" %; 10 % is very bad but not as low as
+"Stands". Forced subparagraphs in PID change places, not counting fall across processes.
 
-## 3. 目标与基线
+## 3. Objectives and baselines
 
-按 S1 全进程画像选择当前 glibc 堆最大的前 9 个进程，再加入指定目标
-`ServiceD`；因此当前排名第 10 的 `ServiceF` 未进入 10 个名额。
+Select the current glibc stack's largest pre-9 process by pressing S 1 full-process image and add the specified target
+`ServiceD`; therefore, `ServiceF`, currently ranked 10, does not enter 10 places.
 
-| 当前排名 | 目标 | PID | exe | glibc heap PD (kB) | other anon PD (kB) | file-backed PD (kB) |
+|Current ranking|Objective| PID | exe | glibc heap PD (kB) | other anon PD (kB) | file-backed PD (kB) |
 |---:|---|---:|---|---:|---:|---:|
 | 1 | `AppProcD` | 424 | `/usr/bin/ServiceI` | 12592 | 18620 | 5140 |
 | 2 | `ServiceE` | 404 | `/usr/bin/wrt` | 7804 | 2888 | 7800 |
@@ -74,76 +74,76 @@ overcommit=1
 | 9 | `buxton2d_worker` | 229 | `/usr/sbin/buxton2d` | 760 | 28 | 440 |
 | 34 | `ServiceD` | 1037 | `/opt/usr/apps/AppF/bin/ServiceD` | 180 | 1740 | 3224 |
 
-指定的五个目标均已包含。这里的基线来自 23:10 的 S1 画像；正式序列从
-23:19 开始，因此正式首点可能已经高于 S1 基线。
+The five specified objectives are all included. The baseline here is from  23:10  S 1  portraits;official sequences from
+23:19 has started, so the official headline may already be above the S 1 baseline.
 
-## 4. 操作日志
+## 4. Operations log
 
-| 板端时间 | 动作 | 原始结果 |
+|Board Time|Actions|Original Results|
 |---|---|---|
-| 23:19:07-23:20:17 | 首段静置 | 板端实测约 69.5 s；host 调度等待配置为 65 s，无应用动作 |
-| 23:20:17.293 | 打开频道列表 | `successfully launched pid = 2869`，随后 `running` |
-| 23:20:42.783 | 关闭频道列表 | `Terminate appId`，随后 `not running` |
-| 23:21:02.883 | 启动内容浏览器 | `successfully launched pid = 3988`，紧接着 `not running` |
-| 23:21:38.052 | 内容浏览器返回检查 | `App isn't running` |
-| 23:21:58.246 | 启动 AppUIF | `successfully launched pid = 1025`，紧接着 `not running` |
-| 23:22:33.644 | AppUIF 返回检查 | `App isn't running` |
-| 23:22:33-23:29:05 | 末段静置 | 约 392 s，无应用动作 |
+| 23:19:07-23:20:17 |Quiet First Segment|Boardware is measuring approximately 69.5 s; host schedule waiting to be configured as 65 s, no action applied|
+| 23:20:17.293 |Open Channel List|`successfully launched pid = 2869`, followed by `running`|
+| 23:20:42.783 |Close Channel List|`Terminate appId`, followed by `not running`|
+| 23:21:02.883 |Start Content Browser|`successfully launched pid = 3988`, immediately following `not running`|
+| 23:21:38.052 |Content Browser Return Check| `App isn't running` |
+| 23:21:58.246 |Launch AppUIF|`successfully launched pid = 1025`, immediately following `not running`|
+| 23:22:33.644 |AppUIF Return Check| `App isn't running` |
+| 23:22:33-23:29:05 |End Quiet|About 392 s, no action applied|
 
-频道切换未执行：板上没有已签名的按键/遥控注入命令；虽有 `/dev/uinput`，
-但新增注入器违反本任务“不推送二进制”的边界。内容浏览器和 AppUIF 均
-在启动请求后立即退出，因此没有把它们记为成功的内容浏览操作。
+Channel Switch Unexecuted: No signed key/telecontrol injection command on board; although `/dev/uinput`,
+However, the new injector violates the boundaries of this task 'do not push binary '. The content browser and AppUIF both
+They are not recorded as successful content browsing operations, as they exit immediately after the start-up request.
 
-## 5. 峰谷分析
+## 5. Peak Valley Analysis
 
-`ServiceH` 在频道列表启动时发生生命周期变化，故分成两个 PID 段。
-PID 719 不在 S1 基线中，其门槛使用该段第一个有效样本 3384 kB。
+`ServiceH` changes the life cycle at the start of the channel list and is divided into two PID segments.
+PID 719 is not in the S 1 baseline, and its threshold uses the first active sample of the paragraph 3384 kB.
 
-| 目标 | PID | 有效点 | 基线 (kB) | min | max | 极差 (kB) | 极差/基线 | >=10% 跌落 | 形态 |
+|Objective| PID |Make it work.|Baseline (kB)| min | max |Extremely bad (kB)|Extremely bad/baseline|> = 10 % Fall|Form|
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---|
-| `AppProcD` | 424 | 300 | 12592 | 12592 | 12684 | 92 | 0.73% | 0 | 平缓型 |
-| `ServiceE` | 404 | 300 | 7804 | 7804 | 7804 | 0 | 0.00% | 0 | 平缓型 |
-| `AppProcB` | 896 | 300 | 6056 | 6572 | 6860 | 288 | 4.76% | 0 | 平缓型 |
-| `ServiceH` | 2869 | 35 | 4100 | 4100 | 4100 | 0 | 0.00% | 0 | 平缓型 |
-| `ServiceH` | 719 | 262 | 3384 | 3384 | 3968 | 584 | 17.26% | 0 | 阶梯型 |
-| `cynara` | 205 | 300 | 1652 | 1648 | 1652 | 4 | 0.24% | 0 | 平缓型 |
-| `AppProcA` | 2724 | 300 | 1212 | 1212 | 1216 | 4 | 0.33% | 0 | 平缓型 |
-| `systemd` | 1 | 300 | 1056 | 1124 | 1148 | 24 | 2.27% | 0 | 平缓型 |
-| `enlightenment` | 258 | 300 | 792 | 888 | 2744 | 1856 | 234.34% | 1 | 锯齿型 |
-| `buxton2d_worker` | 229 | 300 | 760 | 836 | 1212 | 376 | 49.47% | 0 | 阶梯型 |
-| `ServiceD` | 1037 | 300 | 180 | 180 | 588 | 408 | 226.67% | 0 | 阶梯型 |
+| `AppProcD` | 424 | 300 | 12592 | 12592 | 12684 | 92 | 0.73% | 0 |Flat|
+| `ServiceE` | 404 | 300 | 7804 | 7804 | 7804 | 0 | 0.00% | 0 |Flat|
+| `AppProcB` | 896 | 300 | 6056 | 6572 | 6860 | 288 | 4.76% | 0 |Flat|
+| `ServiceH` | 2869 | 35 | 4100 | 4100 | 4100 | 0 | 0.00% | 0 |Flat|
+| `ServiceH` | 719 | 262 | 3384 | 3384 | 3968 | 584 | 17.26% | 0 |Step Type|
+| `cynara` | 205 | 300 | 1652 | 1648 | 1652 | 4 | 0.24% | 0 |Flat|
+| `AppProcA` | 2724 | 300 | 1212 | 1212 | 1216 | 4 | 0.33% | 0 |Flat|
+| `systemd` | 1 | 300 | 1056 | 1124 | 1148 | 24 | 2.27% | 0 |Flat|
+| `enlightenment` | 258 | 300 | 792 | 888 | 2744 | 1856 | 234.34% | 1 |Sputnik.|
+| `buxton2d_worker` | 229 | 300 | 760 | 836 | 1212 | 376 | 49.47% | 0 |Step Type|
+| `ServiceD` | 1037 | 300 | 180 | 180 | 588 | 408 | 226.67% | 0 |Step Type|
 
-唯一达到门槛的跌落事件为：
+The only events that fell to the threshold were:
 
-| 目标 | PID | 峰值时间 | 谷值时间 | 峰值→谷值 | 占基线 | 与操作关系 |
+|Objective| PID |Peak Time|Valley Time|Peak Valley|Baselines|Operating relationships|
 |---|---:|---|---|---:|---:|---|
-| `enlightenment` | 258 | 23:20:23.767 | 23:28:17.755 | 2744→2624 kB（120 kB） | 15.15% | 峰值出现在频道列表打开后 6.47 s；谷值位于末段静置，距最近操作超过 15 s |
+| `enlightenment` | 258 | 23:20:23.767 | 23:28:17.755 | 2744→2624 kB(120 kB) | 15.15% |Peak in 6.47 s after the channel list is opened; valley is static at the end and more recent operation exceeds 15 s|
 
-频道列表打开时，`enlightenment` 从 888 kB 上升到 2744 kB、
-`ServiceD` 从 180 kB 上升到 588 kB；后者在剩余窗口维持 588 kB，
-没有达到 10% 基线的后续下降。30 秒聚合的三分类完整序列见原始文件清单。
+When the channel list is open, `enlightenment` goes from 888 kB to 2744 kB,
+`ServiceD` went from 180 kB to 588 kB; the latter maintains 588 kB in the remaining window,
+Not achieved  10 % Follow-up decrease to baseline. 30  The complete sequence of the three categories of sept-coding can be found in the original list of documents..
 
-## 6. PID 变化与限制
+## 6. PID Changes and Limitations
 
-- `ServiceH` PID 2869 在 sample 35（23:20:17.773）变为不可读，
-  sample 35-37 共 3 行 `NA`；sample 38 起同名目标解析为 PID 719。
-  该切换与频道列表启动返回 PID 2869 同时发生。PID 719 与 2869 的数据未拼接。
-- 同名 `ServiceH` 由 `pgrep -x` 跟踪；进程退出后选择当前第一个同名 PID，
-  因此它表示同名 loader 槽位的连续观察，不表示同一进程身份。
-- 频道切换、页面内浏览和人工遥控动作没有可用的只读自动化入口，未执行。
-- 内容浏览器和 AppUIF 不能维持运行，故本次代表性负载主要由频道列表
-  打开/关闭及其后静置构成。
-- `Private_Dirty` 的 1 MiB 匿名段规则是 glibc arena 代理，不等同于
-  allocator 内部“已释放字节”；本任务只报告代理时间序列。
-- 板端时钟与 host 时钟约有 10 s 偏差；事件对应统一使用板端时间。
+- `ServiceH` PID 2869 became unreadable in the sample 35 (23:20:17.773)
+  sample  35-37  Total  3  Okay.  `NA` . sample  38  Reconstruct the target with the same name as PID  719 .
+  This switch starts with the channel list and returns PID 2869. PID 719 does not collage data with 2869.
+- `ServiceH` is tracked by `pgrep -x`; after the process exits, select the first current PID with the same name.
+  It therefore indicates continuous observation of the same name loader slot and does not represent the identity of the same process.
+- Channel switching, page browsing and manual remote control actions have no automated read-only access available and have not been implemented.
+- Content Browser and AppUIF cannot be maintained, so this representative load is mainly a list of channels
+  On/off and then static composition.
+- 1 MiB anonymous segment rule for `Private_Dirty` is glibc arena, not equivalent to
+  Allocator's internal “released bytes”; this task only reports proxy time series.
+- The panel clock is about 10 s deviation from the host clock; the event corresponds to the single panel end time.
 
-## 7. 原始文件
+## 7. Original file
 
 - `board_results/product_release_ratio_timeseries_20260814/raw/timeseries.tsv`
-  （3000 行正式原始序列；SHA-256
-  `0939ac419365971117b2ddbf6720339d92de175ade771bad344dd20729d63af5`）
+  (3000 line of official original sequence; SHA-256
+  `0939ac419365971117b2ddbf6720339d92de175ade771bad344dd20729d63af5`)
 - `board_results/product_release_ratio_timeseries_20260814/derived/summary_30s.tsv`
-  （每目标 30 s 聚合：中位数、min、max）
+  (30 s Aggregation: Medium, Min, max)
 - `board_results/product_release_ratio_timeseries_20260814/derived/peak_valley.tsv`
 - `board_results/product_release_ratio_timeseries_20260814/derived/drop_events.tsv`
 - `board_results/product_release_ratio_timeseries_20260814/derived/pid_changes.tsv`
@@ -154,9 +154,9 @@ PID 719 不在 S1 基线中，其门槛使用该段第一个有效样本 3384 kB
 - `board_results/product_release_ratio_timeseries_20260814/raw/collection_meta.txt`
 - `board_results/product_release_ratio_timeseries_20260814/raw/cleanup_evidence.txt`
 
-## 8. 恢复现场
+## 8.
 
-收尾复核原文：
+Finalization of the original review:
 
 ```text
 AppC: not running
@@ -172,5 +172,7 @@ BUILD_ID=<PRODUCT_BUILD_ID>
 CLEANUP_DONE
 ```
 
-板上 `/tmp/product_release_ratio_20260814` 已删除，SSH ControlMaster 已关闭。
-未安装包、未推送二进制、未注入调试器、未重启 service、未修改配置。
+The board `/tmp/product_release_ratio_20260814` has been deleted and SSH Control Master has been closed.
+No package installed, no binary pushed, no debugger injected, no service restarted, no configuration modified.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/product_release_ratio_timeseries.md)

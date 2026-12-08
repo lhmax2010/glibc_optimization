@@ -1,14 +1,14 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# L6 补测目标可行性探查报告
+# L 6 Feasibility Survey Report
 
-日期：2026-08-07  
-范围：仅 RPI4 `.25`；未连接或操作 TV `.26`。本轮未调用 `malloc_trim`、`pageout`，未安装包、未重启 service、未修改持久配置。  
-通道：`<USER_HOME>/tizen-studio/tools/sdb`，`sdb root on`。
+Date: 2026-08-07
+Range: RPI 4 `.25` only; no connection or operation TV `.26`. This round does not call `malloc_trim`, `pageout`, does not install packages, does not restart service, does not modify a permanent configuration.
+Channel: `<USER_HOME>/tizen-studio/tools/sdb`, `sdb root on`.
 
-## 1. 板身份自检
+## 1. Self-inspection
 
-每个采集阶段先检查内核含 `rpi4`、`/etc/os-release` 含 `unified-dev`；首次与收尾实测均通过：
+Check the core content of `rpi4`, `/etc/os-release`, including `unified-dev`, for each collection stage; the first and final measurements are passed:
 
 ```text
 <TEST_BOARD_IP>:26101 device rpi4
@@ -20,35 +20,35 @@ PRETTY_NAME="Tizen 11.0.0 (Tizen11.0/Unified)"
 BUILD_ID=<TEST_IMAGE_A>
 ```
 
-身份与通道原文：`board_results/l6_target_feasibility_20260807/identity_and_channel.txt`。
+Original identity and channel: `board_results/l6_target_feasibility_20260807/identity_and_channel.txt`.
 
-`/tmp` 为 `noexec`，底层 `/root` 为只读。为运行已有 armv7l `profile` 探针，临时在 `/root` 挂载 64 MiB tmpfs，仅放置 `reclaim_probe`；收尾已卸载。探针 smoke 对 PID 1 成功输出 `reclaim_probe.v1` JSON。
+`/tmp` is `noexec` and the bottom `/root` is read-only. For the running of the armv 7 l `profile`, the 64 MiB tmpfs are temporarily mounted in `/root` and only `reclaim_probe` is placed; the finish is unloaded. The smoke for PID 1 has successfully exported `reclaim_probe.v1` JSON.
 
-## 2. 应用清单与候选
+## 2. Application list and candidate
 
-完整 `app_launcher -l` 共 59 行，原文位于 `board_results/l6_target_feasibility_20260807/app_launcher_list.txt`。镜像中没有名称或 appid 含 video/media/player 的 UI 应用；存在浏览器、隐藏 WebView、图库 UG 和板载媒体测试工具。
+Full `app_launcher -l` with 59 rows, original in `board_results/l6_target_feasibility_20260807/app_launcher_list.txt`. Mirrors do not have a name or appid application UI with video/ media/player; there is a browser, hidden WebView, library UG and boarded media test tool.
 
-| 类别 | appid/工具 | 可执行路径 | launchpad 子进程 | 本轮事实 |
+|Category|Appid/Tool|Executable Path|launchpad subprocess|This round of facts|
 |---|---|---|---|---|
-| 浏览器 | `AppL` | `/usr/apps/AppL/bin/chrome_tizen` | 是，主 PID 9098 的 PPID=740，740 为 `ServiceJ` | 可前台启动并保持 60 s；多进程 |
-| 隐藏 WebView | `AppK` | `/opt/usr/globalapps/AppK/bin/efl_webview_app` | 是，PID 11625 的 PPID=740 | 可启动，含 `efl_webprocess` 子进程；终止时出现 ANR，见异常项 |
-| Web 服务 | `AppM` | `/usr/bin/wrt-service` | 未启动，无法判定 | `Nodisplay=1`，不是本轮前台浏览器候选 |
-| Web 服务 launcher | `AppN` | `/usr/bin/wrt-service-launcher` | 未启动，无法判定 | `Nodisplay=1` |
-| 图库 UG | `attach-panel-gallery` | `/usr/ug/bin/attach-panel-gallery` | 启动后 5 s 内退出，未取得 PPID | `app_launcher` 给出 PID 11544，但随后 `not running` |
-| 相机 UG | `attach-panel-camera` | `/usr/ug/bin/attach-panel-camera` | 未启动 | 仅按图像类名称筛出；本轮不访问相机 |
-| NUI 图形候选 | `AppJ` | `/usr/apps/AppJ/bin/NUIGadgetViewer.dll` | 未启动 | `dotnet-nui`，仅列入清单，不在浏览器/播放范围内启动 |
-| 常驻 UI | `AppQ` | `/usr/apps/AppQ/bin/runner` | 是，PID 960 的 PPID=740 | 已有常驻进程，本轮不重启 |
-| 常驻 UI | `AppX` | manifest 为 `AppUIA.dll`；运行 exe 为 `/usr/bin/dotnet-hydra-loader` | 否，PID 1013 的 PPID=869 | 已有常驻进程，本轮不重启 |
-| 平台播放测试件 | `player_test` | `/usr/bin/player_test` | 否，不是 appid | 可经 Wayland 会话环境自动播放 |
-| GStreamer 测试件 | `gst-launch-1.0` | `/usr/bin/gst-launch-1.0` | 否，不是 appid | 可命令行解码播放 |
+|Browser| `AppL` | `/usr/apps/AppL/bin/chrome_tizen` |Yes, Lord. PID  9098  PPID= 740 ,  740  is  `ServiceJ`|Can front desk start and maintain 60 s; multi-process|
+|Hide WebView| `AppK` | `/opt/usr/globalapps/AppK/bin/efl_webview_app` |Yes, PDID 11625 = 740|Startable with `efl_webprocess` subprocesses; ANR appears at termination, see anomaly|
+|Web Services| `AppM` | `/usr/bin/wrt-service` |Not started, no determination possible|`Nodisplay=1`, not a candidate for the front page of this round|
+|Web Service Launcher| `AppN` | `/usr/bin/wrt-service-launcher` |Not started, no determination possible| `Nodisplay=1` |
+|Figure UG| `attach-panel-gallery` | `/usr/ug/bin/attach-panel-gallery` |Quit 5 s after startup, not get PPPID|`app_launcher` gives PID 11544 but then `not running`|
+|Camera UG| `attach-panel-camera` | `/usr/ug/bin/attach-panel-camera` |Not started|sifting only by image class name; no cameras are accessed in current cycle|
+|NuI Graphical Candidate| `AppJ` | `/usr/apps/AppJ/bin/NUIGadgetViewer.dll` |Not started|`dotnet-nui`, only listed, not started in browser/play|
+|Permanent UI| `AppQ` | `/usr/apps/AppQ/bin/runner` |Yes, PDID 960 = 740|Permanent process already in place, not restarting this round|
+|Permanent UI| `AppX` |Manise is `AppUIA.dll`; running exe is `/usr/bin/dotnet-hydra-loader`|No, PDID 1013 = 869|Permanent process already in place, not restarting this round|
+|Platform Play Test| `player_test` | `/usr/bin/player_test` |No, it's not an app|Automatically play through the Wayland Session Environment|
+|GStreamer Test| `gst-launch-1.0` | `/usr/bin/gst-launch-1.0` |No, it's not an app|Command-line decoded play|
 
-`pkginfo --appcontrol` 对浏览器、WebView、图库均没有列出 app-control 条目。候选元数据原文见 `candidate_metadata.txt` 与 `additional_candidate_metadata.txt`。
+`pkginfo --appcontrol` does not list app-control entries for browsers, WebView, and libraries. The original candidate metadata are available from `candidate_metadata.txt` and `additional_candidate_metadata.txt`.
 
-## 3. 浏览器探查
+## 3. Browser Survey
 
-### 3.1 启动与进程架构
+### 3.1 Launch and Process Structure
 
-启动原文：
+_Other Organiser
 
 ```text
 $ app_launcher -s AppL
@@ -59,7 +59,7 @@ HOST_RC=0
 ==> result: 0, state: RESUMED
 ```
 
-进程树确认是多进程架构，而不是单进程浏览器：
+Process tree is identified as a multi-process structure, not a single-process browser:
 
 ```text
 chrome_tizen,9098
@@ -69,11 +69,11 @@ chrome_tizen,9098
       `-chrome_tizen,9194 --type=renderer
 ```
 
-完整 `ps -ef`、PID/PPID/exe/cmdline 与 `pstree` 位于 `browser_initial/`。本次只有一个标签页可见的启动过程，但启动即产生 3 个 renderer；因此不能把 renderer 数机械解释为“每标签一个进程”。
+The complete `ps -ef`, PID/PPID/exe/cmdline and `pstree` are located in `browser_initial/`. This time there is only one visible start-up of the label, but the start-up produces 3 renderer; therefore, the renderer number machine cannot be interpreted as “a process per label”.
 
-### 3.2 URL 命令行加载
+### 3.2 URL command line loaded
 
-对 `https://example.com/` 逐项执行：
+For `https://example.com/` implementation:
 
 ```text
 $ app_launcher -s AppL __APP_SVC_URI__ https://example.com/
@@ -96,44 +96,44 @@ $ aul_test open_content https://example.com/
 RC=0
 ```
 
-四条命令均只证明 AUL 请求返回成功。请求前后仍为同一主 PID、同一 zygote 和同 3 个 renderer；dlog 中没有 `example.com` 的 `StartJob`、`DidFinishLoad` 或标题记录。日志里出现的网络请求仅为 Chromium 自身的 Google update/checkin/safebrowsing 请求，并以 `ERR_NAME_NOT_RESOLVED` 失败。
+All four orders only prove AUL The request is successful. PID, Same zygote Same as  3  individual renderer. dlog No, I don’t.  `example.com`  `StartJob` ,  `DidFinishLoad`  or a title record. The web request that appears in the log is only for Chromium - My own. Google update/checkin/safebrowsing and  `ERR_NAME_NOT_RESOLVED`  Failed.
 
-**URL 自动加载判定：FAIL（未证实页面加载）**。返回码 0 不作为页面加载成功证据。完整原文见 `browser_url_attempts.txt` 和 `browser_after_60s/dlog_filtered.txt`。
+**URL Autoload determination: FAIL (unverified page loading)**. Return code 0 does not add success evidence as page. For the full text, see `browser_url_attempts.txt` and `browser_after_60s/dlog_filtered.txt`.
 
-### 3.3 内存分布
+### 3.3 Memory Distribution
 
-单位为 MiB，均为 `Private_Dirty`。分类口径与既有 `reclaim_probe` 一致。
+The unit is MiB, which is `Private_Dirty`. The classification calibration corresponds to the existing `reclaim_probe`.
 
-| 时点/PID | 角色 | glibc-heap | other-anon | file-backed | 总 PD |
+|Time/PID|Role| glibc-heap | other-anon | file-backed |General PD|
 |---|---|---:|---:|---:|---:|
-| 启动后 9098 | browser main | 18.426 | 8.992 | 10.039 | 37.457 |
-| 启动后 9120 | zygote | 0.219 | 0.215 | 0.191 | 0.625 |
-| 启动后 9166 | renderer | 1.898 | 2.133 | 0.520 | 4.551 |
-| 启动后 9167 | renderer | 4.477 | 19.273 | 0.688 | 24.438 |
-| 启动后 9194 | renderer | 1.848 | 1.316 | 0.461 | 3.625 |
-| **启动后合计** | 5 个进程 | **26.867** | **31.930** | **11.898** | **70.695** |
-| **额外 60 s 后合计** | 同 5 个进程 | **27.023** | **27.375** | **11.629** | **66.027** |
+|After Startup 9098| browser main | 18.426 | 8.992 | 10.039 | 37.457 |
+|After Startup 9120| zygote | 0.219 | 0.215 | 0.191 | 0.625 |
+|After Startup 9166| renderer | 1.898 | 2.133 | 0.520 | 4.551 |
+|After Startup 9167| renderer | 4.477 | 19.273 | 0.688 | 24.438 |
+|After Startup 9194| renderer | 1.848 | 1.316 | 0.461 | 3.625 |
+|** Total after start-up**|5 Processes| **26.867** | **31.930** | **11.898** | **70.695** |
+|** Total after additional 60 s**|Same 5 processes| **27.023** | **27.375** | **11.629** | **66.027** |
 
-启动后 glibc-heap 占聚合总 PD 的 38.00%；额外 60 s 后占 40.93%。glibc-heap 有可见体量，但不是进程组的绝对多数。由于 URL 页面加载未证实，本轮没有把这组空白/初始页数据表述为“网页加载后”画像。
+glibc-heap accounts for 38.00% of the aggregate PD; additional 60 s accounts for 40.93 %. glibc-heap has visible mass, but is not an absolute majority of process groups. This round does not present this blank/initial page data as a “page loaded” image because the URL page is unverified.
 
-### 3.4 前台存活性
+### 3.4 Front desk survival
 
-浏览器启动于 12:12:29 KST；12:13:43 与 12:14:43 均为同一 PID 9098、`RESUMED`，所有 5 个进程仍存在。额外 60 s 观察结果：**PASS，未被系统终止**。本轮没有浏览器终止原因需要归档；dlog 未见对应 LMK/OOM/fatal。
+The browser is launched at 12:12:29 KST; 12:13:43 and 12:14:43 are the same PID 9098 and `RESUMED`, all 5 processes still exist. Additional 60 s observation: **PASS, not system terminated**. This round has no reason for the browser termination to file; dlog is not available for LMK/OOM/fatal.
 
-探查后执行 `app_launcher -t AppL`，返回 0，随后为 `not running`。
+Check and execute `app_launcher -t AppL`, return 0, then `not running`.
 
-## 4. 视频播放探查
+## 4. Video-playing survey
 
-### 4.1 介质与 UI app-control
+### 4.1 medium and UI app-control
 
-`lsblk` 确认 U 盘 `/dev/sda1` 挂载于 `/opt/media/USBDriveA1`，只读列目录发现：
+`lsblk` Confirms that the U-disk `/dev/sda1` is mounted on `/opt/media/USBDriveA1`. Read-only columns found:
 
 ```text
 -r--r--r--  4102390  Argentina.mp4
 -rw-rw-rw- 59938456  64687_VID_BM_MM_h265_fhd_seamless.mp4
 ```
 
-本轮未写 U 盘。`aul_test get_mime_file` 将 `Argentina.mp4` 识别为 `video/mp4`，但 `get_default_app` 返回 `(null)`。应用清单中没有视频播放器 appid，故没有可执行的 `app_launcher -s <video-appid>` 目标。
+This round does not contain a U-disk. `aul_test get_mime_file` identifies `Argentina.mp4` as `video/mp4`, but `get_default_app` returns `(null)`. The application list does not have a video player appid, so there is no implementable `app_launcher -s <video-appid>` target.
 
 ```text
 $ aul_test open_file /opt/media/USBDriveA1/Argentina.mp4
@@ -144,21 +144,21 @@ $ aul_test open_content file:///opt/media/USBDriveA1/Argentina.mp4
 ... test successful ret = 0
 ```
 
-三次调用后 `app_launcher -S` 没有新增 appid，进程扫描也没有新增播放器。因此 **UI 播放 app-control 判定：FAIL**；成功返回仅代表请求被接受。
+After three calls `app_launcher -S` does not add an apid, process scans do not add a player. **UI Play app-control determines: FAIL**; successful returns only represent accepted requests.
 
-### 4.2 可用的替代播放入口
+### 4.2 available as an alternative player
 
-命令探测：
+Command detection:
 
-| 工具 | 状态 |
+|Tools|Status|
 |---|---|
-| `gst-launch-1.0` | 存在 |
-| `player_test` | 存在 |
-| `player_audio_test` / `player_es_push_test` | 存在 |
-| `gst-play-1.0` | 缺失 |
-| `mediaplayer` | 缺失 |
+| `gst-launch-1.0` |Existence|
+| `player_test` |Existence|
+| `player_audio_test` / `player_es_push_test` |Existence|
+| `gst-play-1.0` |Missing|
+| `mediaplayer` |Missing|
 
-`player_test` 直接从普通 sdb shell 启动时报告 `failed to connect display, err -12`。复用前台 `<USER>` 会话的 `WAYLAND_DISPLAY=wayland-0`、`XDG_RUNTIME_DIR=/run/user/5001`、`ELM_ENGINE=wayland_egl` 后，可创建窗口并完成平台 player 流程：
+`player_test`  Directly from Normal sdb shell Report on startup  `failed to connect display, err -12` .Re-enabled Front Office  `<USER>`  Session  `WAYLAND_DISPLAY=wayland-0` ,  `XDG_RUNTIME_DIR=/run/user/5001` ,  `ELM_ENGINE=wayland_egl`  , you can create windows and complete the platform player Process:
 
 ```text
 *** input mediapath.
@@ -171,9 +171,9 @@ player_stop returned [0]
 After player_unprepare() - Current State : 1
 ```
 
-完整、可复现的输入流和输出见 `video_player_test/transcript.txt`。因此 **板载测试工具的命令驱动播放：PASS**，但它不是产品播放器 appid。
+Full, remnant input stream and output can be found in `video_player_test/transcript.txt`. Therefore ** command-driven play of the panel test tool: PASS**, but it is not a product player appid.
 
-同时验证 GStreamer 路径：
+Validation of GStreamer path:
 
 ```text
 gst-launch-1.0 -e playbin \
@@ -188,80 +188,82 @@ Setting pipeline to NULL ...
 Freeing pipeline ...
 ```
 
-该路径完成了解复用/解码并按媒体时钟运行，但使用 fakesink，不代表产品 UI 显示路径。
+This path completes the re-use/decode and runs by the media clock, but does not represent the UI display path using fakesink.
 
-### 4.3 播放前/中/停止后画像
+### 4.3 Image before/mind/after stop
 
-单位为 MiB `Private_Dirty`。
+Unit MiB `Private_Dirty`.
 
-| 路径/时点 | PID | glibc-heap | other-anon | file-backed | 总 PD | 状态 |
+|Path/time| PID | glibc-heap | other-anon | file-backed |General PD|Status|
 |---|---:|---:|---:|---:|---:|---|
-| `player_test` 创建后、播放前 | 10877 | 0.313 | 0.207 | 1.582 | 2.102 | player state 1 |
-| `player_test` 播放中 | 10877 | 0.313 | 0.227 | 1.582 | 2.121 | `player_start returned [0]` |
-| `player_test` stop 后 | 10877 | 0.313 | 0.227 | 1.582 | 2.121 | `player_stop returned [0]` |
-| `media-server` 播放前 | 443 | 0.656 | 0.480 | 1.047 | 2.184 | 常驻 |
-| `media-server` 播放中 | 443 | 0.656 | 0.480 | 1.047 | 2.184 | 常驻 |
-| `media-server` stop 后 | 443 | 0.656 | 0.480 | 1.047 | 2.184 | 常驻 |
-| GStreamer 解码播放中 | 10553 | 8.465 | 84.273 | 0.750 | 93.488 | playbin PLAYING |
-| GStreamer EOS 后 | 不存在 | n/a | n/a | n/a | 0 retained | 正常退出 |
+|`player_test` created and played before| 10877 | 0.313 | 0.207 | 1.582 | 2.102 | player state 1 |
+|`player_test` playing| 10877 | 0.313 | 0.227 | 1.582 | 2.121 | `player_start returned [0]` |
+|`player_test` stop after| 10877 | 0.313 | 0.227 | 1.582 | 2.121 | `player_stop returned [0]` |
+|`media-server` Before playing| 443 | 0.656 | 0.480 | 1.047 | 2.184 |Permanent|
+|`media-server` playing| 443 | 0.656 | 0.480 | 1.047 | 2.184 |Permanent|
+|`media-server` stop after| 443 | 0.656 | 0.480 | 1.047 | 2.184 |Permanent|
+|Gstreamer decoded| 10553 | 8.465 | 84.273 | 0.750 | 93.488 | playbin PLAYING |
+|After GStreamer EOS|does not exist| n/a | n/a | n/a | 0 retained |Quit Normal|
 
-平台 `player_test` 的 glibc-heap 在三点均为 0.313 MiB，other-anon 仅增长 0.020 MiB；`media-server` 三点逐字段不变。由这些 `/proc/<pid>/smaps` 数据只能确认播放缓冲没有体现在这两个进程的 glibc-heap 私有脏页中，不能进一步仅凭本轮数据把未计入部分断言为 DMA-buf。
+Platform  `player_test`  glibc-heap At three.  0.313 MiB , other-anon Growth only  0.020 MiB .  `media-server`  Three dots by field.  `/proc/<pid>/smaps`  The data only confirms that the play buffer is not reflected in both processes glibc-heap The uncounted portion of the private dirty page cannot be further asserted on the sole basis of the current round of data as DMA-buf.
 
-GStreamer 解码进程播放中 84.273 MiB（90.14% 总 PD）落在 other-anon，glibc-heap 为 8.465 MiB（9.05%）。该进程 EOS 后退出，不留下可对其调用 trim 的停止后驻留状态。
+84.273 MiB (90.14% total PD) is playing the GStreamer decoder process, which falls on either-anon, glibc-head as 8.465 MiB (9.05%). The process EOS exits without leaving behind a stopover status for its call trim.
 
-**解码缓冲区间判定：** 已观测的大体量用户态增长位于 `other-anon`，不是 glibc-heap；平台 player 路径则未在被画像进程的三类 PD 中出现大体量增长。
+** Decoded between buffer zones: ** The observed mass user growth is at `other-anon`, not glibc-heap; the platform player path does not show a substantial increase in the three types of PD in the imaged process.
 
-## 5. 输入自动化能力
+## 5. Enter automation capability
 
-设备节点存在：`/dev/input/event0..3`、`/dev/input/mice`，以及 root-only `/dev/uinput`。但镜像中没有现成输入注入命令：
+Device nodes exist: `/dev/input/event0..3`, `/dev/input/mice`, and root-only `/dev/uinput`. However, no ready input injection commands are available in the mirror:
 
-| 路径 | 结果 |
+|Path|Result|
 |---|---|
 | `evtest` | MISSING |
 | `sdb-shell-input` | MISSING |
 | `uinput-tool` | MISSING |
-| `input` | MISSING；`sdb shell input --help` 原文为 `/bin/sh: input: command not found` |
-| `xdotool` / `wtype` / `ydotool` | 文件名扫描无命中 |
+| `input` |MISSING; `sdb shell input --help` Original `/bin/sh: input: command not found`|
+| `xdotool` / `wtype` / `ydotool` |Filename scan failed.|
 | `efl_util` | MISSING |
-| Ecore/Evas 输入测试工具 | 文件名扫描无命中；仅有图像转换工具 `ecore_evas_convert` |
-| sdb 自身 input 子命令 | `sdb help` 只列出通用 `shell`，没有 input/key/event 子命令 |
-| `efl_debug` | 存在，但连接 debug daemon 失败；不是已验证输入入口 |
+|Ecore/ Evas Input Test Tool|Filename scan failed; image conversion tool only `ecore_evas_convert`|
+|sdb own input sub-command|`sdb help` list only generic `shell`, no input/key/event sub-command|
+| `efl_debug` |Exists, but connection debug daemon failed; not a validated input entry|
 
-**输入自动化判定：没有可直接使用的现成输入注入工具。** `/dev/uinput` 的存在只证明内核节点存在，本轮没有编写或注入新的输入程序。
+**Input automated determination: There is no ready-to-use input injection tool.** The existence of `/dev/uinput` only confirms the existence of a kernel node, and no new input procedures have been prepared or injected into this round.
 
-## 6. 可行性判定
+## 6. Feasibility determination
 
-| 候选 | 可自动化驱动 | glibc 堆是否内存主体 | 适合作为 L6 补测目标 | 阻塞事实 |
+|Candidates|Automatedly driven|Whether glibc stacks are memory subjects|Fit as L6 complementary target|Blocking the facts.|
 |---|---|---|---|---|
-| Chromium 浏览器 `AppL` | **否**：可自动启动/停止，但 URL 加载未证实，且无输入注入工具 | **否**：进程组 glibc-heap 为总 PD 的 38.00%（60 s 后 40.93%）；有可见体量但未过半 | **否（当前环境）** | 无法制造并验证“页面大量分配→集中释放”相位；本轮只得到初始页画像 |
-| 隐藏 WebView `AppK` | **否** | 未画像 | **否** | 启动参数被当作异常 URL；终止请求出现 ANR 并由 AMD status 9 清理 |
-| Gallery UG `attach-panel-gallery` | **否** | 未画像 | **否** | 无 app-control 条目；独立启动后 5 s 内退出 |
-| 产品 UI 视频播放器 | **否** | n/a | **否** | 镜像没有视频播放器 appid/default app；`aul_test open_*` 未启动进程 |
-| 平台 `player_test` | **是**：可脚本化 create/prepare/play/stop | **否**：glibc-heap 仅 0.313 MiB，播放前后无增长 | **否** | 没有形成可供 L6 回收的大体量 glibc 驻留堆 |
-| GStreamer `gst-launch-1.0` | **是** | **否**：播放中 90.14% 总 PD 在 other-anon，9.05% 在 glibc-heap | **否** | EOS 后进程退出，不存在停止后的驻留 trim 时点；且大体量增长不在 glibc-heap |
+|Chromium Browser `AppL`|** No.**: Autostart/stop, but URL loading is not confirmed and no injection tool is entered|** No: ** No: Process group glibc-heap 38.00 % (60 s after 40.93 %); visible but not more than half|** No (current environment)**|Unable to manufacture and validate the "Specifically distributed " phase; only initial page portraits are available for this round|
+|Hide WebView `AppK`|** No.**|No portrait|** No.**|Start parameters as abnormal URLs; termination request ANR appears and cleared by AMD status 9|
+| Gallery UG `attach-panel-gallery` |** No.**|No portrait|** No.**|No app-control entries; 5 s exit after independent startup|
+|Product UI Video Player|** No.**| n/a |** No**|Mirrors without video player appid/default app; `aul_test open_*` not started|
+|Platform `player_test`|** Yes**: screate/preparate/play/stop|** No: ** glibc-heap only 0.313 MiB, no growth before and after play|** No**|No mass glibc stacks formed for L6 recovery|
+| GStreamer `gst-launch-1.0` |** Yes**|** No.**: playing 90.14 % Total PD in other-anon, 9.05 % in glibc-heap|** No**|EOS post-process exit, no post-stop trim hour; and not glibc-heap|
 
-本表只回答本轮候选是否具备可复现驱动和 glibc 作用面，不包含 `malloc_trim` 补测或上线判断。
+This table answers only whether the candidate for this round has a recyclable driver and glibc function, and does not include `malloc_trim` retrometry or go-live judgement.
 
-## 7. 异常与恢复
+## 7.
 
-- 隐藏 WebView `AppK` 的 `app_launcher -t` 返回 `-6`；随后 `aul_test terminate_app_async` 返回 0，但 AMD 在超时后记录 `Application is Not Responding`，最终进程 status 9。该候选已标为不可用，未继续探查。
-- 第一次卸载临时 `/root` tmpfs 返回 `target is busy`。定位到本轮遗留的 PID 11832 `aul_test terminate_app_async AppK` 仍以 `/root` 为 cwd；终止该探查命令后卸载成功。
-- dmesg 本轮尾部没有新增 LMK、OOM、killed process、segfault 或 fatal signal；只有启动期的 `oom_control is deprecated` 和既有 `oom_adj is deprecated` 提示。
-- 收尾验证：三个启动过的 appid 均 `not running`；`chrome_tizen`、`efl_webview_app`、`efl_webprocess`、`player_test`、`gst-launch-1.0` 全部 absent；`ROOT_TMPFS_ABSENT`、`PROBE_ABSENT`。
+- The `app_launcher -t` that hides WebView `AppK` returns `-6`; the `aul_test terminate_app_async` returns 0 but AMD records `Application is Not Responding` after the expiry of time, and the final process is status 9. The candidate is marked as not available and has not continued to search.
+- First unmounted temporary  `/root`  tmpfs Back  `target is busy` .We’ve got a trail to the ship. PID  11832   `aul_test terminate_app_async AppK`  Still by  `/root`  is cwd. Unmounted after aborting the search order.
+- dmesg does not add LMK, OOM, billed project, segfault or fatal signature at the end of the wheel; only `oom_control is deprecated` and existing `oom_adj is deprecated` tips are available.
+- End-of-service validation: three activated appids are `not running`; `chrome_tizen`, `efl_webview_app`, `efl_webprocess`, `player_test`, `gst-launch-1.0` all absent; `ROOT_TMPFS_ABSENT`, `PROBE_ABSENT`.
 
-## 8. 原始证据
+## 8. Original evidence
 
-原始目录：`board_results/l6_target_feasibility_20260807/`
+Original directory: `board_results/l6_target_feasibility_20260807/`
 
-完整文件与字节数清单：`manifest.txt`。
+Full list of files and bytes: `manifest.txt`.
 
-- 身份/通道：`identity_and_channel.txt`
-- 完整应用清单：`app_launcher_list.txt`
-- 命令、介质、工具基线：`baseline_capabilities.txt`
-- app/pkg 元数据：`candidate_metadata.txt`、`additional_candidate_metadata.txt`
-- 浏览器：`browser_start.txt`、`browser_initial/`、`browser_url_attempts.txt`、`browser_60s_survival.txt`、`browser_after_60s/`、`browser_cleanup.txt`
-- 视频 app-control：`video_entry_probe.txt`、`video_appcontrol_attempts.txt`
-- GStreamer：`video_gst_play.log`、`video_profiles/`
-- 平台 player：`video_player_test/transcript.txt`、`video_player_test/before_play.txt`、`video_player_test/during_play.txt`、`video_player_test/after_stop.txt`
-- 输入能力：`input_automation_deep_probe.txt`
-- 异常/恢复：`other_candidate_launches.txt`、`other_candidate_dlog.txt`、`webview_cleanup.txt`、`root_busy_diagnosis.txt`、`final_cleanup.txt`、`final_verification.txt`
+- Identity/channel: `identity_and_channel.txt`
+- Full application list: `app_launcher_list.txt`
+- Command, medium, tool baseline: `baseline_capabilities.txt`
+- App/pkg metadata: `candidate_metadata.txt`, `additional_candidate_metadata.txt`
+- Browsers: `browser_start.txt`, `browser_initial/`, `browser_url_attempts.txt`, `browser_60s_survival.txt`, `browser_after_60s/`, `browser_cleanup.txt`
+- Video app-control: `video_entry_probe.txt`, `video_appcontrol_attempts.txt`
+- GStreamer:`video_gst_play.log`, `video_profiles/`
+- Platform player: `video_player_test/transcript.txt`, `video_player_test/before_play.txt`, `video_player_test/during_play.txt`, `video_player_test/after_stop.txt`
+- Input capability: `input_automation_deep_probe.txt`
+- Alteration/recovery: `other_candidate_launches.txt`, `other_candidate_dlog.txt`, `webview_cleanup.txt`, `root_busy_diagnosis.txt`, `final_cleanup.txt`, `final_verification.txt`
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/l6_target_feasibility.md)

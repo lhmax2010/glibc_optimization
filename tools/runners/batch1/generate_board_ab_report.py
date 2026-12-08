@@ -153,17 +153,17 @@ if host_lines:
     host_first = host_lines[0]
     host_last = host_lines[-1]
 
-report = f"""# Tizen glibc 内存优化 Batch 1 A/B 实验执行报告
+report = f"""# Tizen glibc Memory Optimization Batch 1 A/B Pilot implementation report
 
-## 1. 头部
+## 1. Head
 
-- 日期：2026-07-08（主机时区 Asia/Shanghai）
-- 执行窗口：{host_first} -> {host_last}
+- Date:2026-07-08(Host Timezone Asia/Shanghai)
+- Execute Window:{host_first} -> {host_last}
 - Board IP：<TEST_BOARD_IP>
 - sdb：`<USER_HOME>/tizen-studio/tools/sdb`
 - sdb version：
 {code_block(read_text(ROOT / "sdb_version.txt"))}
-- root：已获得
+- root:acquired
 {code_block(read_text(ROOT / "root_id.txt"))}
 - device：
 {code_block(read_text(ROOT / "sdb_devices.txt"))}
@@ -172,75 +172,75 @@ report = f"""# Tizen glibc 内存优化 Batch 1 A/B 实验执行报告
 - uname：
 {code_block(read_text(ROOT / "uname.txt"))}
 
-### 动过的 unit 清单
+### It’s moving. unit List
 
-{md_table(["矩阵 service", "systemd unit", "状态"], unit_rows)}
+{md_table(["Matrix service", "systemd unit", "Status"], unit_rows)}
 
-完整命令流水见 `board_results/batch1/host_run.log`。unit 映射原文见 `board_results/batch1/unit_mapping.log`。
+Full order. `board_results/batch1/host_run.log`.unit Map Original `board_results/batch1/unit_mapping.log`.
 
-## 2. 噪声带表
+## 2. Noise Tape
 
-{md_table(["service", "unit", "样本数", "9 个 Rss 样本(kB)", "Rss 极差(kB)"], noise_rows)}
+{md_table(["service", "unit", "Number of samples", "9 individual Rss Sample(kB)", "Rss range(kB)"], noise_rows)}
 
-## 3. 主数据表
+## 3. Main Data Table
 
-{md_table(["service", "格", "新 pid", "E1", "Rss 中位数(kB)", "Pss 中位数(kB)", "相对 C0 差值", "E2 arena 近似计数", "备注"], main_rows)}
+{md_table(["service", "Grill", "New pid", "E1", "Rss Medium(kB)", "Pss Medium(kB)", "Relative C0 Difference", "E2 arena Approximate", "Remarks"], main_rows)}
 
-## 4. 阴性对照：ServiceV 原始证据
+## 4. Negative Contrast:ServiceV Original evidence
 
-### E1 原始证据
+### E1 Original evidence
 
-ServiceV/C0 `/proc/<pid>/environ` 中 GLIBC_TUNABLES 行：
+ServiceV/C0 `/proc/<pid>/environ` Medium GLIBC_TUNABLES Okay.:
 {code_block(ServiceV_c0_e1)}
 
-ServiceV/C3 `/proc/<pid>/environ` 中 GLIBC_TUNABLES 行：
+ServiceV/C3 `/proc/<pid>/environ` Medium GLIBC_TUNABLES Okay.:
 {code_block(ServiceV_c3_e1)}
 
-### E3 原始组件
+### E3 Original Component
 
-{md_table(["service", "格", "pid", "E1", "Rss 中位数(kB)", "Pss 中位数(kB)", "arena", "目录"], [[r["service"], r["grid"], r["pid"], r["e1"], r["rss_median_kb"], r["pss_median_kb"], r["arena_count"], r["dir"]] for r in ServiceV_rows])}
+{md_table(["service", "Grill", "pid", "E1", "Rss Medium(kB)", "Pss Medium(kB)", "arena", "Contents"], [[r["service"], r["grid"], r["pid"], r["e1"], r["rss_median_kb"], r["pss_median_kb"], r["arena_count"], r["dir"]] for r in ServiceV_rows])}
 
-- ServiceV 9 个噪声 Rss 样本(kB)：{",".join(str(x) for x in ServiceV_noise)}
-- ServiceV 噪声 Rss 极差(kB)：{(max(ServiceV_noise) - min(ServiceV_noise)) if ServiceV_noise else "NA"}
-- ServiceV C3 相对 C0：Rss {int(ServiceV_rows[1]["rss_median_kb"]) - int(ServiceV_rows[0]["rss_median_kb"]):+d} kB / Pss {int(ServiceV_rows[1]["pss_median_kb"]) - int(ServiceV_rows[0]["pss_median_kb"]):+d} kB
-- 原始文件：`board_results/batch1/ServiceV/C0/`, `board_results/batch1/ServiceV/C3/`, `board_results/batch1/ServiceV/C0_noise/`
-- 复扫 TSV 中 ServiceV 行：
+- ServiceV 9 A noise. Rss Sample(kB):{",".join(str(x) for x in ServiceV_noise)}
+- ServiceV Noise Rss range(kB):{(max(ServiceV_noise) - min(ServiceV_noise)) if ServiceV_noise else "NA"}
+- ServiceV C3 Relative C0:Rss {int(ServiceV_rows[1]["rss_median_kb"]) - int(ServiceV_rows[0]["rss_median_kb"]):+d} kB / Pss {int(ServiceV_rows[1]["pss_median_kb"]) - int(ServiceV_rows[0]["pss_median_kb"]):+d} kB
+- Original file:`board_results/batch1/ServiceV/C0/`, `board_results/batch1/ServiceV/C3/`, `board_results/batch1/ServiceV/C0_noise/`
+- Reclean TSV Medium ServiceV Okay.:
 {code_block(ServiceV_restore_line or "<not found>")}
 
-## 5. pulseaudio 性能哨兵原始计数
+## 5. pulseaudio The original number of the performance sentry.
 
-{md_table(["service", "格", "pactl rc", "elapsed_s", "xrun journal lines", "文件"], perf_rows)}
+{md_table(["service", "Grill", "pactl rc", "elapsed_s", "xrun journal lines", "Documentation"], perf_rows)}
 
-## 6. 异常记录
+## 6. Anomalous records
 
 {code_block(exceptions if exceptions else "<none>")}
 
-restart 演练文件：
+restart Exercise File:
 {code_block("\n".join(str(p) for p in sorted(ROOT.glob("*/rehearsal.txt"))))}
 
-## 7. 恢复现场证据
+## 7. Restore the evidence on the scene.
 
-### drop-in 删除与服务 active
+### drop-in Delete and Service active
 
 {code_block(restore_log)}
 
-### inventory 复扫摘要
+### inventory Rewrite Summary
 
 {code_block(restore_summary)}
 
-### /tmp 清理后列表
+### /tmp Cleanup List
 
 {code_block(tmp_cleanup)}
 
-复扫 TSV：`board_results/batch1/restore_inventory.tsv`
+Reclean TSV:`board_results/batch1/restore_inventory.tsv`
 
-## 8. 原始采样文件路径
+## 8. Path to original sample file
 
 ### smaps_rollup run*.txt
 
 {code_block(sample_paths)}
 
-### 辅助原始文件
+### Supporting original files
 
 {code_block(aux_paths)}
 """

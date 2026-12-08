@@ -1,17 +1,17 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# RPI4 图形环境诊断
+# RPI 4 Graphical environment diagnosis
 
-- 采集日期：2026-08-12（Asia/Shanghai）
-- 目标：`<TEST_BOARD_IP>:26101`
-- 通道：`<USER_HOME>/tizen-studio/tools/sdb -s <TEST_BOARD_IP>:26101`
-- 操作范围：只读查询；未安装/下载 RPM，未修改配置，未重启服务，未向板上写入临时文件。
-- 原始证据目录：`board_results/rpi4_graphics_diagnosis_20260812/`
-- 公开归档说明：完整原始件仅在 host 本地留存，可按请求提供；下文文件名均为非链接引用。
+- Date collected: 2026-08-12 (Asia/Shanghai)
+- Target: `<TEST_BOARD_IP>:26101`
+- Channel: `<USER_HOME>/tizen-studio/tools/sdb -s <TEST_BOARD_IP>:26101`
+- Scope: Read-only query; no RPM installed/downloaded, no configuration modified, no service restarted, no temporary file written on board.
+- Original evidence catalogue: `board_results/rpi4_graphics_diagnosis_20260812/`
+- Publicly archived description: the original original complete is kept locally only in the host and is available as requested; the following documents are not referenced in links.
 
-## 1. 身份门
+## 1 . Identity gate
 
-执行的门：
+Enforcement door:
 
 ```sh
 kernel=$(uname -r)
@@ -19,7 +19,7 @@ case "$kernel" in *rpi4*) ;; *) exit 97;; esac
 if grep -qi '<PRODUCT_IMAGE>' /etc/os-release; then exit 98; fi
 ```
 
-结果：`IDENTITY_OK`。
+Result: `IDENTITY_OK`.
 
 ```text
 Linux localhost 6.12.80-arm-rpi4-v7l ... armv7l GNU/Linux
@@ -28,36 +28,36 @@ BUILD_ID=<TEST_IMAGE_B>
 uid=0(root) ... groups=44(video),201(display),...
 ```
 
-证据：`identity.txt`。身份门通过，确认不是 `<PRODUCT_IMAGE>` 产品板。
+Evidence: `identity.txt`. Identification door passed and confirmed that it was not `<PRODUCT_IMAGE>` board.
 
-## 2. 缺失库与提供包
+## 2. Missing libraries and packages
 
-### 2.1 `ldd` 完整缺失清单
+### 2.1 `ldd` Full list of missing
 
-命令：
+Command:
 
 ```sh
 ldd /usr/bin/enlightenment
 ldd /usr/apps/AppQ/bin/runner
 ```
 
-| 目标 | 缺失 SONAME（去重后的完整清单） | 结果 |
+|Objective|Missing SONAME|Result|
 |---|---|---|
-| `/usr/bin/enlightenment` | `libEGL.so.1`, `libGLESv2.so.2` | 两者均 `not found` |
-| `/usr/apps/AppQ/bin/runner` | `libEGL.so.1`, `libGLESv2.so.2` | 两者均 `not found`；出现在 runner 的依赖闭包内 |
+| `/usr/bin/enlightenment` | `libEGL.so.1`, `libGLESv2.so.2` |Both. `not found`.|
+| `/usr/apps/AppQ/bin/runner` | `libEGL.so.1`, `libGLESv2.so.2` |Both `not found`; appears in the runner's dependency package|
 
-除这两个 SONAME 外，两份 `ldd` 输出没有其他 `not found`。完整原文见 `ldd_full.txt`。
+Except for these two SONAMEs, two `ldd` outputs have no other `not found`. For the full text, see `ldd_full.txt`.
 
-对两个缺失库均执行：
+For both missing libraries:
 
 ```sh
 find / -name 'libEGL.so*' 2>/dev/null
 find / -name 'libGLESv2.so*' 2>/dev/null
 ```
 
-两个查询均无结果，是真缺失，不是已有文件未进入 `ld.so` 路径。板上只有相邻但不能替代该 ABI 的 `libtpl-egl.so.1`、`libwayland-egl.so.1` 等。证据：`library_search.txt`。
+Both queries were inconclusive and were really missing, not the existing files did not enter the `ld.so` path. Only `libtpl-egl.so.1`, `libwayland-egl.so.1`, etc., are on the board adjacent to the ABI but cannot replace it. Evidence: `library_search.txt`.
 
-`rpm -V enlightenment` 还直接报告：
+`rpm -V enlightenment` also reports directly:
 
 ```text
 Unsatisfied dependencies for enlightenment-0.20.0-tz11_2.26.0.armv7l:
@@ -65,17 +65,17 @@ Unsatisfied dependencies for enlightenment-0.20.0-tz11_2.26.0.armv7l:
     libGLESv2.so.2 is needed ...
 ```
 
-证据：`target_rpm_requirements.txt`。该文件中的 license/preload 文件缺失与本次动态链接失败无关，但已保留原文。
+Evidence: `target_rpm_requirements.txt`. The missing license/preload file in this document is not related to the failure of this dynamic link, but the original text has been retained.
 
-### 2.2 板上图形包现状
+### Status of the graphic package on 2.2
 
-筛选命令：
+Filter command:
 
 ```sh
 rpm -qa | grep -Ei 'mesa|egl|gles|drm|coregl|gl$|vulkan|wayland'
 ```
 
-完整命中如下：
+The full hit was as follows:
 
 ```text
 ServiceV-mod-wayland-core-1.81.6-1.armv7l
@@ -95,37 +95,37 @@ libwayland-tbm-client-0.9.0-0.armv7l
 libwayland-tbm-server-0.9.0-0.armv7l
 ```
 
-`coregl` 和 `mesa` 均未安装。完整筛选及相关 EFL/TBM 包见 `rpm_graphics.txt`。
+Neither `coregl` nor `mesa` have been installed. Full filtering and related EFL/ TBM packages can be found in `rpm_graphics.txt`.
 
-### 2.3 官方仓库 provider
+### 2.3 Official repository
 
-查询的是 workspace [`config/gbs.conf`](../config/gbs.conf) 配置的两个 reference 仓库：
+The query is for two repositorys configured for workspace [`config/gbs.conf`](../config/gbs.conf):
 
 ```text
 Tizen-Base/reference/repos/standard/packages/
 Tizen-Unified/reference/repos/standard/packages/
 ```
 
-只获取了 `repomd.xml`、`primary.xml.gz` 和 `filelists.xml.gz` 元数据，没有获取 RPM。元数据中两个 SONAME 均有两个 capability provider，但文件落点和职责不同：
+Only `repomd.xml`, `primary.xml.gz` and `filelists.xml.gz` metadata were obtained, and no RPMs were obtained. Both SONAMEs have two data, but the file drops and duties are different:
 
-| 包 | 版本 | 实际文件路径 | 板上状态 | 直接依赖状态 |
+|Package|Version|The actual file path|Board Status|Direct Dependency Status|
 |---|---:|---|---|---|
-| `coregl` | `0.4.0-0.armv7l` | `/usr/lib/libEGL.so.1`, `/usr/lib/libGLESv2.so.2` | 未安装 | 所有直接 capability 已由当前板上的 bash/glibc/libdlog/libgcc/libtpl-egl 满足 |
-| `mesa` | `24.3.4-0.armv7l` | `/hal/lib/driver/libEGL.so.1`, `/hal/lib/driver/libGLESv2.so.2`，另含 Gallium、Broadcom Vulkan、GBM driver | 未安装；`/hal/lib/driver` 与 `/hal/lib/gbm` 均为空 | 所有直接 capability 已由当前板上的 glibc/libdlog/libdrm/libexpat/libgcc/libstdc++/libtbm/libtpl-egl/ttrace/libsystemd/Wayland/zlib 满足 |
+| `coregl` | `0.4.0-0.armv7l` | `/usr/lib/libEGL.so.1`, `/usr/lib/libGLESv2.so.2` |Not installed|All direct capability is satisfied by bash/ glibc/ libdlog/ libgcc/ libtpl-egl on the current panel|
+| `mesa` | `24.3.4-0.armv7l` |`/hal/lib/driver/libEGL.so.1`, `/hal/lib/driver/libGLESv2.so.2`, in addition to Gallum, Broadcom Vulkan, GBM driver|not installed; `/hal/lib/driver` and `/hal/lib/gbm` are empty|All direct capability is satisfied by glibc/libdlog/libdrm/libext/ libgcc/ libstdc++/libtbm/ libtpl-egl/trace/libssystemd/Wayland/zlib on the current board|
 
-就当前普通动态链接器搜索所见，`coregl` 的 `/usr/lib` 文件会直接补齐 `ldd` 缺口；`mesa` 文件位于 HAL driver 目录，是 VC4/V3D 后端候选，不能把单独安装 `mesa` 等同于补齐当前 `/usr/lib` ABI。
+The `/usr/lib` file of `coregl` is directly filled with the `ldd` gap; `mesa` is in the HAL driver directory and is a VC 4 / V 3D backend candidate and cannot be matched with the current `/usr/lib` ABI by the installation of `mesa` alone.
 
-元数据证据：`provider_dependency_summary.txt`、`rpi4_display_chain.txt`、`unified_filelists.xml.gz`。板上 capability 对照见 `coregl_board_requirements.txt` 和 `mesa_board_requirements.txt`。
+The metadata evidence: `provider_dependency_summary.txt`, `rpi4_display_chain.txt`, `unified_filelists.xml.gz`. For comparison on board, see `coregl_board_requirements.txt` and `mesa_board_requirements.txt`.
 
-### 2.4 镜像包关系不完整
+### 2.4 Mirror Package Incomplete
 
-板上已安装：
+Installed on board:
 
 ```text
 building-blocks-sub2-Preset_boards-COMMON-Display-11.0.0-0.armv7l
 ```
 
-但该元包声明依赖 `coregl`，`rpm -V` 明确报 `coregl` 未满足。另一方面，官方仓库的 RPI4 显示后端元包未安装：
+However, the package states that it relies on `coregl`, `rpm -V` explicitly reporting `coregl` not satisfied. On the other hand, RPI 4 from the official warehouse shows that the backend package is not installed:
 
 ```text
 building-blocks-sub2-Preset_boards-RPI4_HAL_Backend-Display-11.0.0-0.armv7l
@@ -134,41 +134,41 @@ building-blocks-sub2-Preset_boards-RPI4_HAL_Backend-Display-11.0.0-0.armv7l
   -> mesa-24.3.4-0.armv7l
 ```
 
-板上已有 `/hal/lib/libhal-backend-{tbm,tdm}-vc4.so*` 文件，但 `rpm -qf` 显示这些文件没有 RPM owner；对应两个 backend RPM 也未安装。证据：`image_composition_state.txt`、`display_building_blocks.txt`。
+There are `/hal/lib/libhal-backend-{tbm,tdm}-vc4.so*` files on the board, but `rpm -qf` shows no RPM owner; two back RPMs are not installed. Evidence: `image_composition_state.txt`, `display_building_blocks.txt`.
 
-## 3. GPU、DRM 与显示连接
+## 3. GPU, DRM and display connection
 
-| 项目 | 实测事实 |
+|Item|The facts.|
 |---|---|
-| 板型 | `Raspberry Pi 4 Model B Rev 1.5`，DT compatible 为 `raspberrypi,4-model-b`, `brcm,bcm2711` |
-| DRM 节点 | `/dev/dri/card0`, `/dev/dri/card1`, `/dev/dri/renderD128` 均存在 |
-| KMS/显示驱动 | `card0` 的 sysfs driver 为 `vc4-drm`，DRM name 为 `vc4` |
-| 3D 驱动 | `card1` 与 `renderD128` 的 sysfs driver 为 `v3d`，DRM name 为 `v3d` |
-| 当前 DRM client | 两个 client 表只有表头，无已打开设备的用户态 client |
-| HDMI | `HDMI-A-1=disconnected`, `HDMI-A-2=disconnected`；当前没有显示器连接 |
-| kernel log | `dmesg | grep -iE 'vc4|v3d|drm|gpu'` 无输出；`/proc/modules` 也无匹配。内核配置不可读，因此无法由本次证据区分 built-in 与 module；sysfs driver binding 和设备节点证明驱动当前已绑定并创建设备。 |
+|Board|`Raspberry Pi 4 Model B Rev 1.5`, DT compatible for `raspberrypi,4-model-b`, `brcm,bcm2711`|
+|DRM Node|`/dev/dri/card0`, `/dev/dri/card1`, `/dev/dri/renderD128` exists|
+|KMS/Show Drive|`card0`  sysfs driver is  `vc4-drm` , DRM name is  `vc4`|
+|3 D driver|`card1` and ysfs diver for `renderD128` are `v3d` and DRM name is `v3d`|
+|Current DRM client|Two client tables with headers and no user-state for open devices|
+| HDMI |`HDMI-A-1=disconnected`, `HDMI-A-2=disconnected`; currently no monitor connection|
+| kernel log | `dmesg | grep -iE 'vc4|v3d|drm|gpu'` . ` / proc/modules ' is not matched. The kernel configuration is not readable, so it is not possible to distinguish between the built-in and the module; sysfsdiver binding and the device node to prove that the driver is currently bound and created.|
 
-证据：`hardware_drm.txt`、`hardware_detail.txt`。
+Evidence: `hardware_drm.txt`, `hardware_detail.txt`.
 
-结论限于硬件侧事实：GPU/DRM 节点与 VC4/V3D 绑定具备；“无 GPU”不成立。当前同时存在 HDMI 未连接和用户态 EGL/Mesa 包缺失两个独立事实。
+The conclusions are limited to hardware-side facts: the GPU/DRM node is bound to VC 4 / V 3D; “No GPU” is not valid. There are currently both HDMI unconnected and user-type EGL/Mesa packages missing two separate facts.
 
-## 4. Compositor 现状与期望环境
+## 4. Compositor Status & Expectation Environment
 
-### 4.1 运行状态
+### 4.1 Run state
 
-| 项目 | 状态 |
+|Item|Status|
 |---|---|
-| `display-manager.service` | `activating (auto-restart)`；`ExecStart=/usr/bin/enlightenment` 每约 10 s 退出，`status=127`；采样时 `NRestarts=1689` |
-| `display-manager-monitor.service` | active，运行 `/usr/bin/enlightenment_mon.sh` |
-| `enlightenment.service` | 不存在；实际 unit 是 `display-manager.service` |
-| `weston.service` / `weston` | unit 不存在，命令也不存在 |
-| Wayland socket | `/run/wayland-0` 不存在；只有 `/run/user/5001/wayland-0 -> /run/wayland-0` 的悬空软链接 |
+| `display-manager.service` |`activating (auto-restart)`; `ExecStart=/usr/bin/enlightenment` exits, `status=127` per approximately 10 s; `NRestarts=1689` at sampling|
+| `display-manager-monitor.service` |Activate, run `/usr/bin/enlightenment_mon.sh`|
+| `enlightenment.service` |does not exist; unit is `display-manager.service`|
+| `weston.service` / `weston` |unit does not exist, nor does the command exist|
+| Wayland socket |`/run/wayland-0` does not exist; only suspended soft links for `/run/user/5001/wayland-0 -> /run/wayland-0`|
 
-状态原文：`compositor_status.txt`、`display_manager_journal.txt`。`journalctl` 只记录 127，没有打印 loader 的 SONAME；缺失 SONAME 由同一 ELF 的 `ldd` 和 RPM 未满足依赖独立确认。
+State: `compositor_status.txt`, `display_manager_journal.txt`. `journalctl` records only 127, with no printout for SONAME; missing SONAME is not dependent on independent confirmation by `ldd` and RPM of the same ELF.
 
-### 4.2 启动方式与环境
+### 4.2 Start-up approach and environment
 
-活动 unit 为 `/usr/lib/systemd/system/display-manager.service`，无 drop-in：
+unit is `/usr/lib/systemd/system/display-manager.service`, no drop-in:
 
 ```ini
 [Service]
@@ -181,7 +181,7 @@ Restart=always
 RestartSec=10
 ```
 
-关键环境：
+Key environment:
 
 ```text
 E_CONF_PROFILE=tizen-common
@@ -196,37 +196,39 @@ TBM_DISPLAY_SERVER=1
 HOME=/var/lib/enlightenment
 ```
 
-未设置 `LD_LIBRARY_PATH`。`ExecStartPost` 从未执行，因此不会生成 `/run/.wm_ready` 和 `/run/enlightenment.pid`，monitor 只能持续看到 display server 未就绪。另有 `/etc/isu/enlightenment/system-services/display-manager.service` 模板，但当前 `FragmentPath` 证明它不是活动 unit。完整 unit、sysconfig、monitor 脚本与 ISU 模板见 `compositor_config.txt` 和 `compositor_detail.txt`。
+No `LD_LIBRARY_PATH` has been set. `ExecStartPost` was never executed, so `/run/.wm_ready` and `/run/enlightenment.pid`, monitor only continues to see display servicer not in place. There is also `/etc/isu/enlightenment/system-services/display-manager.service` template, but the current `FragmentPath` proves that it is not an active unit. For complete unit, sysconfig, monitor scripts and ISU templates, see `compositor_config.txt` and `compositor_detail.txt`.
 
-## 5. 仓库可得性与依赖链
+## 5. Warehouse availability and dependence chain
 
-| 候选层次 | 官方仓库包 | 版本 | 本板缺失 | 依赖链事实 |
+|Candidate level|Official warehouse bags|Version|This panel is missing|Reliance on chain facts|
 |---|---|---:|---|---|
-| 公共 EGL/GLES ABI | `coregl` | `0.4.0-0.armv7l` | 是 | 当前所有直接 runtime capability 已满足；安装尺寸元数据约 2.35 MB |
-| RPI4 GPU driver | `mesa` | `24.3.4-0.armv7l` | 是 | 当前所有直接 runtime capability 已满足；安装尺寸元数据约 19.88 MB |
-| RPI4 backend 元包 | `building-blocks-sub2-Preset_boards-RPI4_HAL_Backend-Display` | `11.0.0-0.armv7l` | 是 | 依赖 `mesa`, `hal-backend-tbm-vc4`, `hal-backend-tdm-vc4` |
-| VC4 TBM backend | `hal-backend-tbm-vc4` | `3.2.1-1.armv7l` | RPM 缺失，裸文件存在且无 owner | 直接 runtime capability 均已存在 |
-| VC4 TDM backend | `hal-backend-tdm-vc4` | `2.2.2-0.armv7l` | RPM 缺失，裸文件存在且无 owner | 直接 runtime capability 均已存在 |
+|Public EGL/GLES ABI| `coregl` | `0.4.0-0.armv7l` |Yes.|All current direct runtime capacity satisfied; installation of dimensions metadata approximately 2.35 MB|
+| RPI4 GPU driver | `mesa` | `24.3.4-0.armv7l` |Yes.|All current direct runtime capacity satisfied; installation of dimensions metadata approximately 19.88 MB|
+|RPI 4 backend package| `building-blocks-sub2-Preset_boards-RPI4_HAL_Backend-Display` | `11.0.0-0.armv7l` |Yes.|Dependence on `mesa`, `hal-backend-tbm-vc4`, `hal-backend-tdm-vc4`|
+| VC4 TBM backend | `hal-backend-tbm-vc4` | `3.2.1-1.armv7l` |RPM missing, n nud file exists and does not own|Direct runningtime capacity exists|
+| VC4 TDM backend | `hal-backend-tdm-vc4` | `2.2.2-0.armv7l` |RPM missing, n nud file exists and does not own|Direct runningtime capacity exists|
 
-没有发现其他缺失的直接依赖包；这里的“已满足”以板上 `rpm --whatprovides` capability 为准。注意 `gbs.conf` 使用可移动的 `reference` 仓库，元数据中的 Base 包 release 与板上 release 并不完全相同；本次只证明候选包及依赖 capability 可得，没有执行事务求解，也没有证明 reference 仓库与 2026-07-28 镜像逐包同源。
+No other missing direct relying packages were found; “Fulfilled” here is based on `rpm --whatprovides` capacity on the board. Note that `gbs.conf` uses a mobile `reference` repository, and the Base package in metadata is not exactly the same as the Release on the board; this time only proves that candidate packages and reliance on Capability are available, no execution requests, and no reference repository is linked to 2026-07-28 mirrors.
 
-## 6. 修复候选（未执行）
+## 6. Repair candidate (not implemented)
 
-| 候选 | 包集合 | 已知依赖问题 | 边界 |
+|Candidates|Pack up.|Known dependency problems|Boundary|
 |---|---|---|---|
-| 恢复公共 ABI | `coregl-0.4.0-0.armv7l` | 未发现额外缺失 capability | 能直接补 `/usr/lib/libEGL.so.1` 与 `libGLESv2.so.2`，但单独补 ABI 不证明 VC4 硬件渲染链完整 |
-| 恢复 RPI4 图形包组成 | `coregl` + `building-blocks-sub2-Preset_boards-RPI4_HAL_Backend-Display`，后者带入 `mesa`、`hal-backend-tbm-vc4`、`hal-backend-tdm-vc4` | 当前直接 runtime capability 均存在；需在与该镜像匹配的固定 snapshot 上做正式包事务校验 | 与仓库声明的 COMMON Display + RPI4 HAL 分层一致；应处理现有无 owner backend 文件，不能假定覆盖行为 |
-| 软件渲染（仅无 GPU 场景） | 未找到独立 `llvmpipe`/`swrast`/`softpipe` 包；仓库只检出 `mesa` | 是否在该 Mesa build 内编入软件 rasterizer，metadata 无法判定 | 本板 VC4/V3D 已绑定，“无 GPU”前提不成立；HDMI disconnected 也不能靠软件渲染修复 |
+|Restoration of Public ABI| `coregl-0.4.0-0.armv7l` |No additional missing Capability|It’s a direct supplement.  `/usr/lib/libEGL.so.1`  and  `libGLESv2.so.2` , But I’ll do it alone. ABI No proof. VC 4  Hardware render chain complete|
+|Restore RPI 4 package composition|`coregl` + `building-blocks-sub2-Preset_boards-RPI4_HAL_Backend-Display`, which brings into `mesa`, `hal-backend-tbm-vc4`, `hal-backend-tdm-vc4`|Current direct runtime capacity exists; formal package services verification needs to be performed on a fixed snapshot matching the mirror|Consistency with the repository's declared COMMON Display + RPI 4 HAL layer; existing file without own backend should be processed and overwhelm behaviour cannot be assumed|
+|Software Rendering (GPU scene only)|No independent `llvmpipe` / `swrast` / `softpipe` package found; only `mesa` checked out in the warehouse|Whether or not to include software in the Mesa buildr, metadata cannot be determined|VC 4 / V 3 D bound, "no GPU" premise not valid; HDMI disconected cannot be repaired by software rendering|
 
-候选不是安装指令。本轮没有执行任何候选，也没有验证补包后的 compositor 启动结果。
+Candidatures are not for installation commands. This round does not carry out any candidate, nor does it validate the start-up results of a patch.
 
-## 7. 负面事实
+## 7 . Negative facts
 
-- 缺失库不止 `libEGL` 的猜测已排除：完整 `ldd` 的缺失集合恰好是 `libEGL.so.1` 和 `libGLESv2.so.2`。
-- 两个 SONAME 不是单纯路径遗漏：全盘 `find` 无文件。
-- `libwayland-egl`、`libtpl-egl` 已安装，但不提供缺失的两个 SONAME。
-- 不是“没有 GPU/DRM”：VC4/V3D 已绑定并有 render node。
-- 不是 Weston 正在占用 display：Weston 命令和 unit 都不存在。
-- 没有活动 Wayland socket；用户目录中的条目只是指向不存在目标的软链接。
-- 没有证据表明单独安装 `mesa` 会把 `/hal/lib/driver` 加入普通 `ld.so` 搜索路径。
-- 没有找到独立软件 rasterizer 包，也没有从 metadata 证明当前 Mesa 包是否内建 llvmpipe。
+- The guess that the missing library is more than `libEGL` is ruled out: the complete `ldd` missing collection coincides with `libEGL.so.1` and `libGLESv2.so.2`.
+- Two SONAMEs are not simply missing: the complete `find` is not documented.
+- `libwayland-egl`, `libtpl-egl` has been installed but does not provide two missing SONAMEs.
+- Not "No GPU/DRM": VC 4 / V 3D has been bound and has been render node.
+- No, Weston is occupying display:Weston commands and unit does not exist.
+- No active Wayland sock; entries in the user directory are just soft links pointing to an object that does not exist.
+- There is no evidence that the installation of `mesa` alone will add `/hal/lib/driver` to the normal `ld.so` search path.
+- No independent software rasher package was found, and no proof from metadata that the current Mesa package is built-in to llvmpipe was found.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/rpi4_graphics_diagnosis.md)

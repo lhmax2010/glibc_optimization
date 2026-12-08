@@ -1,14 +1,14 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# L6 GStreamer 真释放相位测量报告
+# L 6 GStreamer Real Release Phase Measurement Report
 
-日期：2026-08-11  
-范围：仅 RPI4 测试板 `<TEST_BOARD_IP>`；未连接或操作 TV 产品板。未安装板上软件包，未修改持久配置。  
-通道：`<USER_HOME>/tizen-studio/tools/sdb`，序列号 `<TEST_BOARD_IP>:26101`，`sdb root on` 后执行。
+Date: 2026-08-11
+Range: RPI 4 test plate `<TEST_BOARD_IP>` only; no TV product board connected or operated. No plate package installed, no permanent configuration modified.
+Channel: `<USER_HOME>/tizen-studio/tools/sdb`, serial number `<TEST_BOARD_IP>:26101`, `sdb root on` after execution.
 
-## 1. 身份、环境与素材
+## 1. Identity, environment and materials
 
-### 1.1 身份门
+### 1.1 Identity Gate
 
 ```text
 kernel=6.12.80-arm-rpi4-v7l
@@ -21,33 +21,33 @@ IDENTITY_GATE_PASS
 IDENTITY_EXIT=0
 ```
 
-有效身份为 RPI4 测试板，`<PRODUCT_IMAGE>` 保护条件未命中。有效身份为 `uid=0(root)`。
+The valid identity is RPI 4 test board, `<PRODUCT_IMAGE>` protection condition unachieved. The valid identity is `uid=0(root)`.
 
-### 1.2 glibc 与协变量
+### 1.2 glibc
 
-| 项 | 实测 |
+|Item|Actual|
 |---|---|
 | glibc | `glibc-2.40-2.8.armv7l` |
-| libc 版本串 | GNU libc 2.40，`Compiled by GNU CC version 14.2.0` |
-| MemTotal / 初始 MemAvailable | 8,117,404 / 7,509,112 kB |
+|libc version string| GNU libc 2.40, `Compiled by GNU CC version 14.2.0` |
+|MemTotal / Initial MemAvailable| 8,117,404 / 7,509,112 kB |
 | overcommit | `vm.overcommit_memory=0` |
-| swap | `/dev/zram0`，3,246,960 kB，初始 Used=0 |
+| swap |`/dev/zram0`, 3,246,960 kB, initial Used = 0|
 | zram `mm_stat` | `4096 74 4096 0 4096 0 0 0 0` |
-| CPU | 4 核，online `0-3` |
-| governor | 4 核均为 `performance`，本轮未改动 |
-| THP | `/sys/kernel/mm/transparent_hugepage` 不存在 |
+| CPU |4 Nuclear, online `0-3`|
+| governor |4 is certified as `performance`, unchanged for current round|
+| THP |`/sys/kernel/mm/transparent_hugepage` does not exist|
 
-本轮镜像和 glibc release 与 `docs/l6_ffmpeg_swdecode_probe.md`、`docs/l6_tf_chromium_probe.md` 相同；与历史 AppUIA/AppUIB 的 `<TEST_IMAGE_A>`、glibc `2.40-3.12` 不同。
+This wheel mirror and glibc release is the same as `docs/l6_ffmpeg_swdecode_probe.md`, `docs/l6_tf_chromium_probe.md`; unlike `<TEST_IMAGE_A>` and glibc `2.40-3.12` of AppUIA/ AppUIB.
 
-### 1.3 素材
+### 1.3 material
 
-原始 `/root/cabi.mp4` 为 960x640、H.264 Baseline、30 fps、约 270.6 s，大小 88,765,233 B。采集前后 SHA-256 均为：
+The original `/root/cabi.mp4` is 960 x 640, H. 264 Baseline, 30 fps, about 270.6 s, size 88,765,233 B. Both before and after collection SHA-256 are:
 
 ```text
 f58743eaba12f47320c4d8ea0ea7f9418b91728335c74df0c352d9730f63dd48
 ```
 
-测试片使用板上 libav 软件编码路径生成：
+Test tablet using libav software encoded path generation:
 
 ```text
 gst-launch-1.0 -e filesrc location=/root/cabi.mp4 ! qtdemux name=d \
@@ -57,13 +57,13 @@ gst-launch-1.0 -e filesrc location=/root/cabi.mp4 ! qtdemux name=d \
   filesink location=/root/l6gstprobe/small_320x240.mp4
 ```
 
-管线退出 0，耗时 30.419 s。host `ffprobe` 复核结果为 MPEG-4 Part 2 Simple、320x240、yuv420p、约 30 fps、60.1 s、1,802 帧、1,679,164 B。320x240 YUV420 单帧约 115,200 B，小于 128 KiB。
+Pipe Out  0 , Time-consuming  30.419  s.host  `ffprobe`  Review of the results of the MPEG- 4  Part  2  Simple,  320 x 240 , yuv 420 p, About  30  fps,  60.1  s,  1,802  Frame,  1,679,164 B . 320 x 240  YUV 420  Single frame  115,200 B , less than  128 KiB .
 
 ### 1.4 LLDB
 
-镜像未自带可运行的 `lldb/lldb-server`。本轮临时使用已验证的官方 armv7l LLDB 22.1.8、`libLLVM.so.22.1` 和 `libclang-cpp.so.22.1`，通过一次性 `LD_LIBRARY_PATH` 运行，未安装 RPM。
+Mirrors Unattended Runable  `lldb/lldb-server` .Temporary use of certified official for this round armv 7 l LLDB  22.1.8 ,  `libLLVM.so.22.1`  and  `libclang-cpp.so.22.1` , One-time pass  `LD_LIBRARY_PATH`  Run, not installed RPM.
 
-一次性 sleep 最小门通过：
+One-time sleep minimum door passes:
 
 ```text
 (lldb) expr -t 5000000 -- (int)getpid()
@@ -76,27 +76,27 @@ SLEEP_ALIVE_AFTER=1
 SLEEP_CLEANED
 ```
 
-## 2. `gst_loop_decode` 交付与构建
+## 2. `gst_loop_decode` Delivery and Construction
 
-### 2.1 交付
+### 2.1 Delivery
 
-- 源码：`bench/gst_loop_decode/gst_loop_decode.c`
-- 板上产物：`bench/gst_loop_decode/gst_loop_decode.armv7l`
-- 源码 SHA-256：`af7e2ca3eaa1da189fed247158a6c3d690a456d8f7c5caa9d29c4dc5cafefb27`
-- 二进制 SHA-256：`f691077b718e73d9f281ffb1f08bf056fb4c4e1971ba571a227b0e9db959160e`
-- ELF：32-bit ARM EABI5，动态链接，interpreter `/lib/ld-linux.so.3`，Build ID `55094dc680596cda84ee65038deff16c47066993`
+- Source: `bench/gst_loop_decode/gst_loop_decode.c`
+- `bench/gst_loop_decode/gst_loop_decode.armv7l`
+- Source name SHA-256: `af7e2ca3eaa1da189fed247158a6c3d690a456d8f7c5caa9d29c4dc5cafefb27`
+- Binary SHA-256: `f691077b718e73d9f281ffb1f08bf056fb4c4e1971ba571a227b0e9db959160e`
+- ELF: 32 -bit ARM EABI 5, dynamic link, interpreter `/lib/ld-linux.so.3`, Build ID `55094dc680596cda84ee65038deff16c47066993`
 
-CLI：
+CLI:
 
 ```text
 gst_loop_decode <file> <cycles> <play_seconds> <null_seconds>
 ```
 
-程序显式创建 `filesrc/qtdemux/queue/mpeg4videoparse/avdec_mpeg4/fakesink`，用 `pad-added` 回调在每次从 NULL 回到 PLAYING 时重新连接 qtdemux video pad。每次 `gst_element_set_state` 后均用 `gst_element_get_state(..., 30 * GST_SECOND)` 阻塞确认。首次 PLAYING 前固定留 5 s T0 窗口；每周期输出 `PLAYING_REQUEST/PLAYING_START/NULL_REQUEST/NULL_DONE/NULL_WAIT_START/CYCLE_DONE` 时间戳；最后再等待一个 `null_seconds` 窗口。SIGINT/SIGTERM 会转入 NULL 并清理 pipeline。
+The program created `filesrc/qtdemux/queue/mpeg4videoparse/avdec_mpeg4/fakesink` visiblely, using `pad-added` to reconnect qtdemux video pad every time you return from NULL to PLAYING. Every time `gst_element_set_state` is confirmed by `gst_element_get_state(..., 30 * GST_SECOND)` blocking. For the first time, the PLAYING fixed 5 st 0 window; output `PLAYING_REQUEST/PLAYING_START/NULL_REQUEST/NULL_DONE/NULL_WAIT_START/CYCLE_DONE` time stamped per cycle; lastly, wait for a `null_seconds` window. SIGINT/ SIGTERM will move to NULL and clean up the Pipeline.
 
-### 2.2 开发环境处置
+### 2.2 Development of Environmental Disposal
 
-板上事实：
+The facts on the table:
 
 ```text
 MISSING:gcc
@@ -105,16 +105,16 @@ pkg-config --exists gstreamer-1.0 -> rc 1
 installed runtime: gstreamer-1.24.11-38.armv7l
 ```
 
-板上无 dnf/tdnf/zypper/yum，因此没有尝试用裸 RPM 改动板上软件状态。host 从 workspace `gbs.conf` 已配置的官方 Tizen Unified 仓库下载并只解包以下 devel RPM 到临时 sysroot：
+It’s not on the board. dnf/tdnf/zypper/yum, So no attempt to use naked. RPM Change software status on board.host From workspace  `gbs.conf`  Configured Official Tizen Unified Warehouse downloads and only unpacks below devel RPM To temporary sysroot:
 
 | host-only RPM | SHA-256 |
 |---|---|
 | `glib2-devel-2.80.5-0.armv7l.rpm` | `ed1d961371080299b643840806dbc26c5666ba9e56cd3b1d4d542b7d5a814f5f` |
 | `gstreamer-devel-1.24.11-41.armv7l.rpm` | `8882e2d4ac8a9c0205c518cd0477dec345adcd281cac3f9c165bff5ceb9e6e8e` |
 
-头文件为 GStreamer 1.24.11；devel RPM release 41 与板上 runtime release 38 不同。链接输入使用从板上拉回的实际 `libgstreamer-1.0.so.0`、`libgobject-2.0.so.0` 和 `libglib-2.0.so.0`，最终 ELF 的 NEEDED 即这三个 SONAME 加 pthread/libc。
+The head file is GStreamer 1.24.11; devel RPM release 41 is different from the one on the board runtime release 38. The link enters the actual `libgstreamer-1.0.so.0`, `libgobject-2.0.so.0` and `libglib-2.0.so.0`, and ultimately the NEDED of ELF is the three SONAME plus pthread/ libc.
 
-实际交叉编译核心命令为：
+The actual cross-compilation core commands are:
 
 ```text
 armv7l-tizen-linux-gnueabi-gcc -std=c99 -O2 -g -Wall -Wextra -Werror \
@@ -129,37 +129,37 @@ armv7l-tizen-linux-gnueabi-gcc -std=c99 -O2 -g -Wall -Wextra -Werror \
   -l:libglib-2.0.so.0 -pthread
 ```
 
-最终两周期 smoke 连续得到两组 PLAYING/NULL 标记，退出 0、stderr 为空。
+The final two cycles of smoke are marked with two successive groups of PLAYING/NULL and exit 0, stderr is empty.
 
-## 3. 相位有效性证据
+## 3. Phase validity evidence
 
-有效单路命令均为：
+All valid single-way orders are:
 
 ```text
 /root/l6gstprobe/gst_loop_decode small_320x240.mp4 2 20 30
 ```
 
-每轮 T1b 约在首轮 PLAYING 后 13 s；T2 严格取首轮 `NULL_DONE` 后 5 s。三轮 `NULL_DONE` 都在 `NULL_REQUEST` 后约 2 ms 出现，程序继续存活。
+Per round T 1 b About the first round. PLAYING after  13  s. T 2  Strict first round  `NULL_DONE`  after  5  s.Three rounds.  `NULL_DONE`  It’s all here.  `NULL_REQUEST`  Post-Annual  2 ms  The program continues to survive..
 
-冻结判据及同步发生的分类变化如下；正数表示 T2 比 T1b 增加：
+The following classification changes occurred with the freezing and synchronization; positive numbers indicate an increase in T 2 over T 1 b:
 
-| rep | glibc-heap T1b→T2 | other-anon T1b→T2 | file-backed | 总 PD T1b→T2 | glibc/other 段数 T1b→T2 | 冻结门 |
+| rep | glibc-heap T1b→T2 | other-anon T1b→T2 | file-backed |General PD T 1 b t 2|glibc/ other paragraph T 1 b ⁇ T 2|Freeze the door.|
 |---:|---:|---:|---:|---:|---|---|
-| 1 | +614,400 B（+0.585938 MiB） | -630,784 B | 0 | -16,384 B | 4/18 → 6/16 | 未通过：glibc PD 未下降 |
-| 2 | +610,304 B（+0.582031 MiB） | -622,592 B | 0 | -12,288 B | 4/18 → 6/16 | 未通过：glibc PD 未下降 |
-| 3 | +610,304 B（+0.582031 MiB） | -622,592 B | 0 | -12,288 B | 4/18 → 6/16 | 未通过：glibc PD 未下降 |
+| 1 | +614,400 B(+0.585938 MiB) | -630,784 B | 0 | -16,384 B | 4/18 → 6/16 |Not passed: glibc PD not decreased|
+| 2 | +610,304 B(+0.582031 MiB) | -622,592 B | 0 | -12,288 B | 4/18 → 6/16 |Not passed: glibc PD not decreased|
+| 3 | +610,304 B(+0.582031 MiB) | -622,592 B | 0 | -12,288 B | 4/18 → 6/16 |Not passed: glibc PD not decreased|
 
-按任务冻结定义，三轮 T1→T2 的 glibc-heap PD 均无下降，单路相位验证条件未成立。因此 S4 的 8 路并发前置门未满足，多路测量未启动。
+As defined by the task freeze, the glibc-heap PD of T 1  ⁇ T 2 has not declined in three rounds, and the single-way phase authentication condition has not been established. Therefore, the 8 road of S 4 has not been pre-opened and the multiple-road survey has not been activated.
 
-同一批次的后续事实是：三轮 T2→T4 的 glibc-heap PD 均下降 1,425,408 B，且 trim 返回 1；该数据列入下一节，但不用于改写上述冻结门结果。
+The same follow-up was that the glibc-heap PD of T 2  ⁇ T 4 had fallen by 1,425,408 B and the trim returned 1; the data were included in the next section, but were not used to rewrite the results of the above-mentioned freeze.
 
-## 4. 单路核心数据
+## 4. Single-circuit core data
 
-### 4.1 各点画像
+### 4.1, each image.
 
-PD 单位为 MiB。fault 为进程累计 `minflt/majflt`；MemAvailable 单位 kB。
+PD is MiB. Faault is the cumulative `minflt/majflt`; MemAvailable kB unit.
 
-| rep | 点 | glibc-heap | other-anon | file-backed | 总 PD | faults | MemAvailable |
+| rep |Points| glibc-heap | other-anon | file-backed |General PD| faults | MemAvailable |
 |---:|---|---:|---:|---:|---:|---:|---:|
 | 1 | T0 | 1.078125 | 0.058594 | 0.496094 | 1.632812 | 1662/0 | 7,480,028 |
 | 1 | T1a | 2.191406 | 1.695312 | 0.496094 | 4.382812 | 2625/0 | 7,468,424 |
@@ -180,34 +180,34 @@ PD 单位为 MiB。fault 为进程累计 `minflt/majflt`；MemAvailable 单位 k
 | 3 | T4 | 1.414062 | 0.531250 | 0.511719 | 2.457031 | 2632/0 | 7,439,164 |
 | 3 | T5 | 1.925781 | 2.011719 | 0.511719 | 4.449219 | 3149/0 | 7,477,180 |
 
-三轮所有采样的 zram `orig_data_size/compr_data_size` 均为 4,096/4,096 B，swap Used 保持 0。
+All zram `orig_data_size/compr_data_size` samples were 4,096/4,096 B, swap Used maintained 0.
 
-### 4.2 T2→T4 与再次 PLAYING
+### 4.2 T 2  ⁇ T 4 and again PLAYING
 
-`A_ceiling` 为合同算术口径 T2 glibc-heap PD 减 T4 glibc-heap PD。由于第 3 节冻结门未通过，表中只记录该派生量，不替代相位门。
+`A_ceiling` is the contract arithmetic calculator T 2 glibc-heap PD minus T 4 glibc-heap PD. Since Section 3 has not been passed, only the derivative is recorded in the table and is not a substitute for the phase.
 
-| rep | T1b→T2 glibc 自然下降 | `A_ceiling` | A/T2 glibc | trim_return | T4→T5 refault min/maj | T3 注入包络 |
+| rep |T 1 bT 2 glibc natural decline| `A_ceiling` | A/T2 glibc | trim_return | T4→T5 refault min/maj |T 3 Injected|
 |---:|---:|---:|---:|---:|---:|---:|
 | 1 | -0.585938 MiB | 1.359375 MiB | 48.8079% | 1 | 518/0 | 1.01 s |
 | 2 | -0.582031 MiB | 1.359375 MiB | 48.9451% | 1 | 522/0 | 1.03 s |
 | 3 | -0.582031 MiB | 1.359375 MiB | 49.0141% | 1 | 517/0 | 1.03 s |
-| 中位数 | **-0.582031 MiB** | **1.359375 MiB** | **48.9451%** | 1 | **518/0** | **1.03 s** |
+|Medium| **-0.582031 MiB** | **1.359375 MiB** | **48.9451%** | 1 | **518/0** | **1.03 s** |
 
-“自然下降”为负表示 T2 高于 T1b。T3 包络包含 attach、栈回溯、`malloc_info`、flush/fclose、trim 和 detach，不是 `malloc_trim` 函数体的独立耗时。
+“Natural Decline is negative T 2  Higher T 1 b.T 3  Package contains attach, Inn Backtrace,  `malloc_info` , flush/fclose, trim and detach, No, it’s not.  `malloc_trim`  The function is independent and time-consuming.
 
-三轮 attach 前均执行 `thread list + bt all`，所有线程栈对 `malloc/calloc/realloc/free/arena` 的命中数均为 0。所选 thread 1 均停在 `clock_nanosleep → sleep_seconds`，三轮注入后进程仍存活；第二轮 PLAYING marker 和 T5 均取得，随后 SIGTERM 使程序转入 NULL、输出 STOPPED 并清理。
+Three rounds. attach Formerly executed  `thread list + bt all` , All threads are paired.  `malloc/calloc/realloc/free/arena`  All hits.  0 .Selected thread  1  Stopped  `clock_nanosleep → sleep_seconds` , Three-round post-injection process still alive; second round PLAYING marker and T 5  All obtained, then SIGTERM Make the procedure go back. NULL, Output STOPPED And clean up..
 
-## 5. 多路并发
+## 5 . Multiple ways of running.
 
-| 计划 | 执行状态 | 原因 | 数据 |
+|Planned|Execute Status|Reason|Data|
 |---|---|---|---|
-| 8 路，错开 1 s，全部 NULL 后逐个 trim | 未执行 | 三轮单路 T1b→T2 glibc-heap PD 均未下降，未满足 S4 前置门 | n/a |
+|8 road, staggered 1 s, all NULLs then one by one|Not implemented|T 1 b ⁇ T 2 glibc-heap PD has not fallen, not satisfied S 4 front door| n/a |
 
-因此没有 8 路 A_ceiling 汇总，也没有并发 zram/MemAvailable 数据。
+Therefore, 8 Road A_ceiling is not aggregated, nor are zram/MemAvailable data distributed.
 
-## 6. `malloc_info` 分布
+## 6. `malloc_info` Distribution
 
-XML 在 T2、trim 前采集。fast/rest 使用 XML 最末全局 `<total>`；unsorted 为各 heap `<unsorted total=...>` 求和。
+XML collects it before T 2, trim. Fast/rest uses XML's final global `<total>`; unsorted for the sum of hisap `<unsorted total=...>`.
 
 | rep | arena | fast count/bytes | rest count/bytes | unsorted count/bytes | fast/(fast+rest) | unsorted/rest | system current bytes |
 |---:|---:|---:|---:|---:|---:|---:|---:|
@@ -215,31 +215,31 @@ XML 在 T2、trim 前采集。fast/rest 使用 XML 最末全局 `<total>`；unso
 | 2 | 8 | 77 / 2,192 | 264 / 2,535,464 | 134 / 1,808,478 | 0.0864% | 71.3273% | 3,747,840 |
 | 3 | 8 | 77 / 2,192 | 274 / 2,538,818 | 129 / 1,774,809 | 0.0863% | 69.9069% | 3,751,936 |
 
-`malloc_info` 不导出 tcache residency，未从 XML 推测 tcache 字节数。`rest` 包含的不只是 unsorted，二者没有混写。
+`malloc_info` does not export tcache residency, does not speculate from XML on the tcache bytes. `rest` contains more than unsorted, and the two are not mixed.
 
-## 7. 与既有目标对照
+## 7.
 
-| 目标/相位 | glibc T2→T4 回收比例 | A_ceiling | 镜像 / glibc | 口径事实 |
+|Target/phase|glibc T 2  ⁇ T 4 recycling ratio| A_ceiling |Mirror / glibc|The caliber facts|
 |---|---:|---:|---|---|
-| 本轮 GStreamer NULL 后 | 48.9451% 中位数 | 1.359375 MiB | `<TEST_IMAGE_B>`, `2.40-2.8` | T1b→T2 glibc PD 未下降，未过冻结相位门 |
-| 上轮 GStreamer 暂停态 | 0.2833% 中位数 | 0.007812 MiB | 同镜像、同 glibc | SIGSTOP 时 decoder 缓冲仍活跃 |
-| Chromium | 0.196% 中位数 | 0.019531 MiB | 同镜像、同 glibc | 释放相位未独立验证 |
-| TensorFlow Lite | n/a | n/a | 同镜像、同 glibc | 预筛未过 1 MiB glibc 增长门 |
-| AppUIA | 4.48% | 0.219 MiB | `<TEST_IMAGE_A>`, `2.40-3.12` | 不同镜像，历史静置态测量 |
-| AppUIB | 5.03% | 0.438 MiB | `<TEST_IMAGE_A>`, `2.40-3.12` | 不同镜像，历史静置态测量 |
+|This round after GStreamer NULL|48.9451 % Median| 1.359375 MiB | `<TEST_IMAGE_B>`, `2.40-2.8` |T 1 bQT 2 glibc PD has not declined, has not frozen phase doors|
+|Previous GStreamer Pause|0.2833 % Median| 0.007812 MiB |Same image, same glibc|Decoder buffer is still active while SIGSTOP|
+| Chromium |0.196 % Median| 0.019531 MiB |Same image, same glibc|Release phase not independently validated|
+| TensorFlow Lite | n/a | n/a |Same image, same glibc|Not prescreened 1 MiB glibc growth door|
+| AppUIA | 4.48% | 0.219 MiB | `<TEST_IMAGE_A>`, `2.40-3.12` |Different mirrors, historical static measurements.|
+| AppUIB | 5.03% | 0.438 MiB | `<TEST_IMAGE_A>`, `2.40-3.12` |Different mirrors, historical static measurements.|
 
-以上只并列原值与采集口径，没有把不同镜像或未通过相位门的数据作为直接 A/B。
+The above is a parallel of the original values and the calibrations collected and does not refer to data from different mirrors or without the phase door as direct A/B.
 
-## 8. 失败、限制与恢复现场
+## 8. Failed, restricted and restored site
 
-- host 首次解包 devel RPM 时相对路径多一层，`rpm2cpio` 找不到文件，未产生有效 sysroot；修正 host 路径后重新解包成功，板上未受影响。
-- 初版程序将 `g_shell_quote()` 的单引号交给 GStreamer parser，filesrc 尝试打开带单引号的路径，smoke 真实退出码为 4。改为命名 filesrc 并通过 `g_object_set(location=...)` 设置路径后通过。
-- parse-launch 延迟 pad 链接版在第二周期报 qtdemux `not-linked`，该次单路 rep1 退出 91 并完整归档。改为显式 `pad-added` 重链后，两周期 smoke 和正式 3/3 均退出 0。
-- T1b→T2 同时发生 glibc/other 分类段数变化；报告保留各类 PD、段数和总 PD，不把一个类别的变化替代为总量变化。
-- `glibc-heap` 是 `[heap]` 加 1 MiB 对齐匿名段的历史代理口径，不是 allocator ownership 的逐页证明。
-- 三轮 dmesg alert 文件完全相同，只包含开机 21 s 的 `oom_control is deprecated` 和 uptime 83955 s 的旧 sdbd `oom_adj` 行；本轮未出现新增 LMK/OOM/fatal 行。
+- Most devel RPM was first unpacked with more than one layer of relative path, `rpm2cpio` could not find the file and did not produce a valid sysroot; the package was successfully re-resolved after fixing the host path without impact on the plate.
+- The first version gives the single quote from `g_shell_quote()` to GStreamer parser, filesrc, which tries to open the path with the single quote, and the real exit code from smoke is 4. It is renamed filesrc and passed after the path is set by `g_object_set(location=...)`.
+- parse-launch Delay pad Linked version in second cycle qtdemux  `not-linked` , It’s a one-way trip. rep 1  Quit  91  and complete archiving.  `pad-added`  After the chain, two cycles. smoke and official  3/3  Quit All  0 .
+- T 1 b  ⁇ T 2 is also subject to a change in glibc/other sub-section; the report retains the various PDs, paragraphs and total PDs and does not replace a change in one category with a change in total.
+- `glibc-heap` is the historical proxy of `[heap]` plus 1 MiB, not allocator ownship.
+- Three rounds. dmesg alert The file is identical, only the starter is included.  21  s `oom_control is deprecated`  and uptime  83955  s Old sdbd  `oom_adj`  rows;no new additions in current cycle LMK/OOM/fatal Okay..
 
-板上恢复证据：
+The evidence is restored on board:
 
 ```text
 DELETE_EXIT=0
@@ -252,19 +252,21 @@ gstreamer-1.24.11-38.armv7l
 gstreamer-utils-1.24.11-38.armv7l
 ```
 
-临时转码片、程序、探针和 LLDB 运行库均已删除。原片大小和 SHA-256 未变。host-only devel sysroot、下载 RPM 和仓库 metadata 也已删除并验证目录不存在。
+Temporary transcoders, programs, probes, and LLDB run libraries have been deleted. The original size and SHA-256 remain unchanged. host-only devel sysroot, download RPM and repository metada have also been deleted and the directory does not exist.
 
-## 9. 原始文件清单
+## 9. Original list of documents
 
-完整清单含 122 条原始/派生文件路径：
+The complete list contains the path to the original/derived files of 122:
 
 - `board_results/l6_gst_release_phase_20260811/raw_file_manifest.tsv`
 
-主要路径：
+Main path:
 
-- `board_results/l6_gst_release_phase_20260811/stage0/`：身份、环境、glibc、素材、devel 处置、构建、LLDB 与所有 smoke 原文。
-- `board_results/l6_gst_release_phase_20260811/single/rep{1,2,3}/`：正式三轮 T0/T1a/T1b/T2/T4/T5、marker、完整 LLDB 输出、malloc_info XML、dmesg 与清理证据。
-- `board_results/l6_gst_release_phase_20260811/single/failed_dynamic_relink_rep1/`：第二周期 qtdemux 重链失败的完整原文。
-- `board_results/l6_gst_release_phase_20260811/single/phase_values.tsv`、`derived_values.tsv`、`malloc_info_values.tsv`、`median_summary.txt`：原值与派生量。
-- `board_results/l6_gst_release_phase_20260811/scripts/single_rep.sh`：实际执行 runner。
-- `board_results/l6_gst_release_phase_20260811/precleanup_evidence.txt`、`cleanup_evidence.txt`、`host_temp_cleanup_evidence.txt`：恢复现场证据。
+- `board_results/l6_gst_release_phase_20260811/stage0/`: Identity, environment, glibc, material, devel disposal, construction, LLDB and all smoke originals.
+- `board_results/l6_gst_release_phase_20260811/single/rep{1,2,3}/`: Official three rounds T 0 / T 1 a/T 1 b/T 2 / T 4 / T 5, marker, full LLDB output, malloc_info XML, dmesg and clean-up evidence.
+- `board_results/l6_gst_release_phase_20260811/single/failed_dynamic_relink_rep1/`: Full original of failed qtdemux heavy chain for the second cycle.
+- `board_results/l6_gst_release_phase_20260811/single/phase_values.tsv`, `derived_values.tsv`, `malloc_info_values.tsv`, `median_summary.txt`: original and derived.
+- `board_results/l6_gst_release_phase_20260811/scripts/single_rep.sh`: Actual execution runner.
+- `board_results/l6_gst_release_phase_20260811/precleanup_evidence.txt`, `cleanup_evidence.txt`, `host_temp_cleanup_evidence.txt`: restoration of evidence on the scene.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/l6_gst_release_phase_probe.md)

@@ -1,87 +1,89 @@
-# 周末无人值守批量汇总（2026-09-12 至 09-14）
+# Unable to maintain batch summary on weekends (2026-09-12 to 09-14)
 
-文件名与标题是 PM 指定批次；实际 host 操作于 2026-09-11 执行，UTC 见机器回执。
-日期仅作批次标识。全程未连测试板、未提权、未 reboot，21 格没有重跑或改值。
+File name and title are PM-specified batches; actual host operation is executed at 2026-09-11, UTC see machine reply.
+The date is marked only with batches. reboot,  21  The grid is not rerun or revalued..
 
-## 1. 逐段状态
+## 1. Paragraph by paragraph
 
-| 段 | 状态 | 证据 / 说明 |
+|Paragraph|Status|Evidence / Description|
 |---|---|---|
-| 1 定向脱敏与扫描器 | 完成 | [更正报告](weekend_redaction_20260911.md)、[14 token 哈希链](../data/raw/demo_v12_delivery_20260911/weekend/redaction.json)；仅三份 TCP 7 行，历史未改写 |
-| 2 自检与切库 | 完成 | 隔离与 GitHub 远端各 18/18 完整 verify、129/129 注入拒绝；annotated v12 已推并核验 |
-| 3 材料收口 | 完成 | [复审简报](v12_review_brief.md)；未联系第三方；所有数值来自已验收公开件 |
-| 4 周一材料 | 完成 | 本文与[机器回执](../data/raw/demo_v12_delivery_20260911/weekend/verification.json)；后置材料不改代码或测量 |
+|1 Orientation desensitization and scanner|Completed|[Corrigendum report](weekend_redaction_20260911.md), [14 token Hash chain](../data/raw/demo_v12_delivery_20260911/weekend/redaction.json); only 3 TCP 7 lines, unrewritten|
+|2 Self-inspection and Quantification|Completed|Isolation and GitHub remote 18/18 complete verify, 129/129 injection refusal; annotated v 12 has been pushed and verified|
+|3 Material Closure|Completed|[Review of briefing notes](v12_review_brief.md); no contact with third parties; all values from accepted and accepted public messages|
+|4 Monday material|Completed|This text is with [Machine Repository](../data/raw/demo_v12_delivery_20260911/weekend/verification.json); after-files do not change code or measure|
 
-**当前有效交付快照是 demo-v12。** demo-v11 标签保留，所有历史停止记录保留。
+** The current valid delivery snapshot is demo-v 12.** demo-v 11 tags are kept and all historical records are stopped.
 
-矩阵[隔离摘要](../data/raw/demo_v12_delivery_20260911/weekend/isolated_matrix.tsv)与
-[GitHub 摘要](../data/raw/demo_v12_delivery_20260911/weekend/github_matrix.tsv)逐格记录身份和完整
-host-tests；每套均三克隆 × 六环境，不因提示“3×5”而删除既有损坏工具形态。
-[额外 GitHub 三形态重放](../data/raw/demo_v12_delivery_20260911/weekend/public_replay_clones.log)
-的完整/无 tag/浅克隆各五份派生物 byte cmp 通过；浅克隆缺固定对象时预期 RC=2，
-有明确 fetch 诊断，补对象后仍无 tag/仍浅克隆而 PASS，不算跳过。
-47 项针对性测试、246 项 runner 回归通过。冻结快照链接：交付面 723 / 全仓 1483，
-均 PASS；双语模板按根 README 解释，含 zh README 和 INDEX。HTML 重建 58184 字节 cmp
-静默；当前树脱敏结果见[复扫](../data/raw/demo_v12_delivery_20260911/weekend/after_scan.json)。
+Matrix [Summary of isolation](../data/raw/demo_v12_delivery_20260911/weekend/isolated_matrix.tsv) with
+[GitHub Summary](../data/raw/demo_v12_delivery_20260911/weekend/github_matrix.tsv) Record identification and integrity on a case by case basis
+Most-tests; three clones x six environments per set, without removing the damaged tool form by hinting to “3 x 5”.
+[Extra GitHub Three-form replay](../data/raw/demo_v12_delivery_20260911/weekend/public_replay_clones.log)
+byte cmp; expected RC = 2,
+A clear fitch diagnosis with no tag/still light clones and PASS is not a skip.
+47 Target Test, 246 Runner returns to pass. Freezing snapshot links: 723 / All-Back 1483
+Both PASS; bilingual templates are explained by root README, with zh README and INDEX. HTML recreate 58184 bytes cmp
+Silence; for current results of tree dissensitization see [Reclean](../data/raw/demo_v12_delivery_20260911/weekend/after_scan.json).
 
-## 2. 关键数字（沿用已验收数据）
+## 2. Key figures (continuation of accepted and accepted data)
 
-以下为 cycle=1 每臂三重复的独立列中位，不能拿展示前后中位重新算百分比。
-每个数字的共同来源为 [summary.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/summary.tsv)
-与 [cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv)，
-单位解释及逐数字入口见 [L1 指南](demo_reproduction_guide_20260901.md#l1-system-before-after)。
+The following is the middle of the separate column of cycle = 1, which repeats each arm, and cannot be recalculated as a percentage of the median before and after the presentation.
+Common source for each number is [summary.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/summary.tsv)
+With [cycles.tsv](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv),
+The unit explanation and digital entry point can be found in [L1 Guide](demo_reproduction_guide_20260901.md#l1-system-before-after).
 
-| 组 | RSS 前 → 后 MiB | RSS 降幅中位 | 系统配对净效应 MiB | 释放点调用中位 ms |
+|Group|RSS Front & Post MiB|RSS Medium Decline|Net effect of system pairing MiB|Release Point Call Middlems|
 |---|---|---|---|---|
 | G1 mixed | 13.015625 → 7.718750 | 40.696279% | −0.167969 | 1.458574 |
 | G2 medium-only | 13.152344 → 7.191406 | 45.322245% | +5.304688 | 1.478167 |
 | G3 gst | 8.671875 → 6.859375 | 21.009919% | +1.855469 | 0.843612 |
 
-- 三组 none 的 RSS 下降均为 0，不代表 MemAvailable 不变；mixed 的系统净效应确为负。
-  配对为同编号重复/周期的顺序 none，不能称并行同期。[逐周期证据](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv)。
-- gst p99 中位差 −1.652834 ms 对基线重复离散 11.794149 ms，固定规则方向 REPORT_ONLY、
-  未检出不等于零代价；没有与旧 gst 数据混池。[判定](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_comparison.json)。
-- G4 堆 PD 下降 88/0/4 KiB；RSS 降幅中位 0.033659%，1899.209517 ms 是**含 gdb/ptrace
-  的注入开销**，不是上表约 1 ms 的钩子代价。G4 无 none，系统净效应 NA；静置 minflt
-  1/0/1，与下周期分开。[G4 原表](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv)。
-- 已观测 capture/next-cycle major faults 为 0，末周期 next-cycle NA 不改写为零。
-  trim/none 使用相同已核验 ELF，运行时调用不改变二进制体积。[整轮报告](system_level_before_after_20260908.md)。
-- 常驻守护收益很小，与同目标 enlightenment 的 272 / 36 KiB 反例同向；8–20 KiB 属官方 GST 工具进程（2026-09-15 N12-03 订正）。不证明产品收益或一般整机收益。
-  [B/B2](tizen_native_evidence_20260904.md)。
+- The three group zeros of RSS are 0, which does not mean that they are not changed; the net system effect of mixed is negative.
+  Matches the order of the same number/cycle none, which cannot be called a parallel period. [Proof-by-protest](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv).
+- gst p 99 median difference - 1.652834 ms duplicated split 11.794149 ms against the baseline, fixed rule direction REPORT_ONLY,
+  Failure to detect is not equal to zero cost; no pool with old gst data. [Decision](../data/raw/system_level_before_after_20260908/accepted_matrix/gst_comparison.json).
+- G 4 stack PD down 88/0/4 KiB; RSS medium drop 0.033659 %, 1899.209517 ms is** with gdb/ptrace
+  The cost of injection** is not the cost of hooks on 1 ms, as indicated above. G 4 has none, net effect of the system NA; static minflt
+  1/0/1, separate from the next cycle. [G4 Original Table](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv).
+- Capture/next-cyclé major papers are observed as 0, and the last-cycle next-cycle NA is not rewritten to zero.
+  Trim/none uses the same verified ELF, which is used to run without changing the binary volume. [Full cycle of reports](system_level_before_after_20260908.md).
+- The resident guardian’s pay is small, and he’s the same target. enlightenment 272  /  36 KiB  Reverse same.  8 – 20 KiB  Official GST Tool Process( 2026-09-15  N 12-03  Revised). No product or general machine gain is certified.
+  [B/B2](tizen_native_evidence_20260904.md).
 
-## 3. 推库身份清单
+## 3.
 
-| 对象 | SHA | 说明 |
+|Object| SHA |Annotations|
 |---|---|---|
-| main 脱敏修复 | `0518993f3e905eb6e3f32996bd88288187492134` | 第 1 段完成后已推 |
-| main 切库源 | `60c102d39fcc6293d3a77ee2081fac83e4f60482` | demo 的直接父提交，完整快照源 |
-| demo / demo-v12 peel commit | `9ff3fe9c0e91b6be6b599fd6abab6276e8556ade` | 相对切库源仅双语 README |
-| demo-v12 annotated tag 对象 | `26e46c46fdc32c04da08fa31b317800dda25d560` | 与 commit 分列，不混淆对象类型 |
-| 保留 demo-v11 commit | `0e8a2f731b13690009badf1ca2acbd57018e7bc8` | 旧标签未重写 |
+|main dissensitization repair| `0518993f3e905eb6e3f32996bd88288187492134` |Paragraph 1 has been pushed since it was completed|
+|main CacheCreate Source| `60c102d39fcc6293d3a77ee2081fac83e4f60482` |Demo Direct Father Submitted, Full Snapshot Source|
+| demo / demo-v12 peel commit | `9ff3fe9c0e91b6be6b599fd6abab6276e8556ade` |Relative tectonic source is bilingual only README|
+|Demo-v 12 annotated tag object| `26e46c46fdc32c04da08fa31b317800dda25d560` |Dissociate with committee, without confusing object types|
+|Keep demo-v 11 committee| `0e8a2f731b13690009badf1ca2acbd57018e7bc8` |Old tab not rewrite|
 
-此汇总、简报和远端验证日志属于切库后的 main 文档提交，不假称在冻结 demo 内。
-该后置 main 提交可用 `git log -1 --format=%H -- docs/weekend_summary_20260914.md` 定位；
-最终推送 SHA 在交付回复中报告，避免把自引用提交 SHA 写成不可实现的固定字面值。
+This summary, brief and remote validation log is submitted as a main document after the tectonics and is not assumed to be in the freeze demo.
+This post-main submits a usable `git log -1 --format=%H -- docs/weekend_summary_20260914.md` location;
+Ultimately send SHA to report in the delivery response to avoid submitting SHA as an unattainable fixed print value.
 
-## 4. 预授权实际处置与硬停审计
+## 4. Pre-authorized physical disposal and hard-to-end audits
 
-| 授权 | 实际处置 |
+|Authorization|Actual disposal|
 |---|---|
-| A / D | 三 TCP 共 14 端点不可逆替换；原始哈希不变，三个 public manifest 与引用记录更新；初始扫描无其他当前树命中；历史可见性只列不改 |
-| B | 2026-09-15 N13-01 续订正：全周期口径为 41.8% / 45.2% / 16.0%，表中为 cycle=1；G2 首周期 45.322245%、全周期 45.177290%，此前 N12-07 混称撤销，数据均保留。新文档链接实查；地址前缀、CIDR 与数字误改负控在提交前修复 |
-| C | 缺 ARM 工具链/GBS 等沿用显式 SKIPPED；坏 rpmspec 按既有环境规则处理，静态 spec/合同/注入/脱敏门照常执行 |
-| E / F / G / H | 当前无新硬停命中；没有改合同/验收带/测量/派生指标，没有削弱或跳过门，没有需要连板确认的问题 |
+| A / D |3 TCP: 14 endpoints are irreversible; original Hash is unchanged, with three public records updated and references updated; no other current tree hits are available for the initial scan; historical visibility is only shown as unchanged|
+| B |2026-09-15 N 13-01 Extension: full-cycle calibre 41.8 %/ 45.2 %/ 16.0 %, table cycle = 1; G 2 first cycle 45.322245 %, full cycle 45.177290 %, before N 12-07 was withdrawn, data retained. New document link check; address prefixes, CIDR and digital error control repaired before submission|
+| C |Short of ARM tool chain/GBS, etc. to follow the dominant SKIIPED; bad rpmspec treated in accordance with established environmental rules, static spec/contract/injection/dissensitization|
+| E / F / G / H |There is no new hard-cut hit; no change in contract/reception/reception/measuring/revenue indicator, no weakening or jumping through the door, no issue requiring confirmation by the board|
 
-此前 tag/SHA 与 TCP STOP 仍是历史事实，不改写为当时 PASS；本次只记录获新授权后的闭合。
-四个非空目录按 [PM 台账](pm_decisions.md)为已知项，内容已归档，非我方文件没有清除。
+This time, only the closure of the new authorization was recorded.
+The four non-empty directories are based on [PM The bill](pm_decisions.md) as a known item, the contents have been archived and the non-other file has not been cleared.
 
-## 5. 建议 PM 周一优先处理
+## 5. Recommended PM priority Monday
 
-1. 正式 release 的历史隐私/仓库可见性策略：旧三份 TCP 的历史对象仍可恢复；本次“零命中”
-   只指当前工作树，不含历史。此轮已有明确只列不改授权，不是未授权的历史清理。
-2. 四个非空 GDB 目录的长期归属与保留策略：本次作为已知项接受，不要求再次连板才能交付。
-3. 产品侧实测收益与代价预算、媒体/完整原始件交付安排：沿用既有后续计划；测试板绝对值不
-   外推产品/整机收益，默认 L2 的包外资产前置不因本次 host 自检消失。
+1. Official releasing historical privacy/store visibility strategy: the old three TCP historical objects can still be restored; this is a "zero hit"
+   This round is clearly not an unauthorized historical clean-up.
+2. The long-term attribution and retention strategy for four non-empty GDB directories: this time accepted as a known item without requiring a re-link for delivery.
+3. Product side measuring benefits and cost budget, media/complete original delivery arrangements: follow-up plan; test boards are not absolute
+   Extrapolating products/All-time return, default L 2  The foreign investment is not in the process of being delivered. host Self-censorship disappears..
 
-全部交付门通过，暂无需要 PM 立即裁决才能继续的事项。上述排序是正式 release / 产品落点
-的后续建议，不是本轮未闭合的硬停项。
+All delivery doors pass without immediately PM ruling on matters to continue. The above ranking is the official release/ product drop point
+and not a closed hard stop for the current round.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/weekend_summary_20260914.md)

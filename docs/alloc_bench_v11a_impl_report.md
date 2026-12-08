@@ -2,23 +2,23 @@
 
 # alloc_bench v1.1a implementation report
 
-## 1. 交付清单
+## 1. Delivery list
 
-- `bench/alloc_bench/alloc_bench.c`: 新增 `--idle-trim`；释放后、idle 前按需调用 `malloc_trim(0)`；JSON schema 仍为 `alloc_bench_v1_1`，新增顶层字段 `idle_trim`、`idle_trim_ret`、`idle_free_bytes_measure`、`idle_free_bytes_idle`。
-- `bench/alloc_bench/selftest.sh`: 原 A7 替换为 A7a + A7b；A7a 使用进程内 free-byte 字段，不再解析 XML 求和；A7b 验证 opt-in trim 后 OS 级 RSS 回收。
-- `bench/alloc_bench/README.md`: 同步 `--idle-trim`、新增 JSON 字段、A7a/A7b 验收说明。
+- `bench/alloc_bench/alloc_bench.c`: Add `--idle-trim`; call `malloc_trim(0)` before release; JSON schema remains `alloc_bench_v1_1` and add top-level fields `idle_trim`, `idle_trim_ret`, `idle_free_bytes_measure`, `idle_free_bytes_idle`.
+- `bench/alloc_bench/selftest.sh`: Former A 7 was replaced by A 7 a + A 7 b; A 7 a field within the process free-byte is used and the XML request is not resolved; A 7 b validates opt-in trim after OS grade RSS recovery.
+- `bench/alloc_bench/README.md`: Sync `--idle-trim`, add new JSON field, A 7 a/ A 7 b
 
-## 2. 验收门复跑摘要
+## 2. Summary of acceptance and rerun
 
 ### selftest A1-A6/A7a/A7b/A8/A9
 
-命令：
+Command:
 
 ```text
 bench/alloc_bench/selftest.sh > /tmp/alloc_bench_v11a_impl_logs/selftest.out 2>&1
 ```
 
-输出摘录：
+Output extract:
 
 ```text
 SELFTEST_RC=0
@@ -40,15 +40,15 @@ PASS A9 v1 profile old-field compatibility
 SUMMARY PASS=11 FAIL=0
 ```
 
-### A7a 独立样本
+### A 7 a stand-alone sample
 
-命令：
+Command:
 
 ```text
 bench/alloc_bench/alloc_bench.host --profile mixed --threads 2 --seed 20260709 --warmup 1 --duration 3 --idle 1 --idle-release 50 --outdir /tmp/alloc_bench_v11a_impl_logs/a7a
 ```
 
-实测：
+Actual:
 
 ```text
 a7a: idle_trim=False idle_trim_ret=-1
@@ -57,17 +57,17 @@ a7a: idle_free_bytes_measure=6169265 idle_free_bytes_idle=31413146 free_delta_by
 a7a: measure_rss_kb_median=57272 idle_rss_kb=57040 rss_reclaimed_kb=232 rss_abs_delta_kb=232
 ```
 
-A7a 判定：free-byte 增量 `25243881` bytes >= 70% 阈值 `18008768` bytes；RSS 绝对差 `232 KiB` < 10% 阈值 `2512.4 KiB`。
+A 7 a Decision: free-byte incremental `25243881` bytes > = 70 % threshold `18008768` bytes; RSS absolute deviation `232 KiB` < 10 % threshold `2512.4 KiB`.
 
-### A7b 独立样本
+### A 7b stand-alone sample
 
-命令：
+Command:
 
 ```text
 bench/alloc_bench/alloc_bench.host --profile mixed --threads 2 --seed 20260709 --warmup 1 --duration 3 --idle 1 --idle-release 50 --idle-trim --outdir /tmp/alloc_bench_v11a_impl_logs/a7b
 ```
 
-实测：
+Actual:
 
 ```text
 a7b: idle_trim=True idle_trim_ret=1
@@ -76,11 +76,11 @@ a7b: idle_free_bytes_measure=6528641 idle_free_bytes_idle=32065011 free_delta_by
 a7b: measure_rss_kb_median=56936 idle_rss_kb=26944 rss_reclaimed_kb=29992 rss_abs_delta_kb=29992
 ```
 
-A7b 判定：OS 级回收 `29992 KiB` >= 30% 阈值 `7537.2 KiB`。这是 `--idle-trim`/L6 仪器的 host 侧定量预览。
+A 7b determines: OS tier recovery `29992 KiB` > = 30 % threshold `7537.2 KiB`. This is a host side preview of `--idle-trim`/L 6 instruments.
 
 ### host-asan idle-trim
 
-命令：
+Command:
 
 ```text
 env -u GLIBC_TUNABLES ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 UBSAN_OPTIONS=halt_on_error=1 \
@@ -89,7 +89,7 @@ env -u GLIBC_TUNABLES ASAN_OPTIONS=abort_on_error=1:detect_leaks=1 UBSAN_OPTIONS
   --outdir /tmp/alloc_bench_v11a_impl_logs/asan_idle_trim
 ```
 
-结果：
+Results:
 
 ```text
 ASAN_RC=0
@@ -98,26 +98,26 @@ schema=alloc_bench_v1_1
 idle_trim=True
 ```
 
-注：ASan allocator 环境下 RSS 回收量不用于 A7b 裁决；本门只要求零 sanitizer 报告。
+Note: RSS recovery in the Asan allocator environment is not used for the A 7 b award; only zero Sanitizer report is required for this door.
 
 ### A5 armv7l
 
-命令：
+Command:
 
 ```text
 make -C bench/alloc_bench armv7l
 file bench/alloc_bench/alloc_bench.armv7l
 ```
 
-输出：
+Output:
 
 ```text
 bench/alloc_bench/alloc_bench.armv7l: ELF 32-bit LSB executable, ARM, EABI5 version 1 (SYSV), dynamically linked, interpreter /lib/ld-linux.so.3, BuildID[sha1]=84b64a818b140ba3b07acc931b83bc8a754fecb7, for GNU/Linux 3.2.0, with debug_info, not stripped
 ```
 
-## 3. JSON 字段核对
+## 3. JSON field check
 
-新增字段位于 JSON 顶层：
+Add field at top of JSON:
 
 ```text
 idle_trim
@@ -126,13 +126,15 @@ idle_free_bytes_measure
 idle_free_bytes_idle
 ```
 
-`idle_free_bytes_*` 在进程内从 `malloc_info()` XML 的进程级 top-level `<total type="fast">` 与 `<total type="rest">` 最后一组汇总计算；XML 文件仍照常落盘。
+`idle_free_bytes_*` calculates in the process from the process level of `malloc_info()` XML top-level `<total type="fast">` and `<total type="rest">` in the last group; XML files are still on the same schedule.
 
-## 4. 偏差清单
+## 4. List of deviations
 
-无。
+None.
 
-## 5. 已知限制
+## 5. Known limits
 
-- `--idle-trim` 只在同时设置 `--idle-release PCT>0` 时生效；单独传入不会调用 `malloc_trim(0)`，JSON 中 `idle_trim=false`、`idle_trim_ret=-1`。
-- A7b 的 host 数字是板前预览，不替代 Batch 2.5/板上 L6 数据。
+- `--idle-trim` is only effective when `--idle-release PCT>0` is set up at the same time; the individual entry will not call `malloc_trim(0)`, `idle_trim=false` in JSON, `idle_trim_ret=-1`.
+- A 7 b host Numbers are pre-board previews, not substitutes Batch  2.5 /On the plate. L 6  data.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/alloc_bench_v11a_impl_report.md)

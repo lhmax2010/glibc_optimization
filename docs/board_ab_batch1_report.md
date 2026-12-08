@@ -1,27 +1,27 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# Tizen glibc 内存优化 Batch 1 A/B 实验执行报告
+# Tizen glibc memory optimization Batch 1 A/B experimental implementation report
 
-## 1. 头部
+## 1 . Head
 
-- 日期：2026-07-08（主机时区 Asia/Shanghai）
-- 执行窗口：[2026-07-08T18:53:20+08:00] Batch1 AB start -> [2026-07-08T19:45:32+08:00] Batch1 AB complete
-- Board IP：<TEST_BOARD_IP>
-- sdb：`<USER_HOME>/tizen-studio/tools/sdb`
-- sdb version：
+- Date: 2026-07-08 (host time zone Asia/Shanghai)
+- Execute Window:[ 2026-07-08 T 18:53:20 + 08:00 ] Batch 1  AB start -> [ 2026-07-08 T 19:45:32 + 08:00 ] Batch 1  AB complete
+- Board IP:<TEST_BOARD_IP>
+- sdb:`<USER_HOME>/tizen-studio/tools/sdb`
+- sdb version:
 ```text
 Smart Development Bridge version 4.2.25
 ```
-- root：已获得
+- root: acquired
 ```text
 uid=0(root) gid=0(root) groups=0(root),29(audio),44(video),201(display),1901(log),6505(pulse-access),6506(pulse-rt),6525(usb_device),10001(priv_externalstorage),10013(priv_tee_client),10014(priv_peripheralio),10212(priv_platform),10501(priv_camera),10502(priv_mediastorage),10503(priv_recorder),10704(priv_internet),10705(priv_network_get),10711(priv_tethering_admin),10901(priv_email),10903(priv_message_read),11103(priv_mapservice),11201(priv_appdebugging) context="User::Shell"
 ```
-- device：
+- device:
 ```text
-List of devices attached 
+List of devices attached
 <TEST_BOARD_IP>:26101	device    	rpi4
 ```
-- os-release：
+- os-release:
 ```text
 NAME=Tizen
 VERSION="11.0.0 (Tizen11.0/Unified)"
@@ -32,14 +32,14 @@ ANSI_COLOR="0;36"
 CPE_NAME="cpe:/o:tizen:tizen:11.0.0"
 BUILD_ID=<TEST_IMAGE_C>
 ```
-- uname：
+- uname:
 ```text
 Linux localhost 6.12.80-arm-rpi4-v7l #1 SMP Fri Jul  3 10:06:01 UTC 2026 armv7l GNU/Linux
 ```
 
-### 动过的 unit 清单
+### Moved unit list
 
-| 矩阵 service | systemd unit | 状态 |
+|Matrix| systemd unit |Status|
 | --- | --- | --- |
 | ServiceR | ServiceR.service | touched |
 | ServiceS | central-ServiceS.service | touched |
@@ -47,11 +47,11 @@ Linux localhost 6.12.80-arm-rpi4-v7l #1 SMP Fri Jul  3 10:06:01 UTC 2026 armv7l 
 | pulseaudio | pulseaudio.service | touched |
 | ServiceV | ac.service | touched; verified by MainPID/ExecStart/cgroup |
 
-完整命令流水见 `board_results/batch1/host_run.log`。unit 映射原文见 `board_results/batch1/unit_mapping.log`。
+The complete command flow is found in `board_results/batch1/host_run.log`. unit map is found in `board_results/batch1/unit_mapping.log`.
 
-## 2. 噪声带表
+## 2.
 
-| service | unit | 样本数 | 9 个 Rss 样本(kB) | Rss 极差(kB) |
+| service | unit |Number of samples|9 Rss (kB)|Rss is extremely poor (kB)|
 | --- | --- | --- | --- | --- |
 | ServiceR | ServiceR.service | 9 | 8408,8408,8408,8408,8408,8408,8404,8404,8404 | 4 |
 | ServiceS | central-ServiceS.service | 9 | 9036,9036,9036,9028,9028,9028,9036,9036,9036 | 8 |
@@ -59,9 +59,9 @@ Linux localhost 6.12.80-arm-rpi4-v7l #1 SMP Fri Jul  3 10:06:01 UTC 2026 armv7l 
 | pulseaudio | pulseaudio.service | 9 | 7116,7116,7116,7116,7116,7116,7116,7116,7116 | 0 |
 | ServiceV | ac.service | 9 | 10352,10352,10352,10424,10424,10424,10424,10424,10424 | 72 |
 
-## 3. 主数据表
+## 3. Master Data Sheet
 
-| service | 格 | 新 pid | E1 | Rss 中位数(kB) | Pss 中位数(kB) | 相对 C0 差值 | E2 arena 近似计数 | 备注 |
+| service |Grills|New pid| E1 |Median (kB) of Rsss|Median (kB) for Psss|Relative 0 margin|E 2 arena approximate|Remarks|
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
 | ServiceR | C0 | 16150 | ABSENT | 8404 | 3589 | Rss +0 / Pss +0 | 2 | ok |
 | ServiceR | C1 | 18245 | PASS | 8404 | 3589 | Rss +0 / Pss +0 | 2 | ok |
@@ -82,52 +82,52 @@ Linux localhost 6.12.80-arm-rpi4-v7l #1 SMP Fri Jul  3 10:06:01 UTC 2026 armv7l 
 | ServiceV | C0 | 17445 | ABSENT | 10424 | 5284 | Rss +0 / Pss +0 | 1 | ok |
 | ServiceV | C3 | 19578 | PASS | 10424 | 5284 | Rss +0 / Pss +0 | 1 | ok |
 
-## 4. 阴性对照：ServiceV 原始证据
+## 4. Negative comparison: ServiceV original evidence
 
-### E1 原始证据
+### E 1 Original evidence
 
-ServiceV/C0 `/proc/<pid>/environ` 中 GLIBC_TUNABLES 行：
+ServiceV/C 0   `/proc/<pid>/environ`  Medium  GLIBC_TUNABLES  Okay.:
 ```text
 <no GLIBC_TUNABLES>
 ```
 
-ServiceV/C3 `/proc/<pid>/environ` 中 GLIBC_TUNABLES 行：
+ServiceV/C 3   `/proc/<pid>/environ`  Medium  GLIBC_TUNABLES  Okay.:
 ```text
 GLIBC_TUNABLES=glibc.pthread.stack_cache_size=1048576:glibc.malloc.arena_max=2
 ```
 
-### E3 原始组件
+### E 3 Original Component
 
-| service | 格 | pid | E1 | Rss 中位数(kB) | Pss 中位数(kB) | arena | 目录 |
+| service |Grills| pid | E1 |Median (kB) of Rsss|Median (kB) for Psss| arena |Contents|
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | ServiceV | C0 | 17445 | ABSENT | 10424 | 5284 | 1 | board_results/batch1/ServiceV/C0 |
 | ServiceV | C3 | 19578 | PASS | 10424 | 5284 | 1 | board_results/batch1/ServiceV/C3 |
 
-- ServiceV 9 个噪声 Rss 样本(kB)：10352,10352,10352,10424,10424,10424,10424,10424,10424
-- ServiceV 噪声 Rss 极差(kB)：72
-- ServiceV C3 相对 C0：Rss +0 kB / Pss +0 kB
-- 原始文件：`board_results/batch1/ServiceV/C0/`, `board_results/batch1/ServiceV/C3/`, `board_results/batch1/ServiceV/C0_noise/`
-- 复扫 TSV 中 ServiceV 行：
+- ServiceV 9 Noise Rss (kB): 10352,10352,10352,10424,10424,10424,10424,10424,10424
+- ServiceV Noise Rss (kB): 72
+- ServiceV C 3 relative to C 0: Rss + 0 kB / Pss + 0 kB
+- Original file: `board_results/batch1/ServiceV/C0/`, `board_results/batch1/ServiceV/C3/`, `board_results/batch1/ServiceV/C0_noise/`
+- Sweeping ServiceV lines:
 ```text
 22084	ServiceV	elf32	1	301	15	10420	5276	-	/usr/bin/ServiceV
 ```
 
-## 5. pulseaudio 性能哨兵原始计数
+## 5. Pulseaudio Performance Sentinel Original Count
 
-| service | 格 | pactl rc | elapsed_s | xrun journal lines | 文件 |
+| service |Grills| pactl rc | elapsed_s | xrun journal lines |Documentation|
 | --- | --- | --- | --- | --- | --- |
 | pulseaudio | C0 | 0 | 0 | 0 | board_results/batch1/pulseaudio/C0/perf_sentinel.txt |
 | pulseaudio | C1 | 0 | 0 | 0 | board_results/batch1/pulseaudio/C1/perf_sentinel.txt |
 | pulseaudio | C2 | 0 | 0 | 0 | board_results/batch1/pulseaudio/C2/perf_sentinel.txt |
 | pulseaudio | C3 | 0 | 0 | 0 | board_results/batch1/pulseaudio/C3/perf_sentinel.txt |
 
-## 6. 异常记录
+## 6.
 
 ```text
 [2026-07-08T18:53:21+08:00] skip AppV: no dedicated service from list-units grep; /proc/751/cgroup shows ServiceJ/user@5001, not a targetable per-app unit
 ```
 
-restart 演练文件：
+restart exercise file:
 ```text
 board_results/batch1/ServiceV/rehearsal.txt
 board_results/batch1/ServiceS/rehearsal.txt
@@ -136,9 +136,9 @@ board_results/batch1/pulseaudio/rehearsal.txt
 board_results/batch1/ServiceR/rehearsal.txt
 ```
 
-## 7. 恢复现场证据
+## 7. Restoration of on-site evidence
 
-### drop-in 删除与服务 active
+### Drop-in delete and service
 
 ```text
 RESTORE_DATE=2026-07-08T19:45:09+08:00
@@ -181,7 +181,7 @@ pulseaudio.service active
 ac.service active
 ```
 
-### inventory 复扫摘要
+### Inventory Rewrite Summary
 
 ```text
 /tmp/tizen_memopt_inventory.sh: line 49: /proc/22238/cmdline: No such file or directory
@@ -193,7 +193,7 @@ processes with LIVE env blacklist hits: 0
 VERDICT HINT: majority non-secure -> Tier 1/2 env levers viable
 ```
 
-### /tmp 清理后列表
+### /tmp Cleanup List
 
 ```text
 total 8
@@ -207,9 +207,9 @@ drwx------ 3 root      root     60 Jan  1  1970 systemd-private-b2a783b8ff4443e3
 -rw-rw-r-- 1 system_fw users     8 Jan  1  1970 ttrace_tag
 ```
 
-复扫 TSV：`board_results/batch1/restore_inventory.tsv`
+Sweep TSV: `board_results/batch1/restore_inventory.tsv`
 
-## 8. 原始采样文件路径
+## 8. Original sample file path
 
 ### smaps_rollup run*.txt
 
@@ -315,7 +315,7 @@ board_results/batch1/ServiceR/C3/run2.txt
 board_results/batch1/ServiceR/C3/run3.txt
 ```
 
-### 辅助原始文件
+### Supporting original files
 
 ```text
 board_results/batch1/ServiceV/C0/apply.txt
@@ -415,3 +415,5 @@ board_results/batch1/ServiceR/C3/e1_environ.txt
 board_results/batch1/ServiceR/C3/maps.txt
 board_results/batch1/ServiceR/rehearsal.txt
 ```
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/board_ab_batch1_report.md)

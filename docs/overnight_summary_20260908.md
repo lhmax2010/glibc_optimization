@@ -1,85 +1,87 @@
-# 无人值守批量任务汇总（2026-09-08）
+# Unmanned Batch Task Summary (2026-09-08)
 
-## 当日续跑最终汇总
+## Final summary of the running.
 
-**当前有效交付快照仍为 `demo-v11`；未切 demo-v12。** PM 批准的两条残留会话已清除，
-占用门闭合；原合同不改字节、不重打 tag。执行器在干净提交上运行后，G1/G2/G3 的
-18 格通过，G4 首格 M7 的 `$fp` 赋值报错，触发停止门。没有重跑失败格，也未执行
-Demo 集成和交付切库。详见 [续跑报告 §6](system_level_before_after_20260908.md#6-当日续跑结果g4-首格停止不进入-demo-集成)。
+** The current valid delivery snapshot is still `demo-v11`; no demo-v 12.** Two PM-approved residual conversations have been cleared.
+Occupancy door closed; original contract does not change bytes and does not hit tag. Executors run on clean submission, G 1/ G 2/G 3
+18  Pass, G 4  First M 7  `$fp`  Values are misreported, locking the door. No failure or execution.
+Demo Integrated and Delivery Cache Library. See [Rerun report. §6](system_level_before_after_20260908.md) for further details.
 
-| 段 | 续跑终态 | 依据 |
+|Paragraph|Keep running.|Basis|
 |---|---|---|
-| 0：N10-01 / demo-v11 | 已完成，保持有效 | 原交付 SHA 与矩阵见下方历史记录 |
-| 1：系统级前后对照 | **STOP_G4_M7_ASSIGNMENT** | [回执](../data/raw/system_level_before_after_20260908/execution/execution.json)：G1/G2/G3 18/18，G4 0/3；M7 首行报 lvalue 错误 |
-| 2：Demo 集成 | **未执行，受停止门阻断** | 不将部分样本转成 Demo 头条 |
-| 3：demo-v12 | **未执行，受停止门阻断** | demo 分支 / demo-v11 保持原提交，不产生 v12 |
+| 0:N10-01 / demo-v11 |Completed, effective.|The original delivery SHA and the matrix are shown in the lower history.|
+|1: System-level comparison| **STOP_G4_M7_ASSIGNMENT** |[Return](../data/raw/system_level_before_after_20260908/execution/execution.json): G 1 / G 2 / G 3 18/18, G 4 0/3; M 7 report lvalue error|
+|2: Demo Integration|** Not implemented, blocked by the stop gate**|Do not convert selected samples to Demo headlines|
+| 3:demo-v12 |** Not implemented, blocked by the stop gate**|Demo branch / demo-v 11 maintains original submission, does not generate v 12|
 
-| 关键量 / 检查 | 续跑记录 |
+|Critical / Check|Re-run the record.|
 |---|---|
-| 已完成采样 | 18 格、330 个释放点；[逐周期 TSV](../data/raw/system_level_before_after_20260908/completed_prefix/completed_cycles.tsv)，仅为不完整矩阵的已完成前缀 |
-| 新的完整前后对照 / 三重复 Demo 头条 | 未生成；G4 缺失，不能宣称完成 21 格 |
-| 健康 | 整轮 OOM/LMK 0，stability 0→0，zram 三项 Δ=[0,0,0]；不是效果结论 |
-| 已检查清理 | 目录/包登记/辅助进程/四核 schedutil 通过；原文见报告 |
-| 清理边界 | G4 空 XML 已产生，目标内部可能的 FILE*/FD 残留未排除；卸包 msm/ldconfig 警告保留 |
+|Sample completed|18 grid, 330 release points; [Periodicity TSV](../data/raw/system_level_before_after_20260908/completed_prefix/completed_cycles.tsv) is only a completed prefix for an incomplete matrix|
+|New Full Back and Back / Three Repeat Demo Headline|not generated; G 4 is missing and cannot be declared 21|
+|Health|OOM/LMK 0, status 0  ⁇  0, Zram 3  ⁇ [ 0,0,0]; not effect conclusion|
+|Cleanup checked|Catalogue/package registration/support process/Quantified schedutil adopted; see report in original language|
+|Clearing of borders|G 4 Empty XML has been created, potential FILE*/FD residues within target are not excluded; unpack msm/ldconfig warning reservation|
 
-本轮启动/结束 UTC 为 `06:05:53.362393` / `08:16:11.304636`，距原合同推送
-`4201.242326624 s`。运行使用提交 `06799668543c014b0552a23720ca7e79304f4346`，
-对应事前执行器修复 `d0c4247`；两者均已推 main。结果与停止证据提交为
-`60bea7c63ca2c603351e0ef25df15546e78db05c`，已推 origin/main；在该干净提交上运行
-普通 verify（无 dirty override）为 OVERALL PASS。本条纯文档回执自身的最终 SHA 以 Git
-历史和最终响应为准，避免自引用。合同提交/tag 对象与 demo-v11 SHA 均沿用下方记录。
+UTC is `06:05:53.362393` / `08:16:11.304636` from original contract
+`4201.242326624 s`. Run using submission `06799668543c014b0552a23720ca7e79304f4346`,
+The counterpart pre-executor repair `d0c4247`; both are pushed main. The result and stop evidence are submitted as
+`60bea7c63ca2c603351e0ef25df15546e78db05c`, pushed origin/main; running on this clean submission
+Normal verify (no dirty override) is AVELL PASS. This plain document recalls its own final SHA with Git
+The history and final response are based on this and do not refer to it. The contract submission/tag object and demo-v 11 SHA follow the following records.
 
-需要 PM 裁决的是 G4 后续恢复：新执行器重复用了旧原生实证已避开的 `$fp` 名称，
-必须补真实 ARM GDB 赋值/失败副作用覆盖；还须决定如何核验/恢复目标内可能的 FILE*/FD
-状态与卸包警告，不能由目录清理通过推断内部已恢复。停止后没有再次注入或重启目标。
-已完成 G1/G2/G3 原始件不丢弃、不覆盖，但不据此绕过完整矩阵门。
+The PM decision is for the subsequent recovery of G 4: the new implementer repeats the name `$fp` that was avoided by the old facts.
+Must complement real ARM GDB grant/fail side effect coverage; also decide how to verify/restore possible FILE*/FD within the target
+The state and unpack warning cannot be deduced from a directory cleanup that the interior has been restored. No re-injected or restarted the target after stopping.
+G 1/G 2/G 3 originals are completed without discarding or overwhelming, but without bypassing the complete matrix door accordingly.
 
-## 首次停止及执行前追注（历史保留）
+## First suspension and pre-implementation (historical reservations)
 
-当日续跑追注：PM 已确认专供板并批准清除两条残留会话；清除及只读复核已完成，
-原占用门闭合，见 [报告 §5](system_level_before_after_20260908.md#5-pm-裁决后续跑占用处置与执行器闭合)。
-执行器安全/故障测试已补齐（本轮全套 host 62 项通过，既有 verify OVERALL PASS），
-准备先提交再启动原 21 格合同。以下首次停止记录保持原样；在全部测量和交付门完成前，
-有效交付仍为 demo-v11，未生成新的 Demo 绝对值。
+On the other hand, it is not possible for the government to have a full-time review of the plan, but it is a matter of time before the government is ready to review the plan.
+The original occupied door closed. See [Report §5](system_level_before_after_20260908.md).
+Implementation safety/failure tests have been completed (this round of host 62 items, already verify VERALL PASS),
+Prepare to submit the original 21 contract before it is activated. The following is the first time that the records are kept as they are; until all the measurements and delivery doors are completed.
+Effective delivery is still demo-v 11 and no new Demo absolute value is generated.
 
-当前有效交付快照：**`demo-v11`**。本次批量任务在第 1 段只读占用门停止，未进入正式测量；不切 demo-v12。
+Current valid delivery snapshot: ** `demo-v11` **. This batch assignment stopped reading only the occupied door in 1 and did not enter the official measurement; no demo-v 12.
 
-| 段 | 状态 | 依据 / 后续门 |
+|Paragraph|Status|Base / Follow-up|
 |---|---|---|
-| 0：N10-01 修复与交付 | 完成、已推送 | main `061d5039d69e32b1c8414b31ea8b7c0e05619338`；demo-v11 peel `0e8a2f731b13690009badf1ca2acbd57018e7bc8`，tag 对象 `f1266c0be6c225a2ceb962836380c656758f9427`；扩展矩阵 18 次 verify 与 129 个预期拒绝探针全通过，见 [修复记录](review_fix_20260903.md#第-8-轮定向闭环demo-v102026-09-08) |
-| 1：系统级前后对照 | **停止：共享交互会话归属未明** | [报告 §3](system_level_before_after_20260908.md#3-实际执行只读前置门后停止)；身份/环境门通过，但已有两个 `sh -l` 会话，不能排除共享占用；0/21 格执行 |
-| 2：Demo 集成 | **未执行：受第 1 段停止门阻断** | 不使用比例反推绝对值，不更新 HTML/README 头条 |
-| 3：demo-v12 | **未执行：受第 1 段停止门阻断** | demo-v11 保持当前交付，不生成 v12 tag，不移动 demo 分支 |
+|0: N 10-01 Repair and delivery|Completed, delivered|Main `061d5039d69e32b1c8414b31ea8b7c0e05619338`; demoo-v 11 Peel `0e8a2f731b13690009badf1ca2acbd57018e7bc8`, Tag object `f1266c0be6c225a2ceb962836380c656758f9427`; extended matrix 18 times verivy and 129 are expected to refuse all probes; see [Restoration of records](review_fix_20260903.md)|
+|1: System-level comparison|** Stop: shared interactive session attribution is not clear**|[Report §3](system_level_before_after_20260908.md) . Identity/Environmental gates passed, but two already.  `sh -l`  Session, not excluding shared occupation.  0/21  Exec|
+|2: Demo Integration|** Not implemented: stopped by 1**|Do not use ratio invert absolute values and do not update HTML/README headlines|
+| 3:demo-v12 |** Not implemented: stopped by 1**|dmo-v 11 to maintain current delivery, not generate v 12 tag, do not move demo branch|
 
-## 合同与推库记录
+## Contract and vault records
 
-- 事前合同 + analyzer：`54ee2ba8d2819014f3e5656de023ffaf283b4a4a`。
-- Annotated tag：`system-before-after-contract-20260908`，对象 `0ef26e51ac9efd18a9dd460b7fefd212ef2d78f3`。
-- origin 确认完成时间：`2026-09-08T04:55:52.140217+00:00`；最早允许连接时间 `2026-09-08T05:05:52.140217+00:00`。以 host UTC 和 monotonic 两种时钟检查至少 600 s 间隔。
-- 合同提交前既有 verify `OVERALL PASS`；新分析器 10 项测试通过。等待期间的观测握手 host smoke test 通过，非板上性能证据。
-- 首次检查实际 host UTC `05:06:11.703742`；距推送确认 `619.572023306 s`，满足事前间隔，见 [停止证据](../data/raw/system_level_before_after_20260908/stop_evidence.json)。
-- 只读原文、单次追加核查、停止判定与准备件状态收尾提交：`027bbc0b0e44dfd60edaee24598601eee3ec344b`；该干净提交上普通 `bash tools/reproduce/reproduce.sh verify`（无 dirty override）亦为 `OVERALL PASS`。本条 SHA 回执更新不改代码/证据；回执自身所属最终提交以 Git 与最终响应为准，避免自引用 SHA。
-- [收尾检查](../data/raw/system_level_before_after_20260908/host_checks.tsv)：既有 verify PASS，新轮次 13 项 host 测试通过，相关链接 155 项通过，脱敏零命中。没有执行第 3 段新交付矩阵，不把第 0 段的通过记录冒充 v12 验收。
+- Previous contract + analyzer: `54ee2ba8d2819014f3e5656de023ffaf283b4a4a`.
+- Annotated tag: `system-before-after-contract-20260908`, object `0ef26e51ac9efd18a9dd460b7fefd212ef2d78f3`.
+- Confirm completion time: `2026-09-08T04:55:52.140217+00:00`; first allowed connection time `2026-09-08T05:05:52.140217+00:00`. Check at least 600 s interval with the two hours of host UTC and monotolic.
+- The contract was submitted with a verivy `OVERALL PASS`; the new analyser 10 test passed. The watchshake during the waiting period has passed, non-plated performance evidence.
+- First time check actual host UTC  `05:06:11.703742` . Distance confirmation  `619.572023306 s` , Meet the pre-event. [Stop the evidence](../data/raw/system_level_before_after_20260908/stop_evidence.json) .
+- Text-only, single-additional verification, cessation of determination and submission of the prep: `027bbc0b0e44dfd60edaee24598601eee3ec344b`; this clean submission is also `bash tools/reproduce/reproduce.sh verify` (no decty override) `OVERALL PASS`. This SHA updates the code/evidence in its reply; the final submission to which it belongs is based on Git and the final response, avoiding invoking SHA.
+- [End-of-service check](../data/raw/system_level_before_after_20260908/host_checks.tsv): A new cycle 13 has passed, the link 155 has passed, disempowered. The new 3 delivery matrix has not been implemented, and the 0 pass record has not been impersonated as v 12.
 
-## 关键数字
+## Key figures
 
-| 指标 | 本轮结果 |
+|Indicators|Outcome of the current round|
 |---|---|
-| RSS / 堆 PD 前后值及降幅 | 无测量，`NOT-EVALUATED` |
-| MemAvailable none 校正净效应 | 无测量，`NOT-EVALUATED` |
-| trim 耗时 / 下周期 faults / gst 业务墙钟 | 无测量，`NOT-EVALUATED` |
-| G4 常驻守护收益 | 无测量，`NOT-EVALUATED` |
+|RSS / Stacked PD values and decreases|No measure, `NOT-EVALUATED`|
+|MemAvailable none correction net effect|No measure, `NOT-EVALUATED`|
+|Trim time-consuming / next cycle|No measure, `NOT-EVALUATED`|
+|G 4 Resident Guardian Gains|No measure, `NOT-EVALUATED`|
 
-历史百分比不用于填补本轮绝对值。身份门观察的 glibc/MemTotal/df 仅作为可用性证据，不是新 Demo 数字。
+The historical percentage is not used to fill the absolute value of the current round. The glibc/MemTotal/df for identity door observation is used only as evidence of usability, not as a new Demo number.
 
-## 待裁事项
+## Pending matters
 
-需要后续确认 PID `26799`（`pts/0`）与 `27105`（`pts/1`）的归属及可用实验时段。
-[原文](../data/raw/system_level_before_after_20260908/occupancy_excerpt.txt) 显示两者 sleeping、PPID=1，
-但这不足以确认其为无人使用的残留；未声称已证明他人在主动测试。两条会话均未处置。
+PID `26799` (`pts/0`) and `27105` (`pts/1`) need to be subsequently identified and the time period of the experiment available.
+[Original](../data/raw/system_level_before_after_20260908/occupancy_excerpt.txt) shows both slepting and PPDID = 1,
+But this is not enough to confirm that it is unused; no proof that others are testing voluntarily is claimed.
 
-正式格未运行，健康/回收/业务结论未生成。执行器草稿另有未完成的安全与故障路径测试，已
-以无条件 RC=2 阻断，详见 [准备件状态](../tools/runners/system_level_before_after_20260908/README.md#未执行准备件不可作为可用复现入口)。
-本轮不绕过停止门继续，也不切 demo-v12；若重启这项工作，须先明确占用状态并闭合执行器。
+The official cells are not operational and health/recovery/business conclusions are not generated.
+Disabled RC = 2, as detailed in [Preparation Status](../tools/runners/system_level_before_after_20260908/README.md).
+This round does not go around the stop gate, nor does it cut demo-v 12; if this is to be restarted, the position of occupation must be clearly defined and the implementer closed.
 
-完整原始日志本地留存于 `board_results/system_level_before_after_20260908/`，可按请求提供；公开报告保持既有脱敏映射，板端运行路径保留。
+The full original log is locally stored in `board_results/system_level_before_after_20260908/` and is available as requested; public reports maintain a de-sensitization map and plate-side run paths are maintained.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/overnight_summary_20260908.md)

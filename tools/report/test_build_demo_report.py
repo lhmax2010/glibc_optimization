@@ -48,7 +48,7 @@ class DemoReportTests(unittest.TestCase):
         self.assertIn('cycle=1', g3)
         self.assertIn('16.038164%', g3)
         self.assertIn('NOT-DETECTED', g3)
-        self.assertNotIn('36 KiB / 8–20 KiB 同向', html)
+        self.assertNotIn('36 KiB / 8–20 KiB Same', html)
 
     def test_n12_builder_rejects_changed_display_inputs(self) -> None:
         spec = importlib.util.spec_from_file_location('n12_builder', BUILDER)
@@ -105,8 +105,8 @@ class DemoReportTests(unittest.TestCase):
                 '0.843612','1899.209517','0.033659','1.652834','11.794149'):
                 self.assertIn(number,text,(relative,number))
             self.assertIn('ptrace',text,relative)
-            self.assertTrue('非空' in text or 'nonempty' in text,relative)
-            self.assertTrue('非产品' in text or '产品收益' in text or 'not product' in text or 'not a product' in text,relative)
+            self.assertTrue('Non-empty' in text or 'nonempty' in text,relative)
+            self.assertTrue('Non-products' in text or 'Product earnings' in text or 'not product' in text or 'not a product' in text,relative)
         html=(REPO/'docs/demo_report.html').read_text()
         self.assertLess(html.index('<section id="summary">'),html.index('<section id="system-effect">'))
         self.assertLess(html.index('<section id="system-effect">'),html.index('<section id="finding-one">'))
@@ -151,14 +151,14 @@ class DemoReportTests(unittest.TestCase):
                 "6212 KiB（6.07 MiB）",
                 "+6.229 ms &lt; 6.784 ms",
                 "margin 0.556 ms",
-                "阈值 91.8%",
-                "+359 minflt/循环",
-                "未检出；margin",
+                "Threshold 91.8%",
+                "+359 minflt/Loop",
+                "Unchecked;margin",
                 "REGISTERED/NOT-EVALUATED",
-                "同 seed 不钉 arena 指派",
+                "Same seed No, no, no, no. arena Assign",
                 "68.169197%",
-                "release-ratio 标签",
-                "plateau/cyclic 标签",
+                "release-ratio Tab",
+                "plateau/cyclic Tab",
                 "ServiceD",
                 "&lt;TEST_IMAGE_B&gt;/glibc-2.40-2.8",
                 "272 / 4 / 4 KiB",
@@ -170,19 +170,19 @@ class DemoReportTests(unittest.TestCase):
                 "3324 → 3288 KiB",
                 "2200–7976 KiB",
                 "15/15",
-                "产品启用必须连续通过四道硬门",
-                "同目标/同相位实测收益 ≥ 事前固定阈值",
-                "守护进程碎片化驻留的实测收益很小",
-                "估算器不可用作启用门",
+                "The product must be activated through four hard doors in a row.",
+                "Same goal/Same-specified gain ≥ Prior fixed threshold",
+                "The benefits of the decorative presence of the dæmon are small.",
+                "Estimator not used as a enabler",
                 "S4 A v4",
-                "Tizen 原生 B/B2",
+                "Tizen Native B/B2",
                 "GBS held-out 4/4",
                 "49.492012%",
                 "51.806724%",
                 "54.266910%",
                 "49.656064%",
                 "gbs-heldout-contract-20260904",
-                "GBS 为默认 L2 路径（经 held-out 验证）",
+                "GBS As Default L2 Path (by way) held-out Authentication)",
             ):
                 self.assertIn(expected, document)
 
@@ -218,7 +218,7 @@ class DemoReportTests(unittest.TestCase):
         for name, document in documents.items():
             self.assertIn("1.233269 ms", document, name)
             self.assertIn("1.218361 ms", document, name)
-            self.assertNotIn("合并中位", document, name)
+            self.assertNotIn("Merge Middle", document, name)
             self.assertNotIn("merged median", document.lower(), name)
         for name in ("narrative", "package", "guide", "demo-en", "demo-zh"):
             document = documents[name]
@@ -226,8 +226,8 @@ class DemoReportTests(unittest.TestCase):
             self.assertIn("glibc-2.40-2.8", document, name)
         for name in ("narrative", "package", "demo-en", "demo-zh"):
             document = documents[name]
-            self.assertTrue("四道硬门" in document or "four hard gates" in document, name)
-            self.assertTrue("事前固定阈值" in document or "precommitted threshold" in document, name)
+            self.assertTrue("Four hard doors." in document or "four hard gates" in document, name)
+            self.assertTrue("Prior fixed threshold" in document or "precommitted threshold" in document, name)
         for name in ("package", "guide", "demo-en", "demo-zh"):
             document = documents[name]
             self.assertIn("0.555556 ms", document, name)
@@ -243,10 +243,10 @@ class DemoReportTests(unittest.TestCase):
         for name in ("report", "package", "guide", "status", "demo-en", "demo-zh"):
             document = documents[name]
             self.assertTrue("held-out" in document, name)
-            self.assertTrue("calibration" in document.lower() or "校准" in document, name)
-        self.assertIn("GBS 为默认 L2 路径（经 held-out", documents["package"])
-        self.assertIn("GBS 是默认 L2 路径（经独立 held-out", documents["guide"])
-        self.assertIn("GBS 为默认\nL2 路径（经 held-out 验证）", documents["demo-zh"])
+            self.assertTrue("calibration" in document.lower() or "Calibration" in document, name)
+        self.assertIn("GBS As Default L2 Path (by way) held-out", documents["package"])
+        self.assertIn("GBS Default L2 Path (independent) held-out", documents["guide"])
+        self.assertIn("GBS As Default\nL2 Path (by way) held-out Authentication)", documents["demo-zh"])
         self.assertIn("GBS is the default L2 path after held-out validation", documents["demo-en"])
 
     def test_native_evidence_customer_surfaces_match(self) -> None:
@@ -278,9 +278,9 @@ class DemoReportTests(unittest.TestCase):
             self.assertTrue(
                 "default HQ L2 path" in document
                 or "default L2 path" in document
-                or "当前 HQ 默认路径" in document
-                or "L2 默认路径" in document
-                or "默认 L2 路径" in document,
+                or "Current HQ Default Path" in document
+                or "L2 Default Path" in document
+                or "Default L2 path" in document,
                 path.name,
             )
             self.assertIn("4/4", document, path.name)
@@ -306,7 +306,7 @@ class DemoReportTests(unittest.TestCase):
             "tools/report/demo_README.zh-CN.md",
         ):
             document = (REPO / relative).read_text(encoding="utf-8")
-            self.assertRegex(document, r"(only|只覆盖|只验证)\s*\*?\*?`?alloc_bench|alloc_bench only", relative)
+            self.assertRegex(document, r"(only|Overwrite Only|Authentication Only)\s*\*?\*?`?alloc_bench|alloc_bench only", relative)
             self.assertIn("gst_retry2/README.md", document, relative)
 
     def test_checked_in_report_matches_rebuild(self) -> None:

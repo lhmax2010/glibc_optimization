@@ -1,6 +1,6 @@
-# demo-v7 host 交付验证补充件
+# Demo-v 7 host to deliver authentication supplements
 
-本轮只修交付工具行为与文档，并补公开旧记录。以下两个脚本都不连接板端：
+This round will only be used to repair the delivery tool behavior and documentation and to make the old records public. The following two scripts will not connect to the plate end:
 
 ```sh
 python3 tools/runners/demo_v7_delivery_20260907/publish_gst_retry2.py \
@@ -11,9 +11,9 @@ python3 tools/runners/demo_v7_delivery_20260907/publish_gbs_build.py \
   --output <new-public-build-directory>
 ```
 
-首个脚本调用既有 gst 分析器校验完整 pull 并与原派生件逐字节比较，不复制统计逻辑。
-第二个脚本复核已生成四件的哈希，归档构建摘要，脱敏 host 仓库路径。
-公开件分别见 [`gst retry2`](../../../data/raw/gbs_rebaseline_20260903/gst_retry2/README.md)
-与 [`真实 GBS 构建`](../../../data/raw/demo_v7_delivery_20260907/gbs/README.md)。
-默认 verify 的真最小/损坏工具矩阵入口仍为
-[`predelivery_check.sh`](../../reproduce/predelivery_check.sh)。
+The first script calls the existing gst analyser to verify the full pull and compares it to the original bytes without copying the statistical logic.
+A second script review has generated four Hashes, archived for a summary, dissensitized host warehouse path.
+Publicly available at [`gst retry2`](../../../data/raw/gbs_rebaseline_20260903/gst_retry2/README.md).
+With [`Real GBS Build`](../../../data/raw/demo_v7_delivery_20260907/gbs/README.md).
+The default minimum/damaged tool matrix entry is still the following:
+[`predelivery_check.sh`](../../reproduce/predelivery_check.sh).

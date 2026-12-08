@@ -2,310 +2,312 @@
 > sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is
 > intentionally public for reproducibility.
 
-# PM 裁决台账
+# PM Adjudication Desk
 
-## 2026-09-15：demo-v13 → demo-v14 minor 收口
+## 2026-09-15: demo-v 13 demo-v 14 minor
 
-| 编号 | 裁决 | 理由 / 限制 | 批准人 / 日期 |
+|Numbering|award|Reason / Limit|Approved by / Date|
 |---|---|---|---|
-| CC N13-01 / Kimi V13-1 | 本轮自行重新执行 predelivery_check，登记完整矩阵与 verification.json，partial 添加 superseded 指针 | main 已有切库后回执，冻结 v13 未包含；保留首次记录，不引用他人代跑数据 | PM / 2026-09-15 |
-| Codex N13-01 | 全周期概述改为 41.8/45.2/16.0；明确 G2 首周期 45.322245%、全周期 45.177290%；builder 同规格断言 | 窗口说明修正，不改任何测量、原派生文件、机制、验收带或入口字节 | PM / 2026-09-15 |
-| Kimi V13-2 | G2 极差末位 1 ulp 双舍入差仅记已知项，建议随正式 release 统一“由整数 KiB 复算”的口径注释 | 本轮不改极差数值、派生指标或判读规则 | PM / 2026-09-15 |
-| V14-SCOPE | 仅回执登记与文案口径订正，annotated demo-v14 保留 demo-v13；其余已有台账裁决不变 | 不连板、不重跑测量、不重建 GBS；N12-05 仍 WITHDRAWN-BY-PM | PM / 2026-09-15 |
+| CC N13-01 / independent review V13-1 |Re-execut predelivery_check, register the complete matrix with verification.json, partial addupsed pointer|main has a tack and reply, freeze v 13 not included; keep the first record without referencing run data| PM / 2026-09-15 |
+| independent review N13-01 |For full cycle overview read 41.8/45.2/16.0; clarify first cycle G 2 45.322245 %, full cycle 45.177290 %; builder with specification assertion|Window description amended without changes to any measurement, derivative, mechanism, acceptance or entry bytes| PM / 2026-09-15 |
+| independent review V13-2 |G 2 Extremely Bad End 1 ulp Double rounded only known entries, and it is recommended that the "integer KiB" calibration be harmonized with the official release|Do not change the very poor values, derived indicators or interpretation rules for this round| PM / 2026-09-15 |
+| V14-SCOPE |Only return registration and calibration of the file, annotated demo-v 14 reserved demo-v 13; the remaining existing account decisions remain unchanged|No plates, no rerun measurements, no reconstruction of GBS; N 12-05 still WITHDRAWN-BY-PM| PM / 2026-09-15 |
 
-回执与完成状态见[v13 交付记录续节](demo_v13_delivery_20260915.md)；
-原测量依据见[逐周期 TSV](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv)。
+For the status of response and completion, see [v13 Continuation of delivery records](demo_v13_delivery_20260915.md);
+For the original measurement, see [Periodicity TSV](../data/raw/system_level_before_after_20260908/accepted_matrix/cycles.tsv).
 
-## 2026-09-15：demo-v12 → demo-v13 对客口径订正
+## 2026-09-15: demo-v 12  ⁇  demo-v 13 Revision of client calibre
 
-批准人：PM；日期按本轮收到裁决记录。仅对客口径与文档修正，不改测量、
-合同、验收带或原派生件。[逐项闭环](demo_v13_delivery_20260915.md)。
+Approved by: PM; received the record of the award on the current round.
+Contract, acceptance tape or original product. [Close the loops, one by one](demo_v13_delivery_20260915.md).
 
-| 编号 | 裁决 | 理由 / 限制 | 批准人 / 日期 |
+|Numbering|award|Reason / Limit|Approved by / Date|
 |---|---|---|---|
-| N12-01 | G3 首周期头条邻列披露 51 周期、全池中位 16.038164% 与范围；解释收益 cycle=1 / 代价 2–51 | 避免将最高周期中位当持续典型收益；不改原统计 | PM / 2026-09-15 |
-| N12-02 | 系统配对中位旁列极差，按绝对中位大于极差判可见；三组系统及 G4 RSS 为 NOT-DETECTED | 沿用幅度/离散原则，不宣称系统侧已证明净增，不改变 gst 正向劣化规则 | PM / 2026-09-15 |
-| N12-03 | 同目标守护对照仅引用 272/36 KiB，8–20 KiB 明示属 B2 T1′ GST 工具 | 归属修正，不改数字 | PM / 2026-09-15 |
-| N12-04/V12-3 | 缺历史对象诊断给 fetch；README 区分公开复算/完整身份门 | 不放宽对象、注入或身份门 | PM / 2026-09-15 |
-| N12-05（续裁决） | **WITHDRAWN-BY-PM**；撤回父项 PASS 与 SKIPPED 子项并列要求，入口/current-proof 保持 v12 原字节 | 为显示 nit 更换已钉源会触发 GBS 产物重新验证，风险收益不成比例 | PM / 2026-09-15 |
-| STOP_GBS_PINNED_BASE_UNAVAILABLE（续裁决） | 解除为本轮交付条件；不合入 N12-05 改动、不改源 | Base 20260813.050338 repomd 404、Unified 仍可用；仅新建 GBS 构建证明受阻，既有证明与已发布数字不受影响 | PM / 2026-09-15 |
-| GBS-SOURCE-DURABILITY | 建议随正式 release 处理长期可得源或内部 repodata/产物归档 | 不因显示项重钉源、不重跑测量；固定可复现性需要可持续的制品供应 | PM / 2026-09-15 |
-| V12-5/6、N12-07 | 旧 max 字段注释重复中位；扫描器最终计数 13；全周期说明续订正为 41.8/45.2/16.0（Codex N13-01） | G2 首周期 45.322245%、全周期 45.177290%；TSV 字节、历史测量及派生指标不变 | PM / 2026-09-15 |
-| N12-06/V12-1 | 扫描器仅覆盖已知私网段、非规范再编码可能漏检，建议随正式 release 处理 | 三家均判不影响 HQ 正常使用；不宣称任意编码全覆盖 | PM / 2026-09-15 |
-| V12-2 | Git 历史仍可逆恢复两个 RFC1918 地址，建议随正式 release 处理 | 不重写历史；三家均判不影响 HQ 正常使用 | PM / 2026-09-15 |
-| V12-4 | G1 净效应 n=3 高噪，建议随正式 release 处理 | 本轮仅补 NOT-DETECTED，不追加测量；三家均判不影响 HQ 正常使用 | PM / 2026-09-15 |
-| Codex N12-01 | 冻结 INDEX 历史 STOP 表述，建议随正式 release 处理 | 历史按日期保留；三家均判不影响 HQ 正常使用 | PM / 2026-09-15 |
-| Codex N12-03 | 单独 analyzer 不独立证明时序身份，建议随正式 release 处理 | 完整 verify 才是身份入口；三家均判不影响 HQ 正常使用 | PM / 2026-09-15 |
+| N12-01 |G 3 First-cycle Neighborhood disclose 51 cycle, mid-pool 16.038164 % and range; interpret proceeds cycle = 1 / Cost 2 – 51|Avoiding the middle of the maximum cycle as a continuing typical gain; no change in statistics| PM / 2026-09-15 |
+| N12-02 |System pairing middle by-bar is extremely poor and is visible by absolute medians greater than extreme deviations; three sets of systems and G4 RSS are NOT-DECTED|Applying the range/dissegregation principle without claiming that the system side has proven to be netter and without changing the gst positive downside rule| PM / 2026-09-15 |
+| N12-03 |Only references to 272/36 KiB, 8 – 20 KiB are explicitly part of B2 T 1' GST tool|Attribution correction, no change in number| PM / 2026-09-15 |
+| N12-04/V12-3 |Missing historical objects diagnosed to fitch; README Distinguishing Open Recalculation/ Full Identity Gate|Do not relax objects, injections or identity doors| PM / 2026-09-15 |
+|N 12-05 (continuation of award)|**WITHDRAWN-BY-PM**; withdrawal of parent PASS and SKIPPED sub-requests, entry/current-proof to maintain v 12 original bytes|Revalidation of GBS products to show nit replacement of pegged sources, with disproportionate risk returns| PM / 2026-09-15 |
+|STOP_GBS_PINNED_BASE_UNAVAILABLE (continuing award)|Disallow as a condition of current round of delivery; non-compliant N 12-05 change, no change in source|Base 20260813.050338 repomd 404, Unified is still available; only new GBS construction certificates are blocked, both certified and published| PM / 2026-09-15 |
+| GBS-SOURCE-DURABILITY |Proposal to process long-term available sources or internal repodata/product archive with formal release|No retracing, no retracing measurements; fixed retrenchability requires sustainable product supply| PM / 2026-09-15 |
+| V12-5/6, N12-07 |used max field comments repeat median; scanner final count 13; full-cycle description continued to be 41.8/45.2/16.0 (indexent review N 13-01)|G 2 First cycle 45.322245 %, full cycle 45.177290 %; TSV bytes, historical measurements and derived indicators unchanged| PM / 2026-09-15 |
+| N12-06/V12-1 |Scanner only covers known private segments, non-standardized re-coding may fail to check, and it is recommended that this be processed with the official release|All three sentences do not affect the normal use of HQ; no arbitrary code coverage is claimed| PM / 2026-09-15 |
+| V12-2 |Git History still reversible with two RFC 1918 addresses, suggested to follow the formal releasing|Do not rewrite history; all three sentences do not affect HQ normal use| PM / 2026-09-15 |
+| V12-4 |G 1 net effect n= 3 high noise, recommended to be processed with formal releasing|This round is filled with NOT-DETECTED without additional measurements; all three are judged to be without prejudice to HQ normal use| PM / 2026-09-15 |
+| independent review N12-01 |Freezing of INDEX history STOP expression, suggested to be processed with formal releasing|History is maintained by date; all three are judged without prejudice to HQ normal use| PM / 2026-09-15 |
+| independent review N12-03 |Separately analizer does not independently prove time-series identity, and recommendation is treated with formal release|Complete verifiy is the identity portal; all three have no impact on HQ usage| PM / 2026-09-15 |
 
-执行停止追注（2026-09-15，历史，已由续裁决解除）：N12-05 新入口在 clean commit 上真实
-GBS 构建失败；固定 Base snapshot repomd 返回 HTTP 404，未生成有效归档。入口恢复
-既有字节、current-proof 门保持不变，N12-05 未闭合，故不切 demo-v13。其余口径修正
-仅进入 main，demo-v12 标签未改。[阻塞与待裁事项](demo_v13_delivery_20260915.md#3-交付验证记录)。
+Execute stop-tard (2026-09-15, history, dismissed by a renewed ruling): N 12-05 new entrance is real on the clean committee
+GBS construction failed; fixed Base snapshot return returned HTTP 404, no valid archive generated.
+The byte, current-proof door remains unchanged, N 12-05 is not closed and is therefore not demo-v 13. The rest of the calibration is modified
+Only enter main, demo-v 12 not changed. [Blockage and pending matters](demo_v13_delivery_20260915.md).
 
-续裁决落地说明：`9b8cdfc` 已存在于此前公开 main 历史，但 N12-05 入口改动已由
-`a77293d` 撤回；本轮不重新引入、不重写历史。原候选“等待源恢复后启用”方案撤销。
-按现有 v12 字节继续执行所有身份、注入、合同与 current-proof 门；
-[本轮记录](demo_v13_delivery_20260915.md#4-2026-09-15-续裁决撤回显示项解除构建源阻塞)。
+The following decision is hereby filed:: `9b8cdfc`  Already in existence before it was published main History, but N 12-05  Import changes have been made by
+`a77293d` withdraws; this round does not re-introduce or rewrite history.
+Continue all identities, injections, contracts and current-proof doors according to the existing v 12 bytes;
+[Record of current round](demo_v13_delivery_20260915.md).
 
-执行收线（2026-09-15，非新增裁决）：修正与撤回落实于 `2bf46f2`，demo-v13 已按
-该 main 快照替换双语入口并发布（commit `1e8378a`，annotated 对象 `0353ad4`）。
-隔离与 GitHub 远端各 18/18 完整 verify、129/129 启动拒绝通过，额外两种 HQ 克隆
-也通过；HTML cmp、链接与当前树脱敏通过。v12 保留，入口/current-proof 未改，
-测量不变。[最终核验](demo_v13_delivery_20260915.md#5-最终交付核验pass)。
+Execute the callout (2026-09-15, non-new award): amendments and withdrawals are implemented in `2bf46f2`, demo-v 13
+The main snapshot replaces and publishes the bilingual portal (committee `1e8378a`, annotatated object `0353ad4`).
+Segregation and GitHub remote 18/18 complete verifiy, 129/129 initiated denial of passage, plus two additional HQ clones
+Passed.. HTML cmp, Link to current tree dissensitisation.v 12  Keep it, entrance./current-proof Not modified,
+The measurements remain unchanged. [Final verification](demo_v13_delivery_20260915.md).
 
-## 周末 host 批量授权（2026-09-11 收到；批次 09-12 至 09-14）
+## Host batch authorization on weekends (2026-09-11 received; batch 09-12 to 09-14)
 
-批准人 PM。以下只记录已收到裁决，不虚构未来执行或新审批。
+Approving officer PM. The following is a record of the receipt of the award and does not imply future execution or new approval.
 
-| 编号 | 裁决 | 理由 / 限制 |
+|Numbering|award|Reason / Limit|
 |---|---|---|
-| WEEKEND-A/D / TCP-REDACTION | 当前树可逆私网端点一律不可逆占位、保持行结构、同步 public 哈希链；历史只列不改 | 沿用 09-11 定向裁决；不得改测量、合同、派生指标 |
-| WEEKEND-B/C | 可修链接/日期/计数/文案；缺可选环境显式 SKIPPED | 不放宽交付身份、注入、合同、脱敏硬门 |
-| WEEKEND-E/F/G/H | 合同/数据/指标变更、削弱门、门冲突或需连板均立即停止后续 | 全程 host-only；21 格已验收，禁止重跑 |
-| V12-KNOWN-RESIDUE | 四个非空目录保留为已知项，不清除非我方内容 | 清单已归档；本轮不重新查询板状态 |
-| V12-SNAPSHOT | 闭合后完整矩阵、annotated demo-v12、真实 GitHub clone 验收 | 保留 v11；历史 STOP 按日期保留 |
+| WEEKEND-A/D / TCP-REDACTION |The current tree is irreversible to the end of the net, maintaining line structure, synchronizing the public Hashi chain; history is unchanged.|Following 09-11 orientation decision; no change in measurement, contract, derivative indicators|
+| WEEKEND-B/C |Removable links/dates/counts/scripts; missing selected environment visible SKIPPED|Not relaxing delivery identities, injections, contracts, de-sensitization hard doors|
+| WEEKEND-E/F/G/H |Contracts/data/indicators changes, weakening doors, door conflicts or boards are immediately stopped for follow-up|Full host-only; 21 has been accepted and rerun is prohibited|
+| V12-KNOWN-RESIDUE |The four non-empty directories are kept as known items, unless we have a description.|List filed; current round does not re-examine Board status|
+| V12-SNAPSHOT |Complete matrix after closure, unobtained demo-v 12, real GitHub cline acceptance|Keep v 11; history STOP by date|
 
-执行追注：三份 TCP 共 7 行/14 token 已定向更正；扫描器及 publisher 统一门，
-当前树零命中；历史对象不动。[处置清单](weekend_redaction_20260911.md)。
-2026-09-15 续追注（Codex N13-01）：RSS 全周期口径为 41.8% / 45.2% / 16.0%；此前
-G2 首周期 45.322245% 混称全周期的说明撤销，全周期为 45.177290%。summary
-的 40.696279% / 45.322245% / 21.009919% 是 cycle=1。原“同口径不符”解释撤销，
-数据均保留。tag/SHA 分离、annotated 事前门与四目录裁决仍适用。
+Execute the following: three TCPs in total of 7 line/ 14 token has been directed correction; scanners and publicsher unified door,
+Current tree zero hits; historical objects remain intact. [Disposal list](weekend_redaction_20260911.md).
+2026-09-15 Retrospect (indexendent review N 13-01): RSS full-cycle calibre 41.8 %/ 45.2 %/ 16.0 %; earlier
+G 2 First cycle 45.322245 % The description of the mixed full cycle is withdrawn, with 45.177290 %. Summary
+40.696279 / 45.322245 % / 21.009919 % is cycle = 1. The original "no caliber" interpretation is withdrawn.
+The data are kept. Tag/SHA separation, annotated front door and four directories still apply.
 
-2026-09-11 执行收线（非新 PM 裁决）：上述授权全部落实，隔离/远端各 18 次 verify
-与 129 次注入拒绝全过，三形态公开重放通过。demo-v12 现为有效交付，v11 保留。
-[证据与已知项排序](weekend_summary_20260914.md)；没有动历史对象或新增板端权限。
+2026-09-11 Enforcement Line (non-new PM award): full implementation of the above mandate, segregation/remote 18 times
+With 129 all the times, the three forms are publicly re-opened. Demo-v 12 is now valid delivery, and v 11 is retained.
+[Sort evidence with known items](weekend_summary_20260914.md); no historical objects moved or new board-end permissions added.
 
-## 2026-09-10 再续：单项请求、200 字节硬限（2026-09-11 落地）
+## 2026-09-10 Resumed: single request, 200 byte hard limit (2026-09-11 landing)
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| SYSTEM-CLEANUP-SINGLE | 2026-09-10 | 一项检查一条 SDB 请求；包含 RC/DONE 的完整请求体超过 200 UTF-8 字节本地报错且不发出；不得继续试长度或拼批次 | 停止预算假设；只修收尾方法，不改合同，不重跑 21 格 | PM |
-| SYSTEM-CLEANUP-NONROOT-FIRST | 2026-09-10 | UID=5001 先做完整只读清单；单列真实权限拒绝项，才做一次方案 A root round，只跑清单，结束 root-off 并验证 UID | 最小权限；不得因一项不可读把其余检查一并提权 | PM |
-| SYSTEM-CLEANUP-SINGLE-STOP | 2026-09-10 | 我方残留先归档元数据再清除并复核，非我方仅报告；再次命中停止门则停止后续、保持 demo-v11；禁止 reboot/poweroff | 21 格验收不替代收尾健康门；不扩大清理授权 | PM |
+| SYSTEM-CLEANUP-SINGLE | 2026-09-10 |A check for a SDB request; a complete request containing RC/DONE exceeding 200 UTF-8 byte is misreported and not sent; no further length of the test or spelled batch is allowed|Discontinuation of budget assumptions; only end-of-pipe approach, no contract changes, no rerun 21| PM |
+| SYSTEM-CLEANUP-NONROOT-FIRST | 2026-09-10 |CID = 5001 complete read-only list first; single-line permission denied, only once to do a project A root round, only run the list, end root-off and verify UID|Minimum permissions; the remaining inspection shall not be subject to a power of not readable| PM |
+| SYSTEM-CLEANUP-SINGLE-STOP | 2026-09-10 |We file the metadata first and then clear and review them, and we do not report them only; stop following, maintain demo-v 11 if we hit the door again; ban reboot/ poweroff|21 acceptance is not a substitute for the terminal health door; no extension of clearance authorization| PM |
 
-现行入口：[单项收尾](../tools/runners/system_level_before_after_20260908/audit_single_cleanup_20260911.py)，
-[协议硬闸](../tools/runners/system_level_before_after_20260908/single_request.py)。
-下节 3500 字节实施及失败保留为历史，不能再当作执行方法。执行结论随后按原始 UTC 回执追注。
+Current entry: [Single-line closure](../tools/runners/system_level_before_after_20260908/audit_single_cleanup_20260911.py),
+[The protocol hardlock](../tools/runners/system_level_before_after_20260908/single_request.py).
+The following section 3500 byte implementation and failure remain historical and can no longer be used as a method of implementation. The executive conclusions are then followed by the original UTC.
 
-执行追注（2026-09-11，非新裁决）：单项执行器先推
-`9f839b25e5b07fdbd489043050dd59969bd0497e`；实际执行 03:00:51.873671–03:00:54.783703 UTC。
-12 个 shell 请求均有远端 RC/DONE 或 FAIL，正文 70–106 字节；非 root 的 `ps` RC=0
-却缺少 PID 1，触发完整性 STOP。livedump 目录的 Permission denied 已单列进回执，
-但非 root 全扫尚未完成，**未提权、未重试**。结束 UID=5001，21 格未动；第 3–5 段停止，
-demo-v11 不变。不得把“可见列表不完整”改写为“发现他人占用”或“enlightenment 重启”。
-见[报告 §10](system_level_before_after_20260908.md#10-2026-09-11-单项收尾进程清单完整性-stop)。
+Execute the chaser (2026-09-11, non-new award): individual enforcer push first
+`9f839b25e5b07fdbd489043050dd59969bd0497e`; actually implemented 03:00:51.873671 – 03:00:54.783703 UTC.
+12 shell requests are all remote RC/DONE or FAIL, in the body 70 – 106 bytes; `ps` RC = 0
+However, PID 1 is missing and triggers the integrity of the STOP. Liveddump directory, the Mission denied has been listed in a separate check-in.
+However, the non-root sweep has not yet been completed,** unauthorised, untried**. End of UID = 5001, 21 unmoved; 3 – 5 stopped, and the rest of the text is not available.
+Demo-v 11 remains unchanged. The " Visible List is incomplete " cannot be reworded to " Discover other people 's occupation " or "enlightenment restart " .
+See [Report §10](system_level_before_after_20260908.md).
 
-## 2026-09-10 续：21 格验收保留、只补收尾（2026-09-11 落地）
+## 2026-09-10 Consumed: 21 accepted retention, closed only (2026-09-11 landed)
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| SYSTEM-21-ACCEPTED | 2026-09-10 | 原 18 格与 G4 三格全部验收保留，任何情况下不得重跑 | 测量完成与收尾审计失败分别记录，不重跑刷数 | PM |
-| SYSTEM-CLEANUP-LENGTH | 2026-09-10 | 将超长 SDB 请求拆为有独立 RC/DONE 的短命令，发送前做长度硬门并补测试；只补残留/进程/包清单/governor/stability/dmesg 等只读收尾核验 | 修执行器传输缺陷，不改原合同采集或派生定义 | PM |
-| SYSTEM-CLEANUP-AUTH | 2026-09-10 | 只读无需 root 则不提权；确需 root 才沿用方案 A，记录前后 id、结束 root off 并复核，最多一次重试；发现可归属残留先归档元数据再清除/复核，非我方只报告 | 授权仅本次 G4 收尾；禁止 reboot/poweroff、安装包或执行新测量 | PM |
-| SYSTEM-CLEANUP-DELIVERY | 2026-09-10 | 收尾闭合后整轮改完成，再集成 Demo、切 annotated demo-v12 并做完整交付矩阵；任一停止门再次触发则后续停止、保持 demo-v11 | 不把测量验收替代收尾门；G4 注入约 1899 ms 含 gdb/ptrace，不能混作约 1 ms hook 成本 | PM |
+| SYSTEM-21-ACCEPTED | 2026-09-10 |Original 18 and G 4 are all accepted and retained, and cannot run again under any circumstances|Measuring completion and closing audit failure records, without running back| PM |
+| SYSTEM-CLEANUP-LENGTH | 2026-09-10 |Unlocking SDB requests as a short command with an independent RC/DONE before sending for a long hard door and retrofit test; fill only residuals/process/pack list/governor/status/dmesg|Fixing the transmission defects of the implementer and not changing the contract collection or derivative definition| PM |
+| SYSTEM-CLEANUP-AUTH | 2026-09-10 |Read root without reference; plan A does need to be followed, pre- and post-record id, end root off and review it, with a maximum of one retest; attribute to archive metadata before removal/review, not reported by us|Authorize this G 4 end only; prohibition of reboot/ poweroff, installation package or implementation of new measurements| PM |
+| SYSTEM-CLEANUP-DELIVERY | 2026-09-10 |After closing, the whole wheel is completed and integrated Demo, cut annotated demo-v 12 and complete the delivery matrix; any stop door triggers again stop and maintain demo-v 11|Do not replace the acceptance and acceptance of measurements with the closing door; G 4 is injected into approximately 1899 ms with gdb/ptrace, not mixed with 1 ms hook cost| PM |
 
-实施入口：[只读补审计](../tools/runners/system_level_before_after_20260908/audit_cleanup_20260911.py)。
-SDB 的 3500 UTF-8 字节是**保守本地服务请求预算**（含 `shell:` 和 RC/DONE 包装），
-不是测得的协议最大值；所有批次发送前先整体验长。原 11,800 字节失败命令进入 host 回归集。
-执行时间按新命令 UTC 回执记录，裁决日期不替代执行日期；旧 STOP 回执保持原样。
+Implementation portal: [Read-only audit](../tools/runners/system_level_before_after_20260908/audit_cleanup_20260911.py).
+The 3500 UTF-8 byte of the SDB is** conservatively budgeted for local service requests** (including `shell:` and RC/DONE packaging)
+Not the maximum of the protocol measured; whole length before all batches are sent. The original 11,800 byte failed command entered the host return set.
+The execution time is recorded as a new order UTC return, and the date of the award is not a substitute for the date of enforcement; the old STOP reverts as it is.
 
-执行后追注（2026-09-11，非新裁决）：3500 本地预算未闭合实际客户端长度问题；
-首批 3474 字节服务请求仍被拒绝。按 SYSTEM-CLEANUP-DELIVERY 再次停止；21 格没有重跑，
-权限拒绝后经授权提权且最终 UID=5001，demo-v11 保持有效。
-详见[报告 §9](system_level_before_after_20260908.md#9-2026-09-11-只补收尾再次停止)。
+(a) Enforcement follow-up (2026-09-11, non-new award): 3500 local budget does not close the actual client length;
+First  3474  The byte service request is still denied. SYSTEM-CLEANUP-DELIVERY Stop it again..  21  G.N.N.N.N.T.A.,
+The rights are denied and the UID = 5001, demo-v 11 remains valid.
+See [Report §9](system_level_before_after_20260908.md) for further details.
 
-## 2026-09-10 G4 单轮提权授权（方案 A）
+## 2026-09-10 G 4 Single-wheel delegation of rights (option A)
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| SYSTEM-G4-ROOT-A | 2026-09-10 | 仅本轮 G4 及收尾允许 `sdb root on`；提权前后各存 `id` 原文；全部板端操作后 `sdb root off` 并核验非 root，失败至多重试一次 | 重启后会话 UID=5001 不满足原合同 root 硬门；不改合同、不放宽门、不作为默认 harness 行为 | PM |
-| SYSTEM-G4-ROOT-SCOPE | 2026-09-10 | 禁止 reboot/poweroff；旧 18 格不重跑；旧两个 PID 清除授权不外推；任一停止门触发即停止后续、保留 demo-v11 | 权限只用于三格 G4 和必要清理，不授权抢占或改变实验定义 | PM |
+| SYSTEM-G4-ROOT-A | 2026-09-10 |Only this round G 4 and finish allows `sdb root on`; pre- and post-authorization storage of `id` original; `sdb root off` after full-end operation and verification of non-root failed until multiple tests|UID = 5001 does not satisfy the original contract root hard door; does not change the contract, does not relax the door, does not act as defaultharness| PM |
+| SYSTEM-G4-ROOT-SCOPE | 2026-09-10 |prohibition of reboot/ poweroff; old 18 not rerun; old two PID clearance authorizations not push; any stop door trigger ceases follow-up and retention demo-v 11|Permissions only for trigonometric G 4 and necessary clean-up, without authorization to seize or change the experimental definition| PM |
 
-裁决日期按 PM 消息记录；实际命令 UTC 时间另记，不将文件名/裁决日期替代执行时间。
-本轮入口是显式授权的 [包装层](../tools/runners/system_level_before_after_20260908/run_authorized_g4_20260910.py)，
-只编排既有 G4-only 入口，未更改冻结合同/analyzer。最终结果见[两日汇总](twoday_summary_20260910.md)。
+The date of the award is recorded as PM message; the actual order UTC time is recorded separately and the file name/ award date is not replaced by the enforcement time.
+The entrance to this round is the visible authorization [Packaging Layer](../tools/runners/system_level_before_after_20260908/run_authorized_g4_20260910.py).
+Only the G 4-only portal is organized, and the freeze contract/analyzer is not changed. See [2 days summary](twoday_summary_20260910.md) for final results.
 
-执行追注（host UTC 2026-09-09）：该授权已用于本次 G4，root-off 首次成功、最终 UID=5001。
-三格实测均完成，但卸包后残留审计被 SDB 请求长度限制拒绝，后置健康未核验，依既有
-停止门停止 Demo 集成/切库。卸包警告仍按原裁决不阻断；未新增豁免，不重跑已完成格。
-这不是新的 PM 裁决，具体原文及未闭合项见[报告 §8](system_level_before_after_20260908.md#8-pm-方案-a-授权续跑三格已观测收尾-stop)。
+Execute the chaser (host UTC 2026-09-09): This authorization has been used for this G 4, root-off, first successful and final UID = 5001.
+All three tests were completed, but the residual audit after unpacking was rejected by the SDB request for a length limit, after which the health was not verified, as is the case.
+Stop the doors and stop Demo integration/cook. The unpackage warning remains unblocked by the original decision; no additional exemption has been added and no rerun has been completed.
+This is not a new PM award. See [Report §8](system_level_before_after_20260908.md) in the original and unclosed language.
 
-## 2026-09-08 两日续跑裁决（2026-09-09 落地）
+## 2026-09-08 Two Days Award (2026-09-09)
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| SYSTEM-G4-REBOOT | 2026-09-08 | PM 已手动重启，旧 FILE*/FD 残留恢复事项闭合；执行器不得 reboot/poweroff。现场恢复结论以续跑首次身份/环境/卫生核验为准 | 重启前不确定性保留为历史，不用目录删除冒充流关闭 | PM |
-| SYSTEM-18-PRESERVE | 2026-09-08 | G1/G2/G3 已验收 18 格保留，任何情况下不得重跑；只续跑 G4 三格，沿用原 annotated 合同，不改矩阵/口径/派生 | 隔离续跑与已完成证据，禁止重跑刷数 | PM |
-| SYSTEM-GDB-WARNINGS | 2026-09-08 | 卸包警告保留原文和残留观察；复核 gdb/依赖已卸载且包清单无新增时，警告本身不阻断 | 区分警告与包未卸载，不宣称未检查的缓存/标签已恢复 | PM |
-| SYSTEM-G4-SECOND-STOP | 2026-09-08 | G4 再失败即停止后续段，G4 汇总为 NOT_EXECUTED 并披露失败尝试；不切 v12，保留 v11，周五裁决是否缺 G4 交付 | 不以历史 B/B2 替代本轮三格完成门；旧两个 PID 清除授权不可外推 | PM |
+| SYSTEM-G4-REBOOT | 2026-09-08 |PM has been manually restarted, old FILE*/FD residual recovery closed; implementer is not allowed reboot/poweroff.|Uncertainties before restarting remain history, without dir to remove fake stream close| PM |
+| SYSTEM-18-PRESERVE | 2026-09-08 |G 1 / G 2 / G 3 has accepted 18 reserved without reruning in any circumstances; only G 4 3 sets continue, using the original annotated contract, without changing matrix/calibre/association|Isolated running and completed evidence. No running back.| PM |
+| SYSTEM-GDB-WARNINGS | 2026-09-08 |Reload warning to retain original language and residual observation; review gdb/ relying on unloaded and non-additional list of packages, the warning itself is not interrupted|Distinguishing warning and package not unloaded, not claiming unchecked cache/label restored| PM |
+| SYSTEM-G4-SECOND-STOP | 2026-09-08 |G 4 ceases any further failure, G 4 consolidates as NOT_EXECUTED and discloses failed attempts; uncut v 12, retains v 11, missing Friday decision G 4|Do not replace the three-legged door of this cycle with history B/B 2; the old two PID clearance authorizations cannot be pushed| PM |
 
-执行与分段状态见[两日汇总](twoday_summary_20260910.md)和[系统级报告续篇](system_level_before_after_20260908.md#7-两日批量续跑2026-09-09)。
+For the status of implementation and sub-paragraphs see [2 days summary](twoday_summary_20260910.md) and [Systems report renewal](system_level_before_after_20260908.md).
 
-本表只记录会改变交付判读或证据等级的 PM 裁决。实验原始记录不因裁决被抹除；后续文档
-用带日期追注说明现行口径。批准人统一记为 `PM`。
+This table only records PM decisions that change the delivery of the sentence or the level of evidence. The original trial record is not erased by the decision; subsequent documentation
+Use date to comment on the current caliber. Authors are counted as `PM`.
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| P0-6 / IDENTITY-WAIVER | 2026-09-03 | Demo 阶段接受既有提交身份与 annotated tag 未签名；正式 release 前统一处理提交身份与仓库可见性策略 | 当前 Demo 验证的是可复现证据链；重写历史会破坏已经引用的提交与标签身份，签名/可见性属于正式发布治理 | PM |
-| GST-P50-GATE | 2026-09-04 | 驳回把 gst 业务门从 p99 改为 p50 | p50 可见是需要报告的补充观察，但原合同比较量是 p99；看结果后换门会改变问题定义 | PM |
-| GST-MORE-REPEATS | 2026-09-04 | 驳回为改变当前结论而追加重复数 | 已完成批次按固定三重复合同报告；新增重复必须成为独立事前合同的新批次，不能并入旧批次刷数 | PM |
-| S4-N3-MEDIAN | 2026-09-03 | B 组按 profile 分别使用三重复中位与发布中心 `±5 pp`；`n=3` 最多吸收一个离群 | 同 seed 不固定 arena 指派，单重复可出现约 1 MiB 台阶；分档中位保留 profile 差异且不把回收字节误列为确定性项 | PM |
-| GST-P99-DIRECTION | 2026-09-03 | gst p99 方向为 `REPORT_ONLY`；只把 nearest-rank、重复中位、none 离散带和严格比较的正确执行设为硬门 | 不同板上可能得到不同方向；方向本身是批次业务观察，不应被 workflow 误报为协议失败 | PM |
-| V4-1 / V4-CALIBRATION | 2026-09-04 | v4 A 带降级为“校准带”；撤回“GBS 重基线通过”和“GBS 为 HQ 首选 L2”，等待 held-out 验证 | GBS 观测参与中心与半宽的构造，用同一观测落带不能提供独立通过证据 | PM |
-| V4-1 / HELDOUT-CRITERION | 2026-09-04 | 以事前提交并打轻量 tag 的 GBS ELF × mixed/medium-only × 2 重复作为独立 held-out；四格不并入建带样本，按既有 v4 闭区间逐格判定，4/4 落带才通过，任一带外即不通过且不得改带或补跑刷数 | 只有在校准带冻结后、与建带样本隔离的观测才能独立检验 GBS 路径 | PM |
-| V4-1 / GBS-PROMOTION | 2026-09-04 | held-out 四格 4/4 落带且身份、健康、清理门全过后，恢复“GBS 重基线通过”，GBS 转为默认 L2 路径；冻结件保留为可审计备选 | [`gbs-heldout-contract-20260904`](../tools/runners/gbs_heldout_validation_20260904/contract.json) 固定的四格均未参与建带并独立通过，关闭 V4-1 的循环论证缺口 | PM |
-| B2-EVIDENCE-LEVEL | 2026-09-04 | B2 实际执行日订正为 2026-09-04；没有独立事前 commit/tag 的“预登记”降级为“固定合同重放” | 原始纳秒时间戳确定实际日期；同一工作轮内先写规格不足以形成第三方可审计的事前凭证 | PM |
-| V5-RPM-DEPENDENCY | 2026-09-04 | 默认 verify 的测试 fixture 不得要求 RPM/GBS/ARM 工具链；两个 GBS 环境测试改用自包含桩实际执行，不以缺包静默通过 | N4-01 已把真实 GBS 构建移出默认路径；验证该行为的测试不能反向引入未声明的 RPM 系统依赖 | PM |
-| V5-PREDELIVERY-12 | 2026-09-04 | 交付就绪门固定为三种远端克隆形态 × GBS 可发现/不可发现 × RPM 工具链可发现/不可发现，共 12 次完整 verify；最小形态只要求 Git、Python 3 与基础系统 userland | 同时覆盖交付身份与可选工具存在性，才能防止干净 Ubuntu/Debian 环境再次被测试夹具阻断 | PM |
+| P0-6 / IDENTITY-WAIVER | 2026-09-03 |Demo Phase acceptance of existing submitting identity and unsigned tag; pre-official release process submission identity and repository visibility policy|The current Demo validates the recapable chain of evidence; rewrite history undermines already cited submission and tag identity, and signature/visibility is officially published governance| PM |
+| GST-P50-GATE | 2026-09-04 |Rejects the change of gst door from p 99 to p 50|p 50 can be seen as additional observations to be reported, but the original contract comparison is p 99; changing the definition of the problem will result from the change of door after the result| PM |
+| GST-MORE-REPEATS | 2026-09-04 |Rejects additional duplicates to change the current conclusion|Three fixed contract duplicate reports for completed instalments; additional duplicates must become new instalments for separate pre-contracts and cannot be incorporated into the old batch brushes| PM |
+| S4-N3-MEDIAN | 2026-09-03 |Group B uses three duplicate medians and distribution centre `±5 pp`; `n=3` absorbs up to one stratum|Assembled with seed unfixed isna, a single repetition can result in approximately 1 MiB steps; middle slots keep profile differences and do not include recycling bytes as an element of certainty| PM |
+| GST-P99-DIRECTION | 2026-09-03 |gst p 99 is `REPORT_ONLY`; only the correct execution of Nearest-rank, repeat, none and strict comparison is set as a hard door|Different directions may be obtained on different boards; the direction itself is a batch of business observations and should not be misreported as a failure of the agreement by the workflow| PM |
+| V4-1 / V4-CALIBRATION | 2026-09-04 |v 4 A with downgrading to "calibration belts" ; withdrawal of "GBS heavy baseline pass" and "GBS for HQ preferred L 2" pending help-out validation|GBS Observatory Participation Centre and Semi-wide construction, with the same observation belt, does not provide independent passage evidence| PM |
+| V4-1 / HELDOUT-CRITERION | 2026-09-04 |GBS ELF x misted/media-only x 2 submitted in advance and lightweight tag repeats as standalone help-out; four sets do not incorporate a sample of belts, determined by the existing v 4 closed-space, passed only by 4/4 and either strip is not passed and cannot be re-carried or replaced with running brush numbers|Only observations after freezing of the school belt, isolated from the construction strip sample, can independently test the GBS path| PM |
+| V4-1 / GBS-PROMOTION | 2026-09-04 |held-out Four.  4/4  When you’re down, you’re in a good position, you clean up the doors, you’re back on the line.“GBS Re-baseline adopted”, GBS Turn to Default L 2  paths;freezing items retained as auditable options|[`gbs-heldout-contract-20260904`](../tools/runners/gbs_heldout_validation_20260904/contract.json) fixed four cells are not involved in the construction of the belt and are independently passed, closing V 4-1 's looped validation gap| PM |
+| B2-EVIDENCE-LEVEL | 2026-09-04 |B 2 Revised actual implementation date to 2026-09-04; "pre-registration" downgraded to "fixed contract re-entry" without prior independent group/tag|Original nanosecond time stamp to determine the actual date; not enough specification to form a pre-auditable third-party document within the same workcycle| PM |
+| V5-RPM-DEPENDENCY | 2026-09-04 |Default test fixture cannot require RPM/GBS/ARM; two GBS environment tests are replaced with practical execution that contains a pillar and are not passed silently without a package|N 4-01 has moved the real GBS build out of the default path; the test to verify this action cannot be reversed into the undeclared RPM system dependent| PM |
+| V5-PREDELIVERY-12 | 2026-09-04 |The delivery of the prime gate fixed to three remote cloning patterns x GBS can be found/not found x RPM tool chains can be found/ not found, 12 complete verify; the smallest form requires only Git, Python 3 and base system userland|The Ubuntu/Debian environment is blocked again by test traps.| PM |
 
-## 2026-09-07 第四轮裁决：demo-v6 → demo-v7
+## 2026-09-07  Fourth round of awards:demo-v 6  → demo-v 7
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| N6-01 / V6-02 | 2026-09-07 | 显式 `gbs` 必须完整生成并核验 RPM 与三个 ELF；环境不可用、锁超时、产物缺失均非零退出；root 属主 buildroot 清理失败单列 `REPORT_ONLY` | 静态门通过不能代替真实构建；清理失败不否定已校验产物 | PM |
-| V6-01 / V6-PREDELIVERY-15 | 2026-09-07 | 最小 PATH 改为显式命令白名单，依赖逐项披露/检查；增加损坏 rpmspec/gbs 形态，共三克隆 × 五 PATH = 15 次完整 verify；另归档一次真实 GBS 构建通过 | 排除法没有隔离未声明命令；工具存在但不可用也必须覆盖 | PM |
-| N6-02 / V6-1 | 2026-09-07 | 可选 rpmspec 缺失、执行异常、超时或非零退出均带原因降级；Python 静态 spec/%files/manifest 仍为硬门 | 可选 RPM 环境不得阻断默认 verify | PM |
-| N6-03 | 2026-09-07 | held-out 四格限定为 alloc_bench；GBS gst/reclaim_probe 的行为依据为此前 9/3 retry2，优先补公开其已有 gst 紧凑件 | 不把 A 锚点独立验证扩大为三个工具的独立板上验证 | PM |
-| V6-2 / GBS-STATUS | 2026-09-07 | 构建记录保留历史命令并注明不等于复跑命令；复跑以 checker 的固定 source commit/唯一 buildroot 为准；pending 改为带范围的事实状态并保留追注 | 使历史身份记录与当前操作指南各自可审计 | PM |
-| V6-5 / V6-6 / V6-7 | 2026-09-07 | 披露 B/B2 unsorted 取值层级差异与保守方向；估算器/落点追注日期统一为 9/4 并恢复按终审裁决订正来历；INDEX 补报告与裁决入口 | 只修文档口径/可发现性，不改数据或结论 | PM |
-| N6-04 / V6-4 | 2026-09-07 | 后续事前合同用 annotated tag，保留 tagger 时间戳与推送完成时间；按建议采用 ≥10 分钟审计间隔，短于该值须开跑前裁决，结果记录实际间隔 | 合同存在时间与首次板端操作之间可核验；既有轻量标签原样保留 | PM |
+| N6-01 / V6-02 | 2026-09-07 |Visible `gbs` must be fully generated and verified for RPM and three ELFs; environment not available, lock time out, product missing is not zero exit; root owner builtroot cleanup failed in separate row `REPORT_ONLY`|Static doors cannot be built by replacing real; clean-up failure does not negate verified products| PM |
+| V6-01 / V6-PREDELIVERY-15 | 2026-09-07 |Minimum PATH to a white list of visible commands, relying on item-by-item disclosure/check; adding damage to rpmspec/gbs, three clones x five PATH = 15 complete verify; another archive of real GBS construction passed|Exclusions do not isolate undeclared orders; tools exist but are not available and must be covered| PM |
+| N6-02 / V6-1 | 2026-09-07 |Optional rpmspec is downgraded by reason of missing, performing abnormal, overtime or non-zero exit; Python static spec/ %files/manifest remains hard|Optional RPM environment should not block default| PM |
+| N6-03 | 2026-09-07 |Held-out 4 qualifier to alloc_bench; GBS gst/ reclaim_probe is based on previous 9/3 retry 2 and prioritizes the disclosure of its existing gst compacts|Do not expand the independent validation of the A anchor to a separate board of three tools| PM |
+| V6-2 / GBS-STATUS | 2026-09-07 |Build records to keep history commands and indicate that they are not equivalent to repeat commands; runbacks are based on the checker fixed source number/ only builtroot; sending is changed to a fielded factual state and maintains a tracking|Make historical identity records and current operating guidelines auditable| PM |
+| V6-5 / V6-6 / V6-7 | 2026-09-07 |Disclosure of B/B 2 unsorted values hierarchy differences and conservative direction; estimater/lost observation date unified to 9/4 and restoration of revision to final decision; INDEX supplement report and decision entry|Document caliber/discovery without changing data or conclusions| PM |
+| N6-04 / V6-4 | 2026-09-07 |Subsequent ex ante contract with annotated tag, retention of tagger time stamp and delivery completion time; recommended time interval of  ⁇  10 for audit less than the value to be awarded before running, with the result recorded in the actual interval|Validation between contract lifetime and first board end operation; existing light label original| PM |
 
-以上 v6→v7 只修交付工具行为与文档；不改变任何测量、验收带、held-out 独立性或技术
-结论。逐项实现与验证见 [`第 4 轮闭环`](review_fix_20260903.md#第-4-轮终审闭环demo-v62026-09-07)。
+The above v 6  ⁇ v 7 fixes only delivery tool behaviors and documents; does not change any measurement, acceptance belt, help-out independence or technology
+Conclusion. See [`number 4 Round closed circle`](review_fix_20260903.md) for item-by-item realization and validation.
 
-对应修复闭环见 [`review_fix_20260903.md`](review_fix_20260903.md)，从 demo-v2 开始的提交与
-证据变化索引见 [`changes_since_demo_v2.md`](changes_since_demo_v2.md)。
+See [`review_fix_20260903.md`](review_fix_20260903.md) for restoration, submission starting with demo-v 2
+An index of changes in evidence can be found in [`changes_since_demo_v2.md`](changes_since_demo_v2.md).
 
-## 2026-09-07 第五轮裁决：demo-v7 → demo-v8
+## 2026-09-07  Fifth round of awards:demo-v 7  → demo-v 8
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| N7-01 | 2026-09-07 | checker 取锁后、调用 GBS 前采集 clean HEAD/dirty 状态/入口与 checker 哈希/Python/UTC；publisher 只校验并原样搬运，拒绝缺失或状态不一致；干净提交重构建，旧记录保留并标明替代 | publisher 事后补写的入口哈希不能绑定执行时刻，旧入口为提交前工作树版本 | PM |
-| N7-02 | 2026-09-07 | 锁不可写、RPM 工具损坏、未知 GBS 失败为 NOT-EVALUATED 非零；明确源码编译缺陷为 FAIL；缺 RPM/任一 ELF 维持硬 FAIL RC=1 | 区分环境不可用与产物缺陷；旧裁决中缺产物口径以本条订正 | PM |
-| N7-03 | 2026-09-07 | 白名单每项必须解析为真实可执行文件，函数/别名不能冒充 | command -v 成功不足以证明外部命令存在 | PM |
-| N7-02b / N7-06 / V6-8 / V6-9 / F12 | 2026-09-07 | 标题限定 alloc_bench held-out；packaging 唯一入口与现行路径统一；固定/移动 repo 分组复核；导语按带中心取两位；披露同板性局限 | 收紧对客表述与可复现操作，不扩大技术证据 | PM |
+| N7-01 | 2026-09-07 |Checker remove locks, collect clean HEAD/dirty state/entry before calling GBS and checker Hashi/Python/UTC; publicsher verify only and move as it is, rejecting missing or non-state; submit clean reconstruction, keep old records and identify replacements|After writing, the entry for Hashi cannot be tied to the execution time. The old entry is the pre-submission working tree version.| PM |
+| N7-02 | 2026-09-07 |Lock unwritten, RPM tool corrupt, unknown GBS failed as NOT-EVALUATED non-zero; clear source code compilation defect is FAIL; missing RPM/ any ELF maintains hard FAIL RC = 1|Distinguishing between the non-availability of the environment and the defects of the product; revision of the article by the calibration of the missing in the old award| PM |
+| N7-03 | 2026-09-07 |Each white list must be deciphered as a true executable, and function/alias cannot be impersonated|Compand-v success is not enough to prove the existence of an external command.| PM |
+| N7-02b / N7-06 / V6-8 / V6-9 / F12 | 2026-09-07 |Title qualified alloc_bench help-out; packaging unique entry aligned with current path; fixed/mobile repo group review; guide for two by band centre; disclosure of homogeneity limits|Tightening client representations and replicability without expanding technical evidence| PM |
 
-本轮仅交付工具自证机制与文档修正，不改测量、验收带或技术结论；历史 demo-v7 保留。
+Only self-certification mechanisms and document amendments for the delivery tool during this cycle will not change the measurement, acceptance or technical conclusions; history demo-v 7 will remain.
 
-## 2026-09-07 第六轮裁决：demo-v8 → demo-v9
+## 2026-09-07 Sixth round of decisions: demo-v 8  ⁇  demo-v 9
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| N8-01 | 2026-09-07 | 执行前记录 proof 字节 SHA；GBS 后重读磁盘、先字节再 JSON；输出和发布副本也复核；改写/截断/删除/符号链接替换 RC=1 | 校验内存对象无法发现构建期磁盘 proof 被改写，publisher 拒绝不能弥补入口误报 PASS | PM |
-| N8-02 | 2026-09-07 | 预检通过 Python PATH 解析真实可执行文件，不依赖 shell command；新增环境标记防递归 | command 与目标同时被函数覆盖可绕过旧预检；异常自调用须在启动子程序前停止 | PM |
-| CC N8-01 | 2026-09-07 | 两份 GBS 配置、manifest、packaging/*.spec 按 HEAD Git 字节哈希加入自证覆盖 | porcelain 不保证发现 skip-worktree 隐藏的输入改动 | PM |
-| N8-03 / V8-1 | 2026-09-07 | 缺头文件归未知/需人工二判，不归环境；诊断优先级公开 | 可能是源码/BuildRequires 缺陷，也可能是环境缺失，单行日志不能定性 | PM |
-| CC N8-02/N8-03 / N8-04 | 2026-09-07 | 声明自记记录而非签名级远程证明；原始 GBS 日志哈希由 checker 记录并校验；入口哈希不是调用链证明；脏快照用语义明确标签 | 约束完整性校验的能力边界，不扩大证据强度 | PM |
+| N8-01 | 2026-09-07 |Proof bytes SHA; reread disks, bytes and JSON after GBS; copies of outputs and releases are reviewed; rewritten/cut/deleted/ symbol link replaced RC=1|Verify memory object cannot find build disk troof rewrited, publicsher refused to make up for error in access PASS| PM |
+| N8-02 | 2026-09-07 |Precheck to python PATH parsing real implementable files without relying on shell command; add new environment tags to secure recursion|Compand overwrites the old precheck with the target; abnormal calls must stop before starting the sub-program| PM |
+| CC N8-01 | 2026-09-07 |Two GBS configurations, manifest, Packaging/ *.spec Add Self-Certified Overrides by HEAD Git byte Hashi|porcelain does not guarantee that hidden input changes in sskip-worktree are found| PM |
+| N8-03 / V8-1 | 2026-09-07 |The missing file is unknown/a manual double sentence is required and not in the environment; the diagnostic priority is made public|Could be a source code/BuildRequires defect, or an environment missing, and single-line logs not characterization| PM |
+| CC N8-02/N8-03 / N8-04 | 2026-09-07 |Declares self-recording records rather than signature level remote proof; original GBS log Hash is recorded and verified by checker; entry Hash is not a call chain certificate; dirty snapshot clearly labeled|Limiting capacity boundaries for integrity verification without increasing evidence intensity| PM |
 
-本轮仅交付工具校验加固与文档，不改任何测量或结论。`demo-v8` 保留；交付前仍须
-三克隆 × 五白名单 PATH 的 15 次完整 verify。实现与验证见
-[`第 6 轮闭环`](review_fix_20260903.md#第-6-轮终审闭环demo-v82026-09-07)。
+This round only delivers tools to verify reinforcements and documents, without altering any measurements or conclusions. `demo-v8` retains; still has to be delivered before delivery
+15 full time verify for three clones x white list of PATH.
+[`number 6 Round closed circle`](review_fix_20260903.md).
 
-## 2026-09-08 第七轮裁决：demo-v9 → demo-v10
+## 2026-09-08  Seventh round of awards:demo-v 9  → demo-v 10
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| Codex N9-01 | 2026-09-08 | 启动文件清除标记后留下未导出函数属于交付门槛；入口须在普通命令前拒绝注入，真实 Python execve 净化 shell；预置净化标记失败关闭 | 环境变量检查不等于 shell 函数表检查，必须消除分析器未执行却静默 PASS | PM |
-| Kimi V9-1 / CC N9-02 | 2026-09-08 | 缺命令与函数/启动文件注入分开诊断；保留全量函数拒绝并公开 Environment Modules 的干净进程规避命令 | 正常 HQ 主机需要可操作提示，不能把 module 等辅助函数误解释为缺依赖 | PM |
-| CC N9-01 | 2026-09-08 | 自签 proof 可整体伪造判为交付门槛之外，正式 release 处理签名/远程证明 | 三家均确认不影响 HQ 正常使用；当前机制不声称对抗恶意 host 的签名级证明 | PM |
-| F01 / F05 | 2026-09-08 | 媒体与完整原始件包外交付判为交付门槛之外；正式 release 决定完整件公开策略 | 三家均确认不影响 HQ 正常使用；现有获取位置与 SHA 核验路径保留 | PM |
-| V10-DELIVERY-MATRIX | 2026-09-08 | 三克隆 × 六环境共 18 次完整 verify，注入形态先做五变体预期拒绝；保留 demo-v9，切 annotated demo-v10 | 正常复算必须真执行，拒绝探针与 OVERALL PASS 分开记录 | PM |
+| independent review N9-01 | 2026-09-08 |Start file clear tags leaving unexported functions at delivery threshold; entry must refuse injection before normal command, real Python execve cleanse shell; pre-purification tags failed to close|Environmental variables check is not equal to shell function table check, analyzer not executed but still PASS| PM |
+| independent review V9-1 / CC N9-02 | 2026-09-08 |Missing command and function/start file into separate diagnosis; retaining full-volume functions to reject and disclose clean process circumvention commands for Environment Modules|Normal HQ hosts require actionable tips, which cannot be interpreted as a lack of dependency by error in supporting functions such as mobile| PM |
+| CC N9-01 | 2026-09-08 |Self-signature proof to forge a full-scale certificate outside the threshold for delivery|All three confirmed that HQ is not affected; the current mechanism does not claim to counter malicious host signature level certificates| PM |
+| F01 / F05 | 2026-09-08 |Media and complete original package delivery is determined beyond the delivery threshold; formal releasing decision on full public strategy|All three confirmed not to affect HQ normal use; existing acquisition position and SHA path retention| PM |
+| V10-DELIVERY-MATRIX | 2026-09-08 |Three clones x six environments 18 complete verifiy, injection form pre-opposed to be five variants; reservation demo-v 9, tangented demo-v 10|Normal recalculation must be executed and no probes separated from Overall Pass| PM |
 
-本轮仅入口执行环境净化与文档，不改任何测量、验收带、held-out 或技术结论。
-闭环见 [`第七轮修复`](review_fix_20260903.md#第-7-轮终审闭环demo-v92026-09-08)。
+This round only performs environmental purification and documentation at the entrance, without altering any measurements, receiving and inspection belts, held-out or technical findings.
+See you in closed circle [`Seventh round of rehabilitation`](review_fix_20260903.md).
 
-## 2026-09-08 定向裁决：demo-v10 → demo-v11
+## 2026-09-08 Targeted award: demo-v 10  ⁇  demo-v 11
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| N10-01 / 原 N9-01 | 2026-09-08 | demo-v10 判 NOT-FIXED，暂不交付；入口拒绝不得依赖可被函数遮蔽的 shell exec/exit；由最终真实 Python 调用自然传回退出状态 | exec+exit 同时遮蔽时，虽无假 PASS 且检测有效，仍为空输出 RC=0，足以使 HQ 自动化误判 | PM |
-| N10-01 ENUM | 2026-09-08 | builtin 本身可遮蔽；枚举根必须先验证，枚举失败不能当作无函数 | 函数表不可可信采集时须失败关闭 | PM |
-| N10-01 TEST/MATRIX | 2026-09-08 | exec、exit、两者组合、builtin 与未导出/自删除/预置标记组合逐例断言 RC=2、明确非空诊断、无 MODE/PASS、冒充命令零调用；扩展远端三形态注入探针 | 仅检查没有假 PASS 输出不能证明拒绝状态正确 | PM |
-| V11-SCOPE | 2026-09-08 | 修复先进 main；保留 demo-v10，切 annotated demo-v11；本轮仅入口信任边界与注入拒绝路径加固，不改测量或结论 | 沿用既有证据与验收带，不新增板端操作 | PM |
+|N 10-01 / Original N 9-01| 2026-09-08 |Demo-v 10 Judgement NOT-FIXED, not delivered; entry refusal not to rely on shell exec/exit that can be masked; call back natural exit status by finally real Python|Exec+exit, while also shielding, is empty output RC = 0, although it is not fake PASS and the test is valid, sufficient to make HQ automated error| PM |
+| N10-01 ENUM | 2026-09-08 |biltin itself is maskable; the root of the item must be verified first, and failure of the count cannot be treated as non-functional|Function table cannot be reliably collected without failure to close| PM |
+| N10-01 TEST/MATRIX | 2026-09-08 |exec, exit, combination of both, builtin and unexported/deleted/preset tags assert, on a case-by-case basis, RC=2, explicitly non-empty diagnosis, no MODE/PASS, fake command zero call; extended 3-form injection probes|Only checking that PASS output is not false cannot confirm the denials| PM |
+| V11-SCOPE | 2026-09-08 |Fix advanced main; retain demo-v 10, cut annotated demo-v 11; strengthen only the entry boundary and the injection rejection path, without altering measurements or conclusions|Continue existing evidence and acceptance tape without adding a plate operation| PM |
 
-前节 v10 五变体通过的历史记录保留，但不再代表 N9-01 已闭合；本次以
-[`N10-01 修复记录`](review_fix_20260903.md#第-8-轮定向闭环demo-v102026-09-08)
-及扩展的交付前矩阵为准。
+Previous section v 10 has been kept in the historical records of the five variants but no longer represents N 9-01 closed; this time
+[`N10-01 Restoration of records`](review_fix_20260903.md)
+and the extended pre-delivery matrix.
 
-## 2026-09-08 系统级补测续跑裁决
+## 2026-09-08 System-level catch-up award
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| SYSTEM-OCCUPANCY | 2026-09-08 | 确认测试板当前专供本 glibc 项目，无其他人在用；批准清除 PID 26799/pts/0 与 27105/pts/1，前后快照归档 | 两者为残留登录会话；闭合首次占用停止门，不豁免身份/环境/健康门 | PM |
-| SYSTEM-RESUME | 2026-09-08 | 沿用原 annotated contract tag，不改矩阵、采集或派生定义；先闭合执行器测试，再跑 21 格；任一真实停止门阻断后续集成/交付 | 续跑不是调参或重选样本；完整矩阵与交付检查通过前保留 demo-v11 | PM |
+| SYSTEM-OCCUPANCY | 2026-09-08 |Confirm that the test panel is currently dedicated to this glibc project and that no one else is working; approve the cleanup of PID 26799/pts/ 0 and 27105/pts/ 1, and forward and forward to archive|Both are residual log-in sessions; closed doors are first occupied without exemption from identity/environment/health doors| PM |
+| SYSTEM-RESUME | 2026-09-08 |Follow the original annotated compound tag without changing the matrix, capture or derivative definition; close the implementer test and run 21; any real stop door block subsequent integration/delivery|Rerun is not a reference or re-select sample; complete matrix and delivery check retained demo-v 11 until pass| PM |
 
-执行原文与 parser 自采集误报的离线订正见 [报告 §5](system_level_before_after_20260908.md#5-pm-裁决后续跑占用处置与执行器闭合)。
+For the revision of the offline version of the original execution with the false self-collected report, see [Report §5](system_level_before_after_20260908.md).
 
-执行留痕（不是追加 PM 授权）：续跑已闭合占用门，但 G4 首格的 M7 赋值失败，按
-SYSTEM-RESUME 的原停止门终止第 1 段及后续集成/切库。18 个 G1/G2/G3 完成格只作为
-不完整矩阵归档；demo-v11 保持有效，不切 demo-v12。目录/包登记/辅助进程/governor
-复核通过，目标内可能的 FILE*/FD 未排除；没有擅自再次注入或重启。G4 兼容性修复和
-内部状态恢复方案留待 PM 裁决，见 [报告 §6](system_level_before_after_20260908.md#6-当日续跑结果g4-首格停止不进入-demo-集成)。
+Execute a mark (not an additional PM authorization): Rerun has closed the occupation door, but the M7 grant to the top of G 4 failed, press
+SYSTEM-RESUME's original stop door terminates the 1 and subsequent integration/ tc library. 18 G 1/ G 2/ G 3 finishes only as
+Incomplete matrix archive;demo-v 11 remains valid without demo-v 12. Directory/package registration/ support process/governor
+The review was approved and the potential FILE*/FD within the target was not excluded; no unauthorized re-injection or restart was undertaken. G 4 compatibility repair and
+The internal state restoration programme is reserved for PM decisions. See [Report §6](system_level_before_after_20260908.md).
 
-## 2026-09-10 续裁：受限 root 进程核验（2026-09-11 执行登记）
+## 2026-09-10 Renew: restricted root process verification (2026-09-11 enforcement registration)
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| SYSTEM-CLEANUP-ROOT-PS | 2026-09-10 | 将非 root RC=0 但缺 PID 1 的进程列表、同类不可证明完整项纳入一次受限 root round；已通过非 root 项不重复 | §10 的非 root ps 不能证明全系统视图，授权范围需明确闭合 | PM |
-| SYSTEM-CLEANUP-FOREIGN | 2026-09-10 | root ps 必须含 PID 1、为全系统视图；我方残留归档后精确清理并复核，非我方进程只报告、不动、不据此停止 | 板已确认专供项目，但不授权处置他人进程；旧 PID 清除授权不外推 | PM |
-| SYSTEM-CLEANUP-BOUNDS | 2026-09-10 | 一项一请求、完整正文 ≤200 字节；root 前后 id 留原文，root off 后须 UID=5001；禁止 reboot/poweroff；21 格不得重跑 | 本轮只闭合延期收尾，不改变合同、数据或健康门；再停则保留 demo-v11 | PM |
+| SYSTEM-CLEANUP-ROOT-PS | 2026-09-10 |Include non root RC = 0 without PID 1 list of process items that cannot be proved complete at a limited time root round; not duplicated through non root items|§ 10 non root ps cannot prove system-wide view, and the scope of the mandate needs to be clearly closed| PM |
+| SYSTEM-CLEANUP-FOREIGN | 2026-09-10 |root ps must contain PID 1 as a system-wide view; our residual files are accurately cleaned and reviewed and non-other processes report, remain intact and do not stop on this basis|The board has been identified as dedicated to the project but does not authorize the disposal of other processes; the old PID clearance authorization is not extrapolated| PM |
+| SYSTEM-CLEANUP-BOUNDS | 2026-09-10 |One request, full body 200 byte; root id leave the original, root off followed by UID = 5001; prohibition of reboot/ poweroff; 21|This round is closed and extended without changes to contracts, data or health doors; demo-v 11 is retained| PM |
 
-执行前方法与后续原文见[报告 §11](system_level_before_after_20260908.md#11-2026-09-11-受限-root-续审执行前登记)。
+For the pre-implementation methodology and follow-up text, see [Report §11](system_level_before_after_20260908.md).
 
-执行留痕（不是新裁决）：2026-09-11 04:58–05:04 UTC 完成受限 root 进程/告警/目标
-核验，root-off 首次成功回到 UID=5001，非我方进程仅报告。原包路径逐项扫描取得五个
-无当前 RPM 归属的 GDB 相关目录，执行器在未知残留归属门 STOP；未查子项、未删除。
-六包不存在、包清单不变、已采健康量符合；旧卸包警告不升级为失败。后续集成/切库停止，
-21 格不重跑、demo-v11 保持有效；五目录的接受或进一步归属/清理方案待 PM 裁决。
-见[结果与限制](system_level_before_after_20260908.md#112-残留清单归属边界与停止处置)。
+Execution of marks (not a new ruling): 2026-09-11 04:58 – 05:04 UTC completes the restricted root process/ alarm/target
+Verify that root-off successfully returns UID = 5001 for the first time, and non-other processes report only. The package path is scanned five times each.
+A GDB-related directory with no current RPM attribution, implementer at unknown residue at door STOP; undetected sub-item, undeleted.
+Six packages do not exist, the list of packages remains unchanged, and the amount of collected health is consistent; the old unpackage warning does not escalate to failure.
+21 does not run again, demo-v 11 remains valid; acceptance or further attribution/clean-up of five directories is pending PM award.
+See [Results and limitations](system_level_before_after_20260908.md).
 
-## 2026-09-11 补充裁决：五目录归属与空目录限定清除
+## 2026-09-11 Supplementary award: 5 Catalogues attributed to empty catalogues
 
-批准人：PM；日期：2026-09-11。发现项：系统前后对照收尾 §11 五个无 RPM 归属目录。
-镜像日期的 `/usr/share/gdb/python` 保留，其余四项按我方卸包残留处理；逐项列出隐藏项，
-仅空目录底向上 rmdir 并复核；为保留镜像 python 可保留其父 gdb。非空只登记待查，不
-据此停止整轮。方案 A 限定一次 root round，最终 UID=5001；200 字节/一项一请求纪律不变。
-理由、原始来源与执行前方案见[系统前后对照 §12](system_level_before_after_20260908.md#12-2026-09-11-pm-五目录裁决与限定处置执行前登记)。
-已验收 21 格与原合同不变；审计闭合前不进入 Demo 集成、不切 demo-v12。
+Approved: PM; date: 2026-09-11. Discovery: Five directories with no RPM at the end of § 11 before and after the system.
+`/usr/share/gdb/python` of mirror date retained and the remaining four are treated as we unpacked; hide items are itemized,
+Only empty directory bottom up rmdir and review; python can keep his father gdb to keep the mirror. Non-empty registration is pending, no
+The whole wheel is stopped accordingly. Option A limits the course once, eventually UID = 5001; 200 byte/a request is not disciplined.
+See [System back-to-back check §12](system_level_before_after_20260908.md) for the rationale, original source and pre-implementation programme.
+accepted 21 is unchanged from the original contract; Demo integrated, uncut, demo-v 12 is not entered until the audit closes.
 
-2026-09-11 执行留痕：四目录实际非空，均按该裁决 REPORT_ONLY 保留待查；镜像 python
-保存；一次 root round 后回到 UID=5001，健康核验通过，延期收尾闭合。没有目录/进程
-删除、没有测量重跑。旧 STOP 原文不改。[原文与判定](system_level_before_after_20260908.md#121-实际处置与收尾结果)。
+2026-09-11 execution marks: four directories are not actually empty, all of which are reserved for search by the decision REPORT_ONLY; mirrors
+Save; root round at a time back to UID = 5001, health check passed and terminal closure delayed. No directory/process
+Delete, no measured runback. Old STOP original unchanged. [Original text and decision](system_level_before_after_20260908.md).
 
-## v11 → v12 交付范围（PM，2026-09-11）
+## v 11  ⁇  v 12 Delivery Range (PM, 2026-09-11)
 
-批准人 PM。依据 2026-09-10 接受全部 21 格与两日批量后续授权、2026-09-11 非空目录
-只报告的裁决：延期收尾通过后可把已验收数据集成到 Demo 并切 v12；不重跑任何格、
-不修改原合同/analyzer/验收带，不抹除执行与恢复阶段的 STOP。提权仅限当次受限清单，
-不写成默认 harness 行为。新增 RSS/System 绝对值不能外推产品收益；mixed 负净效应、
-G4 注入开销与残留待查状态必须披露。交付仍以完整矩阵和干净构建/快照检查为门。
+Approved PM. Accepts all 21 cells and two-day batch follow-up authorization, 2026-09-11 non-empty directory according to 2026-09-10
+Reported decision only: Post-renewal can result in accepted datasets to Demo and cut v 12; no reruns,
+The original contract/analyzer/acceptance belt is not amended, nor is the STOP for the implementation and recovery phases eliminated.
+Do not write as default harness behavior. Adding an absolute value to RSS/System cannot extrapolate product earnings; mixed net effect,
+G 4 is subject to disclosure of the cost and residual status of the injection. The delivery remains open with a complete matrix and clean build/scanning check.
 
-2026-09-11 执行留痕（不是新 PM 裁决）：板端延期收尾 PASS，四目录非空按批准规则
-只报告；原 21 格组合/绝对值与真实 GBS 构建完成。后续 host 身份 fixture 的无 tag
-克隆不能解析新增收尾重放的合同 tag，八个子用例失败；按原停止门不继续修复/切库，
-不生成 demo-v12，demo-v11 保持有效。下一轮 host 兼容性修复待 PM 裁决，不能用跳过
-测试替代闭合。[阻塞记录](demo_v12_delivery_blocker_20260911.md)。
+2026-09-11 Execute trace (not a new PM award): PASS, 4 directories are not empty by the approval rules
+Only report; former 21 grid/ absolute value and real GBS construction completed. followed by host identity fixture without tag
+Cloning does not resolve the new end-to-end contract, tag, eight sub-uses fail; stop doors without continuing repair/chip,
+Do not generate demo-v 12, demo-v 11 to remain valid. Next round of host compatibility fixes to PM decision, cannot skip
+Test replacement closed. [Blocking records](demo_v12_delivery_blocker_20260911.md).
 
-## 2026-09-11：host 合同身份与板端事前凭证分离
+## 2026-09-11: host contract identity separated from pre-event certificate
 
-| 发现编号 | 日期 | 裁决 | 理由 | 批准人 |
+|Found Number|Date|award|Rationale|Approved by|
 |---|---|---|---|---|
-| STOP_HOST_REPLAY_TAG_DEPENDENCY | 2026-09-11 | 采用方向二：host 重放只以固定合同 commit SHA、两份文件 SHA-256 与逐字节比较校验；无命名 tag 不应阻断可达对象的重放；对象缺失必须明确失败并提示 fetch | 不可篡改性来自固定对象及字节，不来自可缺失的 ref 名；不跳过校验 | PM |
-| SYSTEM-CONTRACT-BOARD-GATE | 2026-09-11 | 板端 annotated tag、推送留痕和可审计间隔门原样保留，不把 host 校验代替开跑门 | 校验历史内容与证明事前登记是不同职责，两者均不得弱化 | PM |
-| SYSTEM-GDB-KNOWN-RESIDUE | 2026-09-11 | 四个非空目录记为已知残留，已归档内容清单，不清除非我方文件、不阻断交付 | 沿用目录归属及非空只报告裁决；本次不连板、不新增清理授权 | PM |
+| STOP_HOST_REPLAY_TAG_DEPENDENCY | 2026-09-11 |Use Direction Two: host reset with fixed contract committee SHA, two files SHA-256 and byte validation; unnamed tag should not block re-laying of accessible objects; missing objects must be clearly failed and hinted to fitch|Non-molecable from fixed objects and bytes, not missing ref names; no checkouts| PM |
+| SYSTEM-CONTRACT-BOARD-GATE | 2026-09-11 |Boardend Annotated tag, drop marks and auditable spacing doors as they are, not replacing the running door with a host check|Validation of historical content and proof of prior registration are different responsibilities and must not be weakened| PM |
+| SYSTEM-GDB-KNOWN-RESIDUE | 2026-09-11 |Four non-empty directories are recorded as known residuals and the list of archived contents is not known unless our documents are available and delivery is not blocked|Follow catalog attribution and non-empty reporting decisions; no new clearance authorization on board this time| PM |
 
-对象核对说明：PM 提示中的 `0ef26e51…` 为 annotated **tag 对象**
-`0ef26e51ac9efd18a9dd460b7fefd212ef2d78f3`，其 `object` 指向实际 **commit**
-`54ee2ba8d2819014f3e5656de023ffaf283b4a4a`。依“tag 所指的 commit”执行，
-二者分字段记录在 [contract_refs.json](../tools/runners/system_level_before_after_20260908/contract_refs.json)，
-未改合同、tag 或历史时间戳。机器 host 查询仅使用 `contract_commit`；tag 名/对象是人工凭证。
-现有交付脚本已含 3 克隆 × 6 环境（额外损坏工具形态），继续保留 18 次完整 verify 与
-129 次启动拒绝探针，不因本次“3×5”简写删除既有检查。
+Object check statement: `0ef26e51…` in PM hint is annotatated **tag object**
+`0ef26e51ac9efd18a9dd460b7fefd212ef2d78f3`, its `object` points to actual **committee**
+`54ee2ba8d2819014f3e5656de023ffaf283b4a4a`. By "tag's "commit,
+The two fields are recorded in [contract_refs.json](../tools/runners/system_level_before_after_20260908/contract_refs.json),
+No contract change, Tag or historical time stamp. The machine host query only uses `contract_commit`; the tag name/target is a manual certificate.
+The current delivery script already contains 3 clones x 6 environment (additional damage to tool form) and continues to keep 18 complete verify and
+129 has been activated several times to reject the probe without deleting the existing check because of this "3 x 5 " shorthand.
 
-执行留痕（不是新增 PM 裁决）：上述修复和文档已推 main，244 项 runner、64 项交付/
-HTML 测试及 clean main verify 通过；隔离候选仅两格 required verify 完成。随后全仓
-脱敏发现三份既有 TCP 原文共 7 行可逆编码地址未替换，按“再次命中停止门即停”中止
-矩阵，不切 demo-v12，保留 demo-v11。没有修改测量、旧证据/hash 链或 Git 历史。
-需 PM 裁决公开件定向脱敏及相关校验链更新范围；四个非空目录仍按本次裁决接受，
-不是新阻塞项。[证据清单与终态](demo_v12_delivery_20260911.md#4-新停止门既有-tcp-原文的编码地址未脱敏)。
+Executing marks (not new PM award): the above-mentioned repairs and files have been pushed main, 244 item runner, 64 delivery/
+HTML test and clean plain candidate pass; only two sets of isolated candidate complete.
+De-sensitization found three existing TCP original 7 line reversible encoded addresses unreplaced, aborted by pressing "Stop once again"
+Matrix, uncut demo-v 12, retain demo-v 11. No changes to measurements, old evidence/hash chain or Git history.
+The PM decision is directed dissensitisation and the associated chain of verification update; four non-empty directories are still accepted as part of this ruling.
+Not a new block item. [List of evidence and finality](demo_v12_delivery_20260911.md).
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/pm_decisions.md)

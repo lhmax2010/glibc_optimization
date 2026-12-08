@@ -24,7 +24,7 @@ Smart Development Bridge version 4.2.25
 
 ```text
 <TEST_BOARD_IP>:26101 is already connected
-List of devices attached 
+List of devices attached
 <TEST_BOARD_IP>:26101	device    	rpi4
 ```
 
@@ -91,7 +91,7 @@ Swap:        1591412           0     1591412
 
 ## Run Summary Table
 
-| Part | profile | 格 | rep | 退出码 | throughput_ops_per_s | p50 | p99 | measure_rss_kb_median | idle_rss_kb | idle_free_delta_kB | idle_trim_ret | 运行前温度 |
+| Part | profile |Grills| rep |Exit Code| throughput_ops_per_s | p50 | p99 | measure_rss_kb_median | idle_rss_kb | idle_free_delta_kB | idle_trim_ret |Pre-run temperature|
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | A | thread-churn | C0 | 1 | 0 | 1780256.547 | 250 | 1657 | 72708 | 72740 | n/a | n/a | 33102 |
 | A | thread-churn | C0 | 2 | 0 | 1784744.698 | 253 | 1644 | 72620 | 72652 | n/a | n/a | 34563 |
@@ -1207,3 +1207,5 @@ drwx------  3 root          root            60 Jan  1  1970 systemd-private-b2a7
 - `board_results/batch25/unsorted-drain/tcache_unsorted3/rep3/sdb_run_stdout.txt`
 - `board_results/batch25/unsorted-drain/tcache_unsorted3/rep3/stderr.txt`
 - `board_results/batch25/unsorted-drain/tcache_unsorted3/rep3/thermal.txt`
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/board_ab_batch25_report.md)

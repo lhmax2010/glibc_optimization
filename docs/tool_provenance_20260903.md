@@ -1,87 +1,87 @@
 > Public archive note: host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# Demo 三工具来源排查与声明（2026-09-03）
+# Demo Three Tool Source Scanning and Statement (2026-09-03)
 
-## 1. 结论
+## 1. Conclusion
 
-本轮为 host-only 元数据审计，未连接测试板，也未做新测量。脚本从
-[`config/gbs_llvm.conf`](../config/gbs_llvm.conf) 与
-[`config/gbs.conf`](../config/gbs.conf) 解析出全部四个 RPM repo URL，下载并校验每仓
-`repomd.xml` 指向的 `primary` 与 `filelists`，再按三维独立检索：RPM 包名、RPM
-`Provides`、完整文件路径。`alloc_bench` / `alloc-bench`、`gst_loop_decode` /
-`gst-loop-decode`、`reclaim_probe` / `reclaim-probe` 三组名称在四仓均为 **零命中**。
-逐仓证据见 [`repos.tsv`](../data/raw/tool_provenance_20260903/repos.tsv)，零命中明细文件
-[`tool_hits.tsv`](../data/raw/tool_provenance_20260903/tool_hits.tsv) 仅含表头；机器裁决为
-[`summary.json`](../data/raw/tool_provenance_20260903/summary.json) 中的
-`OUTCOME=ZERO_HITS`。
+This round is host-only metadata audit, which does not connect to the test panel and does no new measurement. Scripts are from
+[`config/gbs_llvm.conf`](../config/gbs_llvm.conf) with
+[`config/gbs.conf`](../config/gbs.conf) parses all four RPM repo URLs, downloads and validates each warehouse
+`repomd.xml` points to `primary` and `filelists`, search by 3D independent: RPM package name, RPM
+`Provides`, full file path. `alloc_bench`/ `alloc-bench`, `gst_loop_decode`/
+`gst-loop-decode`, `reclaim_probe` / `reclaim-probe` are all names in 4 warehouses ** Zero hits**.
+We'll see [`repos.tsv`](../data/raw/tool_provenance_20260903/repos.tsv) for the file. Zero hits.
+[`tool_hits.tsv`](../data/raw/tool_provenance_20260903/tool_hits.tsv) only contains the header; machine ruling is
+From [`summary.json`](../data/raw/tool_provenance_20260903/summary.json)
+`OUTCOME=ZERO_HITS`.
 
-因此，官方 Tizen Base/Unified RPM 仓没有提供这三个项目工具；它们是本项目自研的
-测量/复现工具。这里的“零命中”只陈述本轮列出的四个仓与对应 repodata，不外推到其他
-历史仓、私有仓或非 RPM 制品系统。
+Therefore, the official Tizen Base/United RPM warehouse did not provide the three project tools; they were self-studyed by the project.
+Measurement/recovering tool. Here's the Zero Hits only for the four warehouses listed in this round, which correspond to repodata, which is not pushed to the other
+Historical warehouse, private warehouse or non-RPM production system.
 
-## 2. 仓库、revision 与三维命中
+## 2 . Warehouse, revision And 3D hit.
 
-固定镜像同源基线是 Unified Toolchain `20260814.092727` 及其 Base Toolchain
-`20260813.050338`；这也是 [`GBS host 构建记录`](../data/raw/gbs_package_20260903/README.md)
-采用的组合。`config/gbs.conf` 的两个 `reference` URL 是移动指针，只用于说明审计日
-官方源现状，不能替代固定快照。
+Fixed mirror co-source baseline is Unified Toolchain `20260814.092727` and Base Toolchain
+`20260813.050338`; this is [`GBS host Build Record`](../data/raw/gbs_package_20260903/README.md)
+The combination used. Two `config/gbs.conf`s of `reference` URLs are mobile points, which are used only to indicate the audit date
+The current status of official sources is not a substitute for fixed snapshots.
 
-| 配置 / repo | repodata revision（UTC） | 包数 | 包名命中 | Provides 命中 | 文件列表命中 |
+|Configure / repo| repodata revision(UTC) |Number of packages|The name of the bag is hit.|Provides hit|File List Hit|
 |---|---:|---:|---:|---:|---:|
-| `gbs_llvm.conf` / Base Toolchain `20260813.050338` | `1786696327`（2026-08-14 08:32:07） | 1693 | 0 | 0 | 0 |
-| `gbs_llvm.conf` / Unified Toolchain `20260814.092727` | `1786721500`（2026-08-14 15:31:40） | 9607 | 0 | 0 | 0 |
-| `gbs.conf` / Base `reference` | `1787894886`（2026-08-28 05:28:06） | 1710 | 0 | 0 | 0 |
-| `gbs.conf` / Unified `reference` | `1788399318`（2026-09-03 01:35:18） | 9624 | 0 | 0 | 0 |
+| `gbs_llvm.conf` / Base Toolchain `20260813.050338` | `1786696327`(2026-08-14 08:32:07) | 1693 | 0 | 0 | 0 |
+| `gbs_llvm.conf` / Unified Toolchain `20260814.092727` | `1786721500`(2026-08-14 15:31:40) | 9607 | 0 | 0 | 0 |
+| `gbs.conf` / Base `reference` | `1787894886`(2026-08-28 05:28:06) | 1710 | 0 | 0 | 0 |
+| `gbs.conf` / Unified `reference` | `1788399318`(2026-09-03 01:35:18) | 9624 | 0 | 0 | 0 |
 
-每个 revision 对应的 `repomd.xml` SHA-256、`primary`/`filelists` 相对路径与 SHA-256
-均逐字段保存在 [`repos.tsv`](../data/raw/tool_provenance_20260903/repos.tsv)，不是根据
-网页目录名或 GBS 本地缓存推断。名称比较先转小写，再去掉非字母数字字符，所以
-下划线/连字符变体属于同一个检索键；filelists 使用完整路径，亦覆盖工具名出现在
-debug/source 目录而不在 basename 的情形。
+Every one. revision Corresponding  `repomd.xml`  SHA- 256 ,  `primary` / `filelists`  Relative Paths to SHA- 256
+Save fields by field in [`repos.tsv`](../data/raw/tool_provenance_20260903/repos.tsv), not based on
+Web directory name or local BBS cache extrapolation. Name is lowercase and the non-letter numeric character is removed, so
+Underlined/hyphenal variants belong to the same search key; flylists use the full path and overwrite the use of the toolname
+Debug/source directory instead of casename.
 
-## 3. 逐工具来源声明
+## 3. Tool-by-tool source statement
 
-| 工具 | 来源与公开路径 | 引入轮次 | 用途 | 当前源码规模 / 冻结 ELF 规模 |
+|Tools|Source and Open Path|Introduction of rotations|Purpose|Current Source Size / Freeze ELF Size|
 |---|---|---|---|---:|
-| `alloc_bench` | 项目自研；[`tools/alloc_bench/alloc_bench.c`](../tools/alloc_bench/alloc_bench.c) | 2026-07-08 确定性微基准 v1，2026-08-14 增补 cyclic 模式；首次公开迁移 commit `8224138` | 可重复的 ptmalloc 分配画像、释放/trim、S2/S4 代理负载与 JSON/XML 相位证据 | 2883 行 / 102450 B；176656 B |
-| `gst_loop_decode` | 项目自研；[`tools/gst_loop_decode/gst_loop_decode.c`](../tools/gst_loop_decode/gst_loop_decode.c) | 2026-08-11 GStreamer 真释放相位，2026-09-01 增补 loop-release trim 控制；首次公开迁移 commit `8224138` | 持久 GStreamer 软解循环、NULL 释放相位与真实并发业务代价采样 | 350 行 / 11116 B；51616 B |
-| `reclaim_probe` | 项目自研；[`tools/reclaim_probe/reclaim_probe.c`](../tools/reclaim_probe/reclaim_probe.c) | 2026-08-06 reclaim-ceiling 轮；首次公开迁移 commit `8224138` | 将目标映射分成 glibc heap / other-anon / file-backed，并记录 PD/RSS 或 pageout 证据 | 456 行 / 12833 B；30260 B |
+| `alloc_bench` |Self-study of projects; [`tools/alloc_bench/alloc_bench.c`](../tools/alloc_bench/alloc_bench.c)|2026-07-08 Precise Microbase v 1, 2026-08-14 Update cyclic mode; first public migration commmit `8224138`|Repeatable ptmalloc distribution image, release/trim, S 2/ S 4 proxy load with JSON/XML|2883 Line / 102450 B; 176656 B|
+| `gst_loop_decode` |Self-study of projects; [`tools/gst_loop_decode/gst_loop_decode.c`](../tools/gst_loop_decode/gst_loop_decode.c)|2026-08-11 GStreamer True Release Phase, 2026-09-01 Add loop-release trim control; first public migrationcommit `8224138`|Lasting GStreamer soft cycle, NULL release phase with real business cost sampling|350 Line / 11116 B; 51616 B|
+| `reclaim_probe` |Self-study of projects; [`tools/reclaim_probe/reclaim_probe.c`](../tools/reclaim_probe/reclaim_probe.c)|2026-08-06 reclaim-ceiling wheel; first public migrationcommit `8224138`|Split target map into glibc heap / other-anon / file-backed and record PD/ RSS or pageout evidence|456 Line / 12833 B; 30260 B|
 
-引入轮次分别由 [`INDEX`](INDEX.md)、[`alloc_bench 实现报告`](alloc_bench_impl_report.md)、
-[`GStreamer 释放相位报告`](l6_gst_release_phase_probe.md) 与
-[`reclaim-ceiling 报告`](reclaim_ceiling_probe.md) 交叉确认。表内源码规模由当前入库
-`.c` 文件统计；冻结 ELF 体积来自
-[`deliverables_manifest.json`](../tools/reproduce/deliverables_manifest.json)，两者不是
-官方仓包大小，也不用于性能结论。
+Introduction rounds by [`INDEX`](INDEX.md), [`alloc_bench Achieving reporting`](alloc_bench_impl_report.md),
+[`GStreamer Release Phase Report`](l6_gst_release_phase_probe.md) with
+[`reclaim-ceiling Report`](reclaim_ceiling_probe.md) cross-checks. The internal source size of the table is currently in the library
+`.c` Documentation Statistics;Freezing ELF volume from
+[`deliverables_manifest.json`](../tools/reproduce/deliverables_manifest.json), not both.
+Official warehouse sizes are not used for performance conclusions.
 
-## 4. BuildRequires 独立复核
+## 4 . BuildRequires Independent Review
 
-[`glibc-memopt-tools.spec`](../packaging/glibc-memopt-tools.spec) 的五个
-`BuildRequires` 名称在同批官方 repodata 中均存在；固定配置下的 armv7l NVR 与上轮
-GBS buildroot 记录一致，没有包名或版本分歧。`reference` 列展示移动源在本轮审计时的
-版本，release 变化正是 HQ 复现必须选固定 `gbs_llvm.conf` 的原因。
+Five of [`glibc-memopt-tools.spec`](../packaging/glibc-memopt-tools.spec)
+`BuildRequires` name exists in the same official repodata; armv 7 l NVR and upper wheel under fixed configuration
+The GBS builtroot records are consistent, with no differences in package name or version. Column `reference` shows the mobile sources from the current round of audits
+Version, release changes are the reason why HQ recurrences have to select a fixed `gbs_llvm.conf`.
 
-| BuildRequires | 固定仓 | 固定快照 armv7l NVR | 本轮 `reference` armv7l NVR | 复核 |
+| BuildRequires |Fixed warehouse|Fixed Snapshot Armv 7 l NVR|This round `reference` armv 7 l NVR|Review|
 |---|---|---|---|---|
-| `clang` | Base | `clang-22.1.8-1.6` | `clang-22.1.8-2.3` | 名称有效；固定版本与 buildroot 一致 |
-| `pkg-config` | Base | `pkg-config-0.29.2-1.7` | `pkg-config-0.29.2-3.11` | 名称有效；固定版本与 buildroot/构建依赖解析一致 |
-| `glibc-devel` | Base | `glibc-devel-2.40-1.6` | `glibc-devel-2.40-13.4` | 名称有效；固定版本与板镜像 glibc 基线一致 |
-| `glib2-devel` | Unified | `glib2-devel-2.80.5-0` | `glib2-devel-2.80.5-0` | 名称与版本一致 |
-| `gstreamer-devel` | Unified | `gstreamer-devel-1.24.11-38` | `gstreamer-devel-1.24.11-41` | 名称有效；固定版本与 buildroot 一致 |
+| `clang` | Base | `clang-22.1.8-1.6` | `clang-22.1.8-2.3` |name is valid;fixed version corresponds to bildroot|
+| `pkg-config` | Base | `pkg-config-0.29.2-1.7` | `pkg-config-0.29.2-3.11` |name valid;fixed version is consistent with buildroot/build-dependent resolution|
+| `glibc-devel` | Base | `glibc-devel-2.40-1.6` | `glibc-devel-2.40-13.4` |name is valid; fixed version is consistent with glibc baseline|
+| `glib2-devel` | Unified | `glib2-devel-2.80.5-0` | `glib2-devel-2.80.5-0` |The name corresponds to the version.|
+| `gstreamer-devel` | Unified | `gstreamer-devel-1.24.11-38` | `gstreamer-devel-1.24.11-41` |name is valid;fixed version corresponds to bildroot|
 
-逐 repo 的 FOUND / NOT-IN-REPO 分布与 epoch/version/release 原值见
-[`buildrequires.tsv`](../data/raw/tool_provenance_20260903/buildrequires.tsv)。例如 Base 不承载
-`glib2-devel`/`gstreamer-devel`、Unified 不重复承载 Base 的三项，属于两仓组合的正常
-分工，不是依赖缺失。
+The distribution of FOUND / NOT-IN-REPO by repo can be found at the original value of epoch/version/release
+[`buildrequires.tsv`](../data/raw/tool_provenance_20260903/buildrequires.tsv). For example, Base does not carry
+`glib2-devel` / `gstreamer-devel`, Unified does not repeat the three of Base, which is normal for two-porter combinations
+Division of labour, not reliance on shortcomings.
 
-## 5. 第三方复核方法
+## 5. Third-party review method
 
-审计器与 host 测试随本轮入库：
-[`tools/runners/tool_provenance_20260903/`](../tools/runners/tool_provenance_20260903/)。
-在真实 clone 根目录执行。2026-09-07 追注（V6-8）：固定快照与移动指针分开，
-不再对会移动的 `reference` 行要求历史字节相等；历史四仓记录保持不变。
+Auditer and host test entered with current wheel:
+[`tools/runners/tool_provenance_20260903/`](../tools/runners/tool_provenance_20260903/).
+In the real crone root directory. 2026-09-07 Follow (V 6-8): Separated from the moving pointer, the photo is fixed.
+No longer requires the same historical byte for the moving `reference` line; the historical four-story record remains unchanged.
 
-### 5.1 固定快照：逐字节核对
+### 5.1 Fixed Snapshot: Bytes check
 
 ```sh
 audit_tmp=$(mktemp -d /tmp/glibc-memopt-tool-provenance.XXXXXX)
@@ -98,10 +98,10 @@ done
 python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["configs"]==["config/gbs_llvm.conf"] and d["repositories"]==2 and d["tool_hits"]==0 and d["outcome"]=="ZERO_HITS"; print("PASS fixed-summary")' "$audit_tmp/fixed/summary.json"
 ```
 
-三个固定快照 `cmp` 应静默。summary 的 `configs`/`repositories` 是本次范围（两仓），
-不与原四仓 summary 做 byte-cmp。
+Three fixed snapshots.  `cmp`  Quiet..summary `configs` / `repositories`  It’s the range.),
+Not with the original 4 summary doing byte-cmp.
 
-### 5.2 移动指针：记录现状，不作历史 byte-cmp
+### 5.2 Mobile Pointer: Record the status, not history byte-cmp
 
 ```sh
 python3 tools/runners/tool_provenance_20260903/audit_tool_provenance.py \
@@ -111,8 +111,8 @@ python3 tools/runners/tool_provenance_20260903/audit_tool_provenance.py \
   --output "$audit_tmp/reference-now"
 ```
 
-此组必须保留新输出及 revision，按需与旧记录人工对照；移动行更新不是固定快照复现
-失败，不纳入前一组 `cmp`。历史完整四仓审计原文（不是上述每组的两仓输出）：
+This group must maintain new output and review, as required, against old records; mobile line updates are not fixed quick copy
+Failed to include `cmp` in the previous group. The original original of the four-story audit (not the two-story output of each of the above-mentioned groups):
 
 ```text
 REPOS	4
@@ -120,5 +120,7 @@ TOOL_HITS	0
 OUTCOME	ZERO_HITS
 ```
 
-脚本发现任何维度命中时仍会先写出 `tool_hits.tsv`，再以退出码 3 结束；该状态不能写成
-“自研零命中”，必须交由 PM 裁决。
+Script will write `tool_hits.tsv` first when any dimension hits; then end with exit code 3; this state cannot be written
+“Self-study zero hit”, which must be decided by PM.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/tool_provenance_20260903.md)

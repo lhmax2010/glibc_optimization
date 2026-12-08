@@ -23,7 +23,7 @@ are independent. Nonempty GDB directories remain REPORT_ONLY, not "all removed".
 G3's headline is cycle 1. The 51-cycle, three-repeat pool (153 points) has RSS-drop
 median 16.038164%, range 13.282648–21.043165%; it is not a median of cycle medians.
 Business-cost `primary_cycles="2-51"` excludes cycle 1. Neither input nor frozen
-derivation has changed. See the [corrected report](../../../../docs/system_level_before_after_20260908.md#13-已验收矩阵合成与优化效果).
+See the [corrected report](../../../../docs/system_level_before_after_20260908.md).
 
 In [gst_arms.tsv](gst_arms.tsv), `trim_max_ms_across_repeats` means the **median of
 the per-repeat maxima**, not the maximum of the combined pool. Its trim value

@@ -1,16 +1,16 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# L6 作用条件的定量刻画（受控扫描）
+# Quantification of L 6 conditions (controlled scanning)
 
-状态：**冻结矩阵已完成，36/36 次有效运行**
+Status: ** Freezing matrix completed, 36/36 active **
 
-记录日期：2026-08-13；板端时间为 KST（`+0900`）。
+Record date: 2026-08-13; plate end time is KST (`+0900`).
 
-原始证据根：`board_results/l6_applicability_curve_20260813/`。本报告只记录事实与派生量，不作上线裁决。
+The original evidence root: `board_results/l6_applicability_curve_20260813/`. This report records only facts and derivatives and does not make an online decision.
 
-## 1. 身份门与协变量
+## 1. Identity portals and co-variables
 
-三重身份门通过：
+The triple identity door passes:
 
 ```text
 IDENTITY_OK
@@ -20,24 +20,24 @@ BUILD_ID=<TEST_IMAGE_B>
 glibc-2.40-2.8.armv7l
 ```
 
-| 协变量 | 实测 |
+|Accompaniment Variables|Actual|
 |---|---|
-| MemTotal / 初始 MemAvailable | 3,976,480 / 3,398,912 kB |
-| CPU | `0-3` online，四核 governor 均为 `performance` |
-| zram/swap | `/dev/zram0` 1,590,588 kB，初始 Used=0 |
-| overcommit / THP | `vm.overcommit_memory=0`；THP 路径不存在 |
-| 图形环境 | display-manager PID 2600，active/running，`NRestarts=3050`；`/run/wayland-0` 存在 |
-| UI 健康锚 | AppUIB PID 21210；AppUIA PID 23862 |
+|MemTotal / Initial MemAvailable| 3,976,480 / 3,398,912 kB |
+| CPU |`0-3` online, four cores, all `performance`|
+| zram/swap |`/dev/zram0` 1,590,588 kB, Initial Used = 0|
+| overcommit / THP |`vm.overcommit_memory=0`;THP path does not exist|
+|Graphical Environment|Display-manager PID 2600, active/runing, `NRestarts=3050`; `/run/wayland-0` exists|
+|UI Health anchor| AppUIB PID 21210. AppUIA PID 23862 |
 
-矩阵开始/结束时 MemAvailable 为 3,372,708 / 3,387,184 kB；36 次运行前最小值为 3,361,252 kB。
+The matrix starts/ ends with a Memavilable 3,372,708/ 3,387,184 kB; 36 before running at a minimum value of 3,361,252 kB.
 
-## 2. 工具、smoke 与冻结矩阵
+## 2. Tools, smoke and freeze matrix
 
-`alloc_bench.armv7l` SHA-256 为 `b33d727b1550924d623522f3eeb4c2d188ab3548edd5d593086b434663cb98f6`；
-扩展版 host 验证仍为 selftest `PASS=12 FAIL=0`。扩展包括 `--release-order`、四阶段 malloc_info、
-trim 前后 glibc-heap PD、trim 耗时与 post-trim fault 计数；schema 仍为 `alloc_bench_v1_1`。
+`alloc_bench.armv7l` SHA-256 is `b33d727b1550924d623522f3eeb4c2d188ab3548edd5d593086b434663cb98f6`;
+Extension host validation is still selffix `PASS=12 FAIL=0`. Extensions include `--release-order`, 4 Phases malloc_info,
+Trim front and rear glibc-heap PD, trim time with post-trim value; schema remains `alloc_bench_v1_1`.
 
-板上 smoke 命令使用 `mixed`、4 线程、duration 5 s、idle 5 s、release 50%、high、trim。结果：
+The smoke command uses `mixed`, 4, duration 5 s, idle 5 s, rease 50 %, high, trim. Results:
 
 ```text
 EXIT=0; schema=alloc_bench_v1_1; idle_trim_ret=1
@@ -46,22 +46,22 @@ released_bytes=44496896; trim_elapsed_ms=11.159797
 throughput_ops_per_s=2033431.917; p99_ns=1235
 ```
 
-冻结统一参数未改变：
+The uniform parameters of the freeze remain unchanged:
 
 ```text
 --threads 4 --seed 20260813 --warmup 5 --duration 20 --idle 15
 --idle-trim --post-trim-ops-per-thread 4096
 ```
 
-矩阵为 12 格 x 3 轮；未降 live-set、未补跑、未改顺序。每轮间隔 5 s。
+Matrix as  12  Grill x  3  wheel;no down live-set, No running, no order.  5  s.
 
-## 3. 36 次运行总表
+## 3. 36 operational summary table
 
-`pre/post PD`、`A`、MemAvailable、payload 均为 KiB；rest/unsorted delta 为 byte。
-回收率=`A/pretrim glibc PD`；归还率=`A/实际释放 payload`。归还率可超过 100%，因为 PD 下降还包含
-chunk/页对齐、allocator 元数据及本次分类区间内非 payload 的已脏页，不等同于应用 payload 守恒。
+`pre/post PD`, `A`, MemAvailable, Payload are KiB; rest/unsorted delta is byte.
+Recovery rate = `A/pretrim glibc PD`; restitution rate = `A/ payload`. The rate of restitution can exceed 100 % because PD decline also includes
+chunk/page alignment, allocator metadata and non-payload dirty pages within this classification range are not equivalent to the application of payload.
 
-| 格 | rep | MemAvail pre | payload | pre/post PD | A | 回收率% | 归还率% | rest delta | unsorted delta | ops/s | p99 ns | trim ms | min/maj faults |
+|Grills| rep | MemAvail pre | payload | pre/post PD | A |Recovery rate %|Return rate %| rest delta | unsorted delta | ops/s | p99 ns | trim ms | min/maj faults |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | pct25 | 1 | 3372560 | 25153.5 | 107404/73376 | 34028 | 31.68 | 135.28 | 25786049 | 28949271 | 2021210 | 1220 | 9.171 | 792/0 |
 | pct25 | 2 | 3397868 | 23206.6 | 110528/79612 | 30916 | 27.97 | 133.22 | 23792258 | 26374043 | 2022677 | 1222 | 7.975 | 756/0 |
@@ -100,11 +100,11 @@ chunk/页对齐、allocator 元数据及本次分类区间内非 payload 的已�
 | x_mixed75_large_interleave | 2 | 3393524 | 324707.3 | 377576/94888 | 282688 | 74.87 | 87.06 | 332748836 | 360507770 | 1667988 | 2004 | 77.618 | 435/0 |
 | x_mixed75_large_interleave | 3 | 3361252 | 328037.2 | 378532/94748 | 283784 | 74.97 | 86.51 | 335428934 | 360488017 | 1686198 | 1942 | 82.049 | 428/0 |
 
-## 4. 每格中位数与 M7
+## 4. Median value per cell and M7
 
-`payload/theory` 为实际/理论释放 KiB；`理论/A` 为理论 payload 除以实际 PD 回收量。
+`payload/theory` releases KiB in practice/theory; `/A` in theory paysload divided by actual PD recovery.
 
-| 格 | profile | release/live/order | payload/theory | pre->post PD | A | 回收/归还% | 理论/A | rest/unsorted delta B | ops/s | p99 | trim ms | min/maj |
+|Grills| profile | release/live/order | payload/theory | pre->post PD | A |Recovery/return %|Theory/A| rest/unsorted delta B | ops/s | p99 | trim ms | min/maj |
 |---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
 | pct25 | mixed | 25% / 4096 / high | 24856.3 / 25123.8 | 110528 -> 78380 | 33220 | 29.77 / 133.65 | 0.756 | 25481763 / 27720073 | 2021210 | 1222 | 8.062 | 756 / 0 |
 | baseline | mixed | 50% / 4096 / high | 51721.7 / 50247.7 | 112112 -> 52164 | 60148 | 53.55 / 115.97 | 0.835 | 53023909 / 57923633 | 2022722 | 1227 | 13.449 | 1579 / 0 |
@@ -119,9 +119,9 @@ chunk/页对齐、allocator 元数据及本次分类区间内非 payload 的已�
 | x_small90_large_interleave | small-churn | 90% / 16384 / interleave | 5794.6 / 5713.9 | 5472 -> 1740 | 3860 | 67.59 / 66.61 | 1.480 | 5991398 / 6045357 | 2572625 | 848 | 5.520 | 115 / 0 |
 | x_mixed75_large_interleave | mixed | 75% / 16384 / interleave | 326591.2 / 301486.1 | 377576 -> 94888 | 282688 | 74.87 / 86.51 | 1.066 | 333210250 / 360488017 | 1686198 | 1944 | 77.618 | 431 / 0 |
 
-四阶段 malloc_info 中位数如下，单元为 `fast/rest/unsorted` byte；arena 为 `measure/release/posttrim/idle`：
+The median number of malloc_info for phase four is as follows, in units `fast/rest/unsorted` byte; arena is `measure/release/posttrim/idle`:
 
-| 格 | measure F/R/U | release F/R/U | posttrim F/R/U | idle F/R/U | arenas |
+|Grills| measure F/R/U | release F/R/U | posttrim F/R/U | idle F/R/U | arenas |
 |---|---:|---:|---:|---:|---:|
 | pct25 | 0/12173591/42831 | 216/37655354/27754952 | 0/37667453/27755179 | 0/23975754/67611 | 5/5/5/5 |
 | baseline | 0/12059651/69985 | 152/65233202/58050698 | 0/65245237/58050698 | 0/33937156/75670 | 5/5/5/5 |
@@ -136,24 +136,24 @@ chunk/页对齐、allocator 元数据及本次分类区间内非 payload 的已�
 | x_small90_large_interleave | 62264/543435/7262 | 601024/6534833/6052619 | 0/7140054/6375310 | 256/5728579/29812 | 5/5/5/5 |
 | x_mixed75_large_interleave | 0/27897939/45135 | 72/363326873/360533152 | 0/363338762/360533152 | 0/289661294/1058 | 5/5/5/5 |
 
-12/12 格的 release rest 与 unsorted 均为正增长，且 12/12 的 `trim_ret=1`；每格 arena 中位数在四阶段均为 5。
+The 12/12 grid is positive for rest and unsorted, and the `trim_ret=1` for 12/12; the median is 5 for each grid in four stages.
 
-## 5. 四条曲线
+## 5. Four curves
 
-以下均为 n=3 中位数。除表头自变量外，其余条件固定在 baseline。
+The following are the medians of n = 3. Except for the tablehead variable, the rest is fixed in baseline.
 
-### 5.1 释放比例
+### 5.1 release ratio
 
-| release | A KiB | 回收率% | 归还率% | trim ms | min/maj |
+| release | A KiB |Recovery rate %|Return rate %| trim ms | min/maj |
 |---:|---:|---:|---:|---:|---:|
 | 25% | 33220 | 29.77 | 133.65 | 8.062 | 756 / 0 |
 | 50% | 60148 | 53.55 | 115.97 | 13.449 | 1579 / 0 |
 | 75% | 84548 | 75.74 | 111.31 | 18.349 | 2893 / 0 |
 | 90% | 99012 | 88.47 | 110.82 | 20.701 | 3871 / 0 |
 
-### 5.2 尺寸分布
+### 5.2 Dimension Distribution
 
-| 尺寸 | A KiB | 回收率% | 归还率% | trim ms | min/maj |
+|Dimensions| A KiB |Recovery rate %|Return rate %| trim ms | min/maj |
 |---|---:|---:|---:|---:|---:|
 | small 16-256 B | 528 | 27.91 | 60.88 | 0.821 | 58 / 0 |
 | mixed 16 B-64 KiB | 60148 | 53.55 | 115.97 | 13.449 | 1579 / 0 |
@@ -161,61 +161,63 @@ chunk/页对齐、allocator 元数据及本次分类区间内非 payload 的已�
 
 ### 5.3 live-set
 
-| 对象/线程 | A KiB | 回收率% | 归还率% | trim ms | min/maj |
+|Object/Link| A KiB |Recovery rate %|Return rate %| trim ms | min/maj |
 |---:|---:|---:|---:|---:|---:|
 | 1024 | 16452 | 52.30 | 143.12 | 4.394 | 918 / 0 |
 | 4096 | 60148 | 53.55 | 115.97 | 13.449 | 1579 / 0 |
 | 16384 | 154404 | 40.88 | 100.50 | 36.201 | 1650 / 0 |
 
-### 5.4 释放顺序
+### 5.4 Release Order
 
-| order | A KiB | 回收率% | 归还率% | trim ms | min/maj |
+| order | A KiB |Recovery rate %|Return rate %| trim ms | min/maj |
 |---|---:|---:|---:|---:|---:|
 | high | 60148 | 53.55 | 115.97 | 13.449 | 1579 / 0 |
 | interleave | 45152 | 40.58 | 89.84 | 19.921 | 348 / 0 |
 
-## 6. 已测判据表与真实目标定位
+## 6. Tested statement and real target location
 
-本表是对 12 个实测点的查表，不在未测组合间插值，也不外推到任意应用。
+This table is a table of 12 sites and is not plugged into undetected combinations and is not extrapolated to any application.
 
-| 分配画像 | 堆/live 规模 | 释放比例/顺序 | 实测回收率区间 | 实测归还率区间 |
+|Distribute Images|Stack/ Live Size|Rate/order of release|Recovery rates measured between regions|Repossession rate ranges|
 |---|---|---|---:|---:|
-| small 16-256 B | 4096/线程 | 50% high | 27.91% | 60.88% |
-| small 16-256 B | 16384/线程 | 90% interleave | 67.59% | 66.61% |
-| mixed | 4096/线程 | 25-90% high | 29.77-88.47% | 110.82-133.65% |
-| mixed | 1024-16384/线程 | 50% high | 40.88-52.30% | 100.50-143.12% |
-| mixed | 4096/线程 | 50% high/interleave | 40.58-53.55% | 89.84-115.97% |
-| mixed | 16384/线程 | 75% interleave | 74.87% | 86.51% |
-| medium 1-16 KiB | 4096/线程 | 50% high | 50.60% | 109.01% |
-| medium 1-16 KiB | 16384/线程 | 90% high | 89.06% | 102.40% |
+| small 16-256 B |4096/ thread| 50% high | 27.91% | 60.88% |
+| small 16-256 B |16384/ thread| 90% interleave | 67.59% | 66.61% |
+| mixed |4096/ thread| 25-90% high | 29.77-88.47% | 110.82-133.65% |
+| mixed |1024-16384/ thread| 50% high | 40.88-52.30% | 100.50-143.12% |
+| mixed |4096/ thread| 50% high/interleave | 40.58-53.55% | 89.84-115.97% |
+| mixed |16384/ thread| 75% interleave | 74.87% | 86.51% |
+| medium 1-16 KiB |4096/ thread| 50% high | 50.60% | 109.01% |
+| medium 1-16 KiB |16384/ thread| 90% high | 89.06% | 102.40% |
 
-媒体解码释放相位历史实测为 48.52-49.37%（8 路合计 10.902 MiB）。本曲线中数值最近的单因素点是
-medium-only / 4096 / 50% / high 的 50.60%，相差 1.23-2.08 个百分点；baseline mixed 为 53.55%。
-这是数值定位，不证明媒体解码具有相同尺寸分布。AppUIB/AppUIA 的历史动作三轮均未确认 M7，
-对应本扫描轴上的“没有已确认批量释放”，不是 25% 格；因此本曲线不给它们填名义回收率。
+Media decode release phase history is measured as 48.52-49.37 % (8 Road Total 10.902 MiB). The most recent single factor in this curve is
+medium-only /  4096  /  50 % / high 50.60 %, Difference  1.23-2.08  Percentage. baseline mixed is  53.55 %.
+This is a numerical location and does not prove that the media decoded has the same size distribution. AppUIB/ AppUIA has not confirmed M 7 in three rounds of historical action.
+Corresponds to the "no confirmed batch release" on this scanning axis, not 25%; therefore, this curve does not give them nominal recovery rates.
 
-## 7. 失败、限制与恢复现场
+## 7. Failed, restricted and restored site
 
-1. 36/36 退出码为 0，stderr 全空；没有失败、补跑、降规模或参数偏差。
-2. 矩阵前后 dmesg 共 654 行且逐行相同，增量 0；没有 LMK/OOM/fatal 事件。
-3. fault 是 post-trim 固定 4096 ops/线程后的进程累计增量；全部 majflt=0。它不是单次请求延迟。
-4. profile 是合成分配画像，曲线只覆盖冻结的 12 个点；交叉格不足以拟合完整多变量模型。
-5. 最终清理确认 `/root/l6_curve` 及相关 `/tmp` 文件不存在，无 alloc_bench 残留；display-manager PID 2600、
-   `NRestarts=3050`，AppUIB/AppUIA PID 21210/23862 均保持运行。
+1. 36/36 exit code is 0, stderr is empty; no failure, back-up, downscale or argument deviation.
+2. dmesg before and after the matrix is a line-by-line 654 with an incremental 0; no LMK/ OOM/fatal events.
+3. fault is post-trim fixed 4096 ops/ thread cumulative process increment; all majflt=0. It is not a single request delay.
+4. Profile is a synthetic distribution image, with curves covering only frozen 12 points; cross-barrel is not sufficient to fit the full multivariant model.
+5. Final clean-up confirms that `/root/l6_curve` and the related `/tmp` files do not exist and do not contain alloc_bench residues; display-manager PID 2600,
+   `NRestarts=3050`, AppUIB/ AppUIA PID 21210/23862 is running.
 
-## 8. 历史阻塞记录（保留）
+## 8. Historical blocking record (retain)
 
-同日早先执行时，指定 `.26` 对 ICMP、SSH、sdb 均不可达；在线 `.25` 实测为 Raspberry Pi 5/aarch64，
-因架构门未用作替代目标。当时完成 0/36，仅冻结矩阵并保留 host selftest。板恢复为 armv7l RPI4 后，
-本报告重新执行身份门、smoke 和全部 36 轮；没有复用 aarch64 或 host 数据。历史通道证据仍保留在 `stage0/`。
+When implemented earlier on the same day, `.26` was designated as not available for ICMPs, SSH, sdb; the online `.25` is measured as Raspberry Pi 5 / aarch 64, which is a non-existent version of the Internet.
+Since the architecture door was not used as an alternative target, 0/36 was completed at that time, only the matrix was frozen and host selftest was retained. The plate reverted to armv 7 l RPI 4
+This report re-executes the identification door, smoke and all 36 rounds; no Aarch 64 or host data have been reused. Historical channel evidence is still kept at `stage0/`.
 
-## 9. 原始文件清单
+## 9. Original list of documents
 
-- 身份与协变量：`board_results/l6_applicability_curve_20260813/stage1/shared_environment.txt`
-- 冻结输入：`matrix.tsv`、`medium_1k_16k.hist`
-- smoke：`smoke/` 与拉回副本 `runs/smoke/`
-- 36 轮原始 JSON/XML/命令/内存/zram/dmesg：`runs/matrix/<cell>/rep<N>/`
-- 汇总：`summary/runs.tsv`、`summary/cells_median.tsv`
-- 矩阵前后内核证据：`runs/matrix/dmesg_before.txt`、`dmesg_after.txt`、`dmesg_delta.txt`
-- 最终清理：`final/l6_combined_cleanup_evidence.txt`、`final/l6_final_verify_exact.txt`
-- 历史阻塞与 host 验证：`stage0/`、`host_validation/`
+- Identity and Concordant Variable: `board_results/l6_applicability_curve_20260813/stage1/shared_environment.txt`
+- Freeze input: `matrix.tsv`, `medium_1k_16k.hist`
+- smoke: `smoke/` and pull back copy `runs/smoke/`
+- 36 Round Original JSON/XML/command/RAM/dmesg: `runs/matrix/<cell>/rep<N>/`
+- Summary: `summary/runs.tsv`, `summary/cells_median.tsv`
+- Internal evidence before and after matrix: `runs/matrix/dmesg_before.txt`, `dmesg_after.txt`, `dmesg_delta.txt`
+- Final clean-up: `final/l6_combined_cleanup_evidence.txt`, `final/l6_final_verify_exact.txt`
+- History block and host validation: `stage0/`, `host_validation/`
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/l6_applicability_curve.md)

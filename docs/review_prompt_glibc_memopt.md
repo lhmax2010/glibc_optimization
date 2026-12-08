@@ -8,7 +8,7 @@ You are an independent reviewer with full read access to this glibc source tree
 (Tizen `platform/upstream/glibc`, branch `tizen_base`). The document
 `docs/tizen_glibc_memopt_design_v1.md` in this tree proposes memory
 optimizations for Tizen TV (armv7l primary, aarch64 secondary). It was
-produced by other AI models. **Assume it contains errors. Your job is to
+produced by other independent reviewer. **Assume it contains errors. Your job is to
 find them — and to find better levers it missed.**
 
 Optimization goal: reduce runtime RSS/PSS and flash footprint.

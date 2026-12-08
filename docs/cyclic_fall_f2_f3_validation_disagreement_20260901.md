@@ -1,50 +1,50 @@
-# F2/F3 独立验证：停止门分歧报告
+# F 2 / F 3 Independent validation: report on cessation of door differences
 
-- 日期：2026-09-01
-- 范围：host-only；本轮未建立任何板端连接
-- 状态：**STOPPED IN STEP 1 / F3**
-- 输入：公开脱敏 `product_cyclic_target_probe_20260814` 原始时序与按键时间线
-- 独立实现：[`analyze_attribution.py`](../tools/runners/cyclic_fall_attribution_20260901/analyze_attribution.py)
+- Date: 2026-09-01
+- Range: host-only; no plate-end connections have been established in this round
+- Status: **STOPED IN STEP 1 / F 3 **
+- Input: Open desensitization `product_cyclic_target_probe_20260814` Original time sequence and keyline
+- Independent realization: [`analyze_attribution.py`](../tools/runners/cyclic_fall_attribution_20260901/analyze_attribution.py)
 
-## 1. 停止门裁决
+## 1 . Cessation of door ruling
 
-F2 与 PM 初算一致；F3 的机理方向、R2 示例及中位数也一致，但 PM 给出的 `fall_edge` 区间上限与原始序列及已发表分析器均不一致：
+F 2 is the same as the PM 's initial calculation; F 3 's machine direction, R 2 example and median number are also the same, but the `fall_edge` limit given by PM is not consistent with the original sequence and published analyser:
 
-- PM 待核值：`4.166–22.639 s`；
-- 独立复算：`4.166497–24.460553 s`；
-- 差异来源：R4 为 `24.460553 s`，大于 R8 的 `22.639416 s`；
-- 中位数仍为 `19.683240 s`。
+- PM to be validated: `4.166–22.639 s`;
+- Independent recalculation: `4.166497–24.460553 s`;
+- Source of variance:R 4  is  `24.460553 s` , Greater than R 8  `22.639416 s` .
+- The median number is still `19.683240 s`.
 
-这是数值复算不一致。依任务停止门，本轮不进入伪影影响面审计、十目标普查和结论修订；未修改既有归因报告、产品探针报告、状态报告或 `INDEX.md`，也未补交 S2 harness。
+This is an inconsistent recalculation of values. The current round does not go into a pseudo-impact audit, a 10-target survey and a revision of the conclusions; it does not modify either the attribution report, the product probe report, the status report or `INDEX.md`, or to replace S2 Harness.
 
-## 2. F2：桶迁移排除
+## 2. F 2: barrel migration excluded
 
-口径只使用 ServiceA 相邻样本，筛选 `|Δglibc_heap_pd| >= 100 kB`。对方向相反的步同时报告幅度比，并分别以 ±20% 和更宽的 ±50% 检查“近等幅”，避免把任意反向小波动当成镜像迁移。
+The caliber uses only a serviceA adjacent sample to screen `|Δglibc_heap_pd| >= 100 kB`. The opposite step is reported in parallel with the  ⁇  20 % and the broader  ⁇  50 % check the "near-equivalence" to avoid any movement of the random reverse small fluctuations as mirrors.
 
-| 项目 | 独立复算 |
+|Item|Independent recovery|
 |---|---:|
-| 阈值步总数 | 32 |
-| 上升 / 释放步 | 18 / 14 |
-| `Δother_anon` 方向相反 | 2 |
-| 两个反向步的 `|Δother|/|Δglibc|` | 0.023729 / 0.047414 |
-| ±20% 近等幅互补 | 0 |
-| ±50% 近等幅互补 | 0 |
-| 释放步中 `Δtotal_pd < 0` | 14 / 14 |
+|Total threshold steps| 32 |
+|Up / Release Step| 18 / 14 |
+|`Δother_anon` is the opposite direction.| 2 |
+|Two reverse steps `|Δother|/|Δglibc|` | 0.023729 / 0.047414 |
+|⁇  20 % Near-complementarity| 0 |
+|⁇  50 % Near-complementarity| 0 |
+|`Δtotal_pd < 0` in release step| 14 / 14 |
 
-因此 F2 成立：32 个大步中没有镜像互补；所有 glibc 释放步都伴随 total PD 实跌，而非只从 glibc-heap 分类迁往 other-anon。完整逐步证据见 [`serviceA_large_steps.tsv`](../data/raw/cyclic_fall_attribution_20260901/serviceA_large_steps.tsv)。
+F 2 is therefore set up: 32 has no mirror complementarities; all glibc release steps are accompanied by a total PD drop instead of moving only from glibc-heap to another-anon. Full step-by-step evidence is available at [`serviceA_large_steps.tsv`](../data/raw/cyclic_fall_attribution_20260901/serviceA_large_steps.tsv).
 
-## 3. F3：定义审计与逐轮复算
+## 3. F 3: definition of audit and recalculation
 
-已发表分析器的原定义为：
+The original definition of published analyser is:
 
-1. `fall_start`：peak 后第一个低于 90% excursion 阈值的样本（`analyze_cyclic.py:115–118`）；
-2. `valley`：`fall_start` 起至轮窗末尾的最小 PD 样本（`:119`）；
-3. `fall_edge`：`valley.elapsed - fall_start.elapsed`（`:128`）；
-4. `peak_band`：`fall_start.elapsed - high_entry.elapsed`（`:127`）。
+1. The first sample after `fall_start`:peak below the 90 % threshold (`analyze_cyclic.py:115–118`);
+2. `valley`: the smallest PD sample from `fall_start` to the end of the window (`:119`);
+3. `fall_edge`:`valley.elapsed - fall_start.elapsed`(`:128`).
+4. `peak_band`:`fall_start.elapsed - high_entry.elapsed`(`:127`).
 
-这确认 `fall_edge` 会把“释放已经发生后的谷底最小值等待时间”计入下降沿。逐轮复算如下：
+This confirms that `fall_edge` will include the "minimum bottom wait time after release has taken place" in the decline line.
 
-| 轮次 | peak / fall_start / valley (kB) | fall_start 前已释放 | 原定义 fall_edge (s) | 首次观测入带延迟上界 (s) |
+|Round| peak / fall_start / valley (kB) |fall_start was released|Original definition fall_edge (s)|First observations delay upper bounds (s)|
 |---|---:|---:|---:|---:|
 | R1 | 13272 / 3512 / 3476 | 99.632503% | 18.615723 | 5.429566 |
 | R2 | 10068 / 3844 / 3824 | 99.679693% | 19.662990 | 6.077082 |
@@ -55,20 +55,22 @@ F2 与 PM 初算一致；F3 的机理方向、R2 示例及中位数也一致，�
 | R7 | 8396 / 4128 / 4064 | 98.522622% | 20.949599 | 5.223693 |
 | R8 | 10044 / 6820 / 4252 | 55.662983% | 22.639416 | 8.910626 |
 
-末列定义为观测 peak 到第一次采样进入 `PD <= valley + 5% × (peak - valley)` 的延迟。八轮范围为 `5.223693–8.910626 s`，中位数 `8.179733 s`。它是离散采样下的完成时间上界，不是精确的真实塌落持续时间；例如 R2 的 `6.077082 s` 正好跨越 peak 与下一样本之间的采样空档，实际跨带时刻只能定位在空档内。
+The last column is defined as the observation of the delay between the time of the first sample entering `PD <= valley + 5% × (peak - valley)`. The eight-wheel range is `5.223693–8.910626 s`, with the median `8.179733 s`. It is the upper end of the completion time under the discrete sample, not the exact real fall duration; for example, `6.077082 s` of R 2 is just across the sampling slot between the peak and the next sample, and can only be located in the slot at the actual time of crossing.
 
-F3 的主要机理结论得到支持：R2 例子确为 `3844 -> 3824 kB`，在 `fall_start` 前已完成 `99.679693%` 的释放；原 `fall_edge` 不是实际塌落时长。首次观测进入谷底 5% 带发生在峰后约 `5.22–8.91 s`，但采样空档不允许把该值升级为精确机制时长。分歧只在 PM 给出的完整八轮范围上限，但停止门要求仍必须暂停后续修订。
+F 3  The main institutional conclusions were supported:R 2  The example is true.  `3844 -> 3824 kB` , Yes.  `fall_start`  Previous Completed  `99.679693%`  release; former  `fall_edge`  Not the time of actual collapse. First observation into the bottom of the valley.  5 % The belts are at the post-peaks.  `5.22–8.91 s` , However, the sampling slot does not allow for the value to be upgraded to an exact mechanism. PM The full eight-round cap was given, but the stop-the-door requirement must be suspended for subsequent revisions.
 
-完整逐轮证据见 [`serviceA_fall_recheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/serviceA_fall_recheck.tsv)，输入哈希、分析器哈希和摘要见 [`summary.json`](../data/raw/cyclic_fall_attribution_20260901/summary.json)。
+The full cyclical evidence can be found in [`serviceA_fall_recheck.tsv`](../data/raw/cyclic_fall_attribution_20260901/serviceA_fall_recheck.tsv) and the entry of Hash, the analyser Hash, and the summary can be found in [`summary.json`](../data/raw/cyclic_fall_attribution_20260901/summary.json).
 
-## 4. 未执行项
+## 4. Not implemented
 
-由于 F3 数值范围不一致，本轮没有执行：
+Due to the inconsistent range of F 3, this round was not implemented:
 
-- cyclic / plateau / release-ratio 的伪影影响面修订；
-- 十目标 a/b/c 表型分类；
-- C1–C4、C2b 与状态报告 v2.7 修订；
-- `product_cyclic_target_probe.md` 撤销追注与 `INDEX.md` 时间线更新；
-- `tools/runners/cyclic_s2_20260831/` harness 补交。
+- Hypocrisy-effect revision of cyclic / plainau / release-ratio;
+- (a) A/b/c typographical classification;
+- C 1 – C 4, C 2 b and the revised status report v 2.7;
+- `product_cyclic_target_probe.md` Untrace and `INDEX.md` Timeline Update;
+- `tools/runners/cyclic_s2_20260831/` supplementary.
 
-待 PM 确认 R4 `24.460553 s` 是否应纳入区间后，再恢复上述工作。
+This work will be resumed after PM has confirmed whether R 4 `24.460553 s` should be included in the compartment.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/cyclic_fall_f2_f3_validation_disagreement_20260901.md)

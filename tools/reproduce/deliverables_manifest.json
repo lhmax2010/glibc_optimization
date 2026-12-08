@@ -81,7 +81,7 @@
       "gbs_build_sha256": null,
       "source": "l6_gst_release_phase_20260811 media asset",
       "redistribution_status": "not established",
-      "delivery": "由交付方随交付邮件提供获取位置,收到后按本清单 SHA-256 核对"
+      "delivery": "The publisher provides the media location with the delivery. Verify the file against the SHA-256 in this manifest."
     }
   ]
 }

@@ -1,20 +1,20 @@
 > Public archive note: application/process names are aliases. Host-side paths are sanitized; board runtime paths are retained. The frozen test-image BUILD_ID is intentionally public for reproducibility. Selected compact evidence is published under `data/raw/`; complete raw board evidence remains local and is available on request.
 
-# 周期型分配画像的受控复现与 trim 时机扫描
+# Controlled reproduction and trim timing scanning of periodic distribution images
 
-原始执行状态（2026-08-14）：**板上扫描阻塞于 RPI4 SDB 通道；实现、host 验证与 armv7l 构建已完成。**
+Original execution state (2026-08-14): ** Scanning on board blocked in RPI 4 SDB channel; realization, host validation and construction of armv 7l completed.**
 
-后续状态（2026-08-31）：**SDB 通道和新镜像基线已恢复；S2 已按冻结参数执行，但产品 PD 峰谷画像未复现，S3 暂停等待 PM 裁决。** 详见 [`board_baseline_llvm_image_20260831.md`](board_baseline_llvm_image_20260831.md) 和 [`cyclic_s2_board_replication_20260831.md`](cyclic_s2_board_replication_20260831.md)。
-日期：2026-08-14（Asia/Shanghai）
+Follow-up status (2026-08-31) ** SDB channel and new mirror baseline restored; S 2 has been implemented according to freezing parameters, but the product PD Peak Valley portrait has not been reproduced and S 3 is suspended pending a PM ruling. ** See [`board_baseline_llvm_image_20260831.md`](board_baseline_llvm_image_20260831.md) and [`cyclic_s2_board_replication_20260831.md`](cyclic_s2_board_replication_20260831.md) for further details.
+Date: 2026-08-14 (Asia/Shanghai)
 
-## 1. 身份门、环境与工具扩展
+## 1. Identity portal, environment and tool extension
 
-### 1.1 板身份门
+### 1.1 Board ID Gate
 
-目标地址沿用最近一次 RPI4 任务的 `<TEST_BOARD_IP>:26101`。本轮没有取得
-shell，因此三重身份门未执行成功，也没有向板上推送或执行任何文件。
+Target address follows the latest `<TEST_BOARD_IP>:26101` for RPI 4. This round is not available
+As a result, the triple identification door was not successfully implemented and no documents were delivered or executed on the board.
 
-原始通道记录：
+Original channel records:
 
 ```text
 $ sdb connect <TEST_BOARD_IP>
@@ -32,35 +32,35 @@ connecting to <TEST_BOARD_IP>:26101 ...
 failed to connect to <TEST_BOARD_IP>:26101
 ```
 
-网络只读探测显示 `.26` 可 ping、TCP 26101 可建立，但 SSH 22 拒绝连接；
-SDB 协议握手没有成功。因此本报告不记录板上 glibc、MemTotal、governor、
-zram 等协变量，避免把历史环境当成本轮事实。
+A web-only search shows that `.26` can be created, TCP 26101 can be created, but SSH 22 refuses to connect;
+The SDB protocol handshake was not successful. Therefore, this report does not record glibc, MemTotal, governor,
+Accompanies variables such as zram to avoid using historical environments as a cost-turning fact.
 
-### 1.2 alloc_bench 扩展
+### 1.2 alloc_bench Extension
 
-修改文件：
+_Other Organiser
 
 - `bench/alloc_bench/alloc_bench.c`
 - `bench/alloc_bench/selftest.sh`
 - `bench/alloc_bench/README.md`
 
-新增能力：
+Additional capacity:
 
-| 项目 | 实现事实 |
+|Item|Realization of the facts|
 |---|---|
-| `--release-duration SEC` | 周期模式下将释放均摊到指定时长；`0` 保持瞬时释放 |
-| `--cycles N` | 1-64 个周期；worker 跨周期存活并保留各自 live pool/arena |
-| 周期参数 | `--cycle-rise`、`--cycle-peak`、`--cycle-valley` |
-| trim 时机 | `none`、`peak`、`fall-mid`、`valley`、`valley+N` |
-| 尺寸档 | 新增内置 `medium-only`：1/2/4/8/16 KiB 等权 |
-| JSON | schema 仍为 `alloc_bench_v1_1`，周期模式为 `mode=cyclic` |
-| 每周期采集 | start/peak/fall-mid/valley/trim 前后堆 PD、释放 payload、trim 返回值/耗时、下一周期 faults |
-| M7 | peak/fall-mid/valley/posttrim 四阶段 fast/rest/unsorted/arena 与 XML |
-| 渐进性证据 | JSON 输出释放 25/50/75/100% 四个时间检查点 |
+| `--release-duration SEC` |Spread release equally to specified time in cycle mode; `0` maintains instantaneous release|
+| `--cycles N` |1-64 cycles;worker survives and retains each other over the cycle|
+|Periodic parameters| `--cycle-rise`, `--cycle-peak`, `--cycle-valley` |
+|Trim Time| `none`, `peak`, `fall-mid`, `valley`, `valley+N` |
+|Size|Add an internal `medium-only`: 1/2/4/8/16 KiB etc.|
+| JSON |schema is still `alloc_bench_v1_1`, with a cycle mode of `mode=cyclic`|
+|Collections per cycle|Start/peak/ fall-mid/valley/trim stacking PD, release payload, trim return values/time-consuming, next cycle|
+| M7 |Peak/ fall-mid/valley/posttrim Phase 4|
+|Progressive evidence|JSON Output Release 25/50/75/100 %4 Time Checkpoints|
 
-非周期调用仍走原 v1.1a 相位机，原 JSON 字段和一次性 `idle-release` 行为未改。
+The non-cyclical call still left the v 1.1 a phase machine, the former JSON field and the one-time `idle-release` behaviour remained unchanged.
 
-### 1.3 host 与交叉构建质量门
+### 1.3 host and cross-build quality doors
 
 ```text
 PASS build host
@@ -80,7 +80,7 @@ PASS A11 cyclic progressive-release timing
 SUMMARY PASS=13 FAIL=0
 ```
 
-额外的周期 ASan+UBSan 短跑为零报告。armv7l 产物：
+The extra cycle ASan+UBSan sprints are zero reports. Armv 7l product:
 
 ```text
 ELF 32-bit LSB executable, ARM, EABI5, dynamically linked
@@ -89,32 +89,32 @@ NEEDED libpthread.so.0, libc.so.6
 SHA-256 314201e1d570fa03740ca0bf9823a73c9fa2403621279646f2174ffeb401c680
 ```
 
-## 2. S2 画像复现验证
+## 2. S 2 image reproduction
 
-### 2.1 Host 校准（非板上结果）
+### 2.1 Host calibration (non-board results)
 
-使用 `mixed`、4 线程、512 objects/thread、release 50%、high 顺序、
-rise 3.4 s、peak 4.7 s、fall 19.7 s 跑 1 个无 trim 周期：
+Using `mixed`, 4, 512 objects/thread, rease 50 %, high order,
+#Rise 3.4 s, peak 4.7 s, fall 19.7 s ran 1 without trim cycles:
 
-| 指标 | 产品板 `ServiceA` 画像 | host 校准 | 状态 |
+|Indicators|Product board `ServiceA` portrait|host calibration|Status|
 |---|---:|---:|---|
-| 峰谷/释放规模 | glibc heap PD 中位 6212 KiB | payload 6,390,240 B（6.094 MiB） | 数量接近，口径不同 |
-| 上升沿 | 3.406 s | 3.400188 s | 接近 |
-| 峰值带 | 4.682 s | 4.7 s 配置值 | 接近 |
-| 下降沿 | 19.683 s | 19.701299 s | 接近 |
-| 谷底趋势 | 3464 -> 4252 kB（8 轮） | 未做有效板上多周期观测 | 未验证 |
+|Peak Valley/Release Scale|glibc head PD medium 6212 KiB| payload 6,390,240 B(6.094 MiB) |Close in number, different calibres.|
+|Upwards| 3.406 s | 3.400188 s |Close.|
+|Peak Belt| 4.682 s |4.7 s configuration value|Close.|
+|Falling along| 19.683 s | 19.701299 s |Close.|
+|Valley bottom trends|3464 - > 4252 kB (8 Round)|Multi-cycle observations not made on active panels|Unverified|
 
-host 的既有 1 MiB arena 启发式把 pthread arena 映射计入 `other-anon`，
-该轮 `glibc-heap PD` 为 start/peak/valley = 120/24/32 kB，不能作为产品画像
-复现证据。全量触碰校准中，peak `other-anon PD` 为 12,612 kB，与完整 live
-payload 的量级一致。正式判断必须使用 armv7l 板上的同口径采样。
+Most of the existing 1 MiB arena inspired pthread map to `other-anon`,
+The round `glibc-heap PD` is start/peak/valley = 120/24/32 kB and cannot be used as a product portrait
+Recreate the evidence. Full touch calibration, peak `other-anon PD` is 12,612 kB, complete live
+payload . Formal judgement must be used armv 7 l Same caliber sample on board..
 
-M7 在 host 校准中可见：peak -> valley 的 rest 增量 6,398,826 B，unsorted
-增量 6,366,153 B；它只证明受控释放发生，不替代板上 PD 画像。
+M 7 can be found in host calibration: cap - > valley rest increment 6,398,826 B, unsorted
+Incremental 6,366,153 B; it only proves that controlled releases took place and did not replace PD drawings on board.
 
-### 2.2 板上复现
+### 2.2 Re-emergence on board
 
-2026-08-31 已在身份门通过后按以下冻结参数采集：
+2026-08-31 has been collected following the following freezing parameters after the pass of the identification door:
 
 ```text
 --threads 4 --seed 20260814 --live-set 512 --idle-release 50
@@ -123,59 +123,61 @@ M7 在 host 校准中可见：peak -> valley 的 rest 增量 6,398,826 B，unsor
 --trim-at none --warmup 0
 ```
 
-`mixed` 与 `medium-only` 各运行一次，没有依据首轮结果改变参数。rise/release
-执行节奏和 M7 bin 释放成立，但内部与外部 glibc-heap PD 均没有下降；两档
-peak-valley 中位数均为 `-8 kB`，不复现产品板的 `6212 KiB` 中位数。因此 S2
-总体判定不成立，完整结果见 [`cyclic_s2_board_replication_20260831.md`](cyclic_s2_board_replication_20260831.md)。
+`mixed` runs with `medium-only` once, without changing the parameters based on the first round results.
+Implementation rhythm and M7 bin release established, but neither internal nor external glibc-heap PD decreased; two tranches
+peak-valley Medium  `-8 kB` , It’s not re-emerging.  `6212 KiB`  Medium number. Therefore, S 2
+The general determination is not valid and the full result is [`cyclic_s2_board_replication_20260831.md`](cyclic_s2_board_replication_20260831.md).
 
-## 3. S3 trim 时机扫描
+## 3. S 3 timing scan
 
-板上 6 格 x 3 重复尚未执行。由于 S2 核心画像合同未通过，S3 暂停等待 PM
-决定是接受“合成 bin 驻留面”的缩窄语义，还是先修订 S2 代理方案。原冻结公共参数与 S2 相同，但每次 `--cycles 2`，
-以第二周期记录第一周期 trim 后的 refault；格为 `peak`、`fall-mid`、
-`valley`、`valley+5`、`valley+20`、`none`。
+On the plate.  6  Grill x  3  Repeated not implemented. S 2  Core image contract not passed, S 3  Time out. PM
+The decision is to accept the narrow term "synthetic bin presence" or to amend the S2 proxy. The original public parameters are the same as S2, but `--cycles 2` each time,
+After recording the first trim in the second cycle, refault; st. `peak`, `fall-mid`,
+`valley`, `valley+5`, `valley+20`, `none`.
 
-| 时机 | rep | A_ceiling | A / 周期峰谷差 | trim 耗时 | next-cycle minflt/majflt | M7 rest/unsorted |
+|Timing| rep | A_ceiling |A / Peak Valley Difference|Trim time| next-cycle minflt/majflt | M7 rest/unsorted |
 |---|---:|---:|---:|---:|---:|---:|
-| peak | 1-3 | 未采集 | 未采集 | 未采集 | 未采集 | 未采集 |
-| fall-mid | 1-3 | 未采集 | 未采集 | 未采集 | 未采集 | 未采集 |
-| valley | 1-3 | 未采集 | 未采集 | 未采集 | 未采集 | 未采集 |
-| valley+5 | 1-3 | 未采集 | 未采集 | 未采集 | 未采集 | 未采集 |
-| valley+20 | 1-3 | 未采集 | 未采集 | 未采集 | 未采集 | 未采集 |
-| none | 1-3 | 未采集 | 未采集 | 未采集 | 未采集 | 未采集 |
+| peak | 1-3 |Not collected|Not collected|Not collected|Not collected|Not collected|
+| fall-mid | 1-3 |Not collected|Not collected|Not collected|Not collected|Not collected|
+| valley | 1-3 |Not collected|Not collected|Not collected|Not collected|Not collected|
+| valley+5 | 1-3 |Not collected|Not collected|Not collected|Not collected|Not collected|
+| valley+20 | 1-3 |Not collected|Not collected|Not collected|Not collected|Not collected|
+| none | 1-3 |Not collected|Not collected|Not collected|Not collected|Not collected|
 
-## 4. S4 派生
+## 4. S 4
 
-由于 S3 没有板上输入，本轮不能计算以下派生量：
+Since S 3 does not have input on board, the following derivatives cannot be calculated for this round:
 
-- 回收比例 vs trim 时机曲线；
-- 最佳时机回收比例乘以产品板 `6212 KiB`（`6.07 MiB`）峰谷差；
-- 渐进释放与既有瞬时释放曲线的差异。
+- Recycle ratio vs trim timing curve;
+- Best-time recovery ratio multiplied by product board `6212 KiB` (`6.07 MiB`) peak valley differential;
+- Distinction between progressive release and existing instantaneous release curve.
 
-既有瞬时释放参考值为 `mixed / 50% / high = 53.55%`、
-`medium-only / 50% / high = 50.60%`。2026-08-31 的新镜像在 BUILD_ID、
-kernel build、glibc RPM release、MemTotal 与 zram 容量上均已变化，因此这些值
-仅保留为历史 sanity range，不能作为新镜像的同板对照或通过阈值；S4 必须先在
-新镜像补跑两项参考格。本报告没有把历史值代入尚未完成的渐进释放扫描。
+A reference value for instantaneous release is `mixed / 50% / high = 53.55%`,
+`medium-only / 50% / high = 50.60%`. 2026-08-31's new mirror is in BUILD_ID,
+kelnel build, glibc RPM release, MemTotal and zram have all changed their capacity, so these values
+Keep only history sanityrange, not as a contrast to the new mirror or through a threshold; S 4 must be first
+New mirrors are running two reference cells. The historical values are not being added to the pending incremental release scans.
 
-## 5. 2026-08-14 初始失败、限制与恢复现场
+## 5. 2026-08-14 Initial failure, restriction and restoration of site
 
-1. 阻塞点发生在板身份门之前：SDB TCP 端口可达，但协议连接失败；SSH 关闭。
-2. 未向 `.25` 或 `.26` 推送二进制、脚本或数据，未运行负载，未触碰系统应用、
-   service 或持久配置。
-3. host 的线程 arena 映射布局与 armv7l Tizen 不同，host 三分类仅用于暴露
-   口径限制，不作为板上曲线。
-4. `malloc_info()` 本身会短暂分配；所有调用位于相位边界，worker 在等待态。
-5. 周期模式把 release 分成两半以在 fall-mid 采样；中点 XML/`/proc` 采集时间
-   会令完整下降沿比配置值多出少量包络，JSON 同时记录实际检查点。
+1. Blockpoint occurs before the plate identification door: SDB TCP port is accessible but protocol connection failed; SSH is closed.
+2. No binary, script or data pushed to `.25` or `.26`, no load, no touch system application,
+   service or permanent configuration.
+3. host's range isna map layout is different from armv 7 l Tizen, host 3 categories only for exposure
+   Caliber limit, not as a curve.
+4. `malloc_info()` itself will be distributed for a short time; all calls will be at the phase boundary, workingker in waiting mode.
+5. Periodic mode divides release into two and a half to sample in fall-mid; midpoint XML/ `/proc` collection time
+   It will result in a complete drop of a few more packages than the configuration, and JSON will record the actual check points.
 
-恢复现场：板上没有产生任何临时文件或进程，因此无板上残留。
+Resume site: No temporary documents or processes were produced on board, and therefore there were no leftovers on board.
 
-## 6. 原始文件
+## 6. Original file
 
-2026-08-14 当时仅有 host 验证临时结果（位于 `/tmp/cyclic-host-cal.*` 与
-`/tmp/cyclic-touch-cal.*`，不属于板上证据）。板上原始目录原计划在通道恢复后
-建立为 `board_results/cyclic_profile_replication_20260814/`；截至 2026-08-31，
-该初始目录没有创建。后续 S2 完整原始件仅保留于本地
-`board_results/cyclic_profile_replication_s2_20260831/`，公开紧凑证据位于
-[`data/raw/cyclic_profile_replication_s2_20260831/`](../data/raw/cyclic_profile_replication_s2_20260831/)。
+2026-08-14 was only able to validate the provisional results (at `/tmp/cyclic-host-cal.*` and
+`/tmp/cyclic-touch-cal.*`, which is not evidence on board.
+Created as `board_results/cyclic_profile_replication_20260814/`; as of 2026-08-31,
+This initial directory is not created. S 2 is only left locally
+`board_results/cyclic_profile_replication_s2_20260831/`, publicly available and compact evidence
+[`data/raw/cyclic_profile_replication_s2_20260831/`](../data/raw/cyclic_profile_replication_s2_20260831/).
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/cyclic_profile_replication.md)

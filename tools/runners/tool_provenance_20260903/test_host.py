@@ -20,8 +20,8 @@ class ProvenanceAuditTests(unittest.TestCase):
     def test_documented_fixed_rows_ignore_reference_pointer_changes(self) -> None:
         repo = HERE.parents[2]
         document = (repo / "docs/tool_provenance_20260903.md").read_text()
-        self.assertIn("5.1 固定快照", document)
-        self.assertIn("5.2 移动指针", document)
+        self.assertIn("5.1 Fixed Snapshot", document)
+        self.assertIn("5.2 Move Pointer", document)
         expression = 'NR == 1 || $1 == "config/gbs_llvm.conf"'
         self.assertIn(expression, document)
         for name in ("repos", "tool_hits", "buildrequires"):

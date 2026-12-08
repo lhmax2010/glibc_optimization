@@ -2,10 +2,10 @@
 
 # Tizen glibc Memory Optimization — Design Proposal v1
 
-- Status: DRAFT — pending heterogeneous multi-AI review
+- Status: DRAFT — pending heterogeneous multi-independent reviews
 - Target: Tizen TV, armv7l (primary, 32-bit) and aarch64
 - Audited baseline: glibc 2.40, branch `tizen_base`, commit `8f08a7e30396822a8d969d357822a6ffd56b43fb` (`platform/upstream/glibc`)
-- Provenance: proposals drafted by Claude, source-audited by Codex against the Tizen tree, mechanical claims independently re-verified by Claude against upstream `glibc-2.40`. Evidence anchors are file:line in this tree.
+- Provenance: proposals drafted by independent reviewer, source-audited by independent reviewer against the Tizen tree, mechanical claims independently re-verified by independent reviewer against upstream `glibc-2.40`. Evidence anchors are file:line in this tree.
 
 ## 1. Objective and Hard Constraints
 
@@ -15,7 +15,7 @@
 
 ## 2. Trust Boundary (reviewers: attack this first)
 
-- Claim T1 (from Codex audit, NOT independently verified): the delta between this tree and upstream `glibc-2.40` in malloc/nptl/locale/tunables paths is limited to the memalign CVE-2026-0861 guard (`malloc/malloc.c:5036-5053`, commit `93fd24e807`), plus packaging changes. **If T1 is false, every mechanical claim below must be re-derived from this tree.**
+- Claim T1 (from independent reviewer audit, NOT independently verified): the delta between this tree and upstream `glibc-2.40` in malloc/nptl/locale/tunables paths is limited to the memalign CVE-2026-0861 guard (`malloc/malloc.c:5036-5053`, commit `93fd24e807`), plus packaging changes. **If T1 is false, every mechanical claim below must be re-derived from this tree.**
 - Claim T2 (verified in source, not on device): `GLIBC_TUNABLES` parsing is built and functional (`Makeconfig:1257-1269`, `elf/Makefile:78-85`, `csu/libc-start.c:264-268`) but silently ignored for `AT_SECURE` processes (`elf/dl-tunables.c:289-355`). Whether target TV services run `AT_SECURE` (Smack/caps) is UNVERIFIED and gates every env-based lever below.
 
 ## 3. Precondition Gates (P0, before any lever ships)

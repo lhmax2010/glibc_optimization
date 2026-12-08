@@ -2,7 +2,7 @@
 
 # TV Board Recon Report
 
-## 1. 身份区
+## 1. Identity area
 
 - Date: `2026-07-10` Asia/Shanghai.
 - Board IP: `<PRODUCT_BOARD_IP>`.
@@ -23,7 +23,7 @@ Smart Development Bridge version 4.2.25
 
 ```text
 <PRODUCT_BOARD_IP>:26101 is already connected
-List of devices attached 
+List of devices attached
 <PRODUCT_BOARD_IP>:26101	device    	0
 ```
 
@@ -57,7 +57,7 @@ Linux localhost 5.4.261 #1 SMP PREEMPT Fri May 29 07:36:31 UTC 2026 armv7l GNU/L
 
 ```text
 Linux version 5.4.261 (abuild@<CI_HOST>) (gcc version 14.2.0 (Tizen GCC 14.2.0 20240801 1.1)) #1 SMP PREEMPT Fri May 29 07:36:31 UTC 2026
-[编辑说明：原构建 host 已脱敏为 `<CI_HOST>`，其余版本文本保持原意。]
+[editorial note: the original construction host has been dissensitized to `<CI_HOST>`, the rest of the text remains as intended. ]
 ```
 
 glibc version probes:
@@ -105,42 +105,42 @@ lrwxrwxrwx 1 root root      12 May 29 07:18 /lib/libc.so.6 -> libc-2.40.so
 -rwxr-xr-x 1 root root 1449444 May 29 07:20 /usr/lib/libc-2.40.so
 ```
 
-## 2. 命令矩阵
+## 2. Command matrix
 
 | Command | TV status | Evidence |
 |---|---|---|
-| `sh` | 存在 | `/usr/bin/sh` |
-| `od` | 存在 | `/usr/bin/od` |
-| `awk` | 存在 | `/usr/bin/awk` |
-| `sed` | 存在 | `/usr/bin/sed` |
-| `tr` | 存在 | `/usr/bin/tr` |
-| `grep` | 存在 | `/usr/bin/grep` |
-| `cut` | 存在 | `/usr/bin/cut` |
-| `sort` | 存在 | `/usr/bin/sort` |
-| `head` | 存在 | `/usr/bin/head` |
-| `tail` | 存在 | `/usr/bin/tail` |
-| `wc` | 存在 | `/usr/bin/wc` |
-| `date` | 存在 | `/usr/bin/date` |
-| `hostname` | 缺失 | `/bin/sh: busybox: command not found` |
-| `sleep` | 存在 | `/usr/bin/sleep` |
-| `cat` | 存在 | `/usr/bin/cat` |
-| `ls` | 存在 | `/usr/bin/ls` |
-| `rm` | 存在 | `/usr/bin/rm` |
-| `chmod` | 存在 | `/usr/bin/chmod` |
-| `mkdir` | 存在 | `/usr/bin/mkdir` |
-| `df` | 存在 | `/usr/bin/df` |
-| `free` | 存在 | `/usr/bin/free` |
-| `uptime` | 存在 | `/usr/bin/uptime` |
-| `pgrep` | 存在 | `/usr/bin/pgrep` |
-| `pkill` | 存在 | `/usr/bin/pkill` |
-| `ps` | 存在 | `/usr/bin/ps` |
-| `top` | 存在 | `/usr/bin/top` |
-| `file` | 存在 | `/usr/bin/file` |
-| `readlink` | 存在 | `/usr/bin/readlink` |
-| `systemctl` | 存在 | `/usr/bin/systemctl` |
-| `journalctl` | 存在 | `/usr/bin/journalctl` |
-| `rpm` | 存在 | `/usr/sbin/rpm` |
-| `pmap` | 存在 | `/usr/bin/pmap` |
+| `sh` |Existence| `/usr/bin/sh` |
+| `od` |Existence| `/usr/bin/od` |
+| `awk` |Existence| `/usr/bin/awk` |
+| `sed` |Existence| `/usr/bin/sed` |
+| `tr` |Existence| `/usr/bin/tr` |
+| `grep` |Existence| `/usr/bin/grep` |
+| `cut` |Existence| `/usr/bin/cut` |
+| `sort` |Existence| `/usr/bin/sort` |
+| `head` |Existence| `/usr/bin/head` |
+| `tail` |Existence| `/usr/bin/tail` |
+| `wc` |Existence| `/usr/bin/wc` |
+| `date` |Existence| `/usr/bin/date` |
+| `hostname` |Missing| `/bin/sh: busybox: command not found` |
+| `sleep` |Existence| `/usr/bin/sleep` |
+| `cat` |Existence| `/usr/bin/cat` |
+| `ls` |Existence| `/usr/bin/ls` |
+| `rm` |Existence| `/usr/bin/rm` |
+| `chmod` |Existence| `/usr/bin/chmod` |
+| `mkdir` |Existence| `/usr/bin/mkdir` |
+| `df` |Existence| `/usr/bin/df` |
+| `free` |Existence| `/usr/bin/free` |
+| `uptime` |Existence| `/usr/bin/uptime` |
+| `pgrep` |Existence| `/usr/bin/pgrep` |
+| `pkill` |Existence| `/usr/bin/pkill` |
+| `ps` |Existence| `/usr/bin/ps` |
+| `top` |Existence| `/usr/bin/top` |
+| `file` |Existence| `/usr/bin/file` |
+| `readlink` |Existence| `/usr/bin/readlink` |
+| `systemctl` |Existence| `/usr/bin/systemctl` |
+| `journalctl` |Existence| `/usr/bin/journalctl` |
+| `rpm` |Existence| `/usr/sbin/rpm` |
+| `pmap` |Existence| `/usr/bin/pmap` |
 
 BusyBox probe:
 
@@ -148,7 +148,7 @@ BusyBox probe:
 MISSING:busybox
 ```
 
-## 3. 内核能力矩阵
+## 3. kernel capability matrix
 
 | Capability | TV result |
 |---|---|
@@ -171,7 +171,7 @@ CPU info excerpt:
 processor	: 0
 model name	: ARMv7 Processor rev 4 (v7l)
 BogoMIPS	: 24.00
-Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32 
+Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32
 CPU implementer	: 0x41
 CPU architecture: 7
 CPU variant	: 0x0
@@ -181,7 +181,7 @@ CPU revision	: 4
 processor	: 1
 model name	: ARMv7 Processor rev 4 (v7l)
 BogoMIPS	: 24.00
-Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32 
+Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32
 CPU implementer	: 0x41
 CPU architecture: 7
 CPU variant	: 0x0
@@ -191,7 +191,7 @@ CPU revision	: 4
 processor	: 2
 model name	: ARMv7 Processor rev 4 (v7l)
 BogoMIPS	: 24.00
-Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32 
+Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32
 CPU implementer	: 0x41
 CPU architecture: 7
 CPU variant	: 0x0
@@ -201,7 +201,7 @@ CPU revision	: 4
 processor	: 3
 model name	: ARMv7 Processor rev 4 (v7l)
 BogoMIPS	: 24.00
-Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32 
+Features	: half thumb fastmult vfp edsp neon vfpv3 tls vfpv4 idiva idivt vfpd32 lpae evtstrm aes pmull sha1 sha2 crc32
 CPU implementer	: 0x41
 CPU architecture: 7
 CPU variant	: 0x0
@@ -213,7 +213,7 @@ Revision	: 0000
 Serial		: 0000000000000000
 ```
 
-## 4. 探测件结果
+## 4. Test results
 
 ### Inventory
 
@@ -275,7 +275,7 @@ ls: cannot access /tmp/alloc_bench.armv7l: No such file or directory
 ls: cannot access /tmp/tv_alloc_smoke: No such file or directory
 ```
 
-## 5. 与 rpi4 环境的差异对照表
+## 5. Comparison with rpi 4 Environment
 
 | Item | rpi4 development board | TV board |
 |---|---|---|
@@ -300,7 +300,7 @@ ls: cannot access /tmp/tv_alloc_smoke: No such file or directory
 | tunables quick probe | Batch 2/2.5 tunable runs succeeded from `/root` | not run because alloc_bench blocked before execution |
 | remote execution path | prior rpi4 note: `/root` required for execution | task-mandated `/tmp` permits write but execution is blocked for unsigned probes |
 
-## 6. 阻塞项清单
+## 6. List of block items
 
 | Blocker | Current fact |
 |---|---|
@@ -397,11 +397,11 @@ Raw evidence is under `board_results/tv_recon_live/`.
 - `board_results/tv_recon_live/s5/cleanup.rc`
 - `board_results/tv_recon_live/s5/cleanup.txt`
 
-## 7. UEP 绕行验证
+## 7. UEP Roundup Validation
 
 Raw evidence is under `board_results/tv_recon_live/uep_bypass/`.
 
-### V1. stdin 管道注入脚本
+### V 1. stdin pipe into script
 
 Verdict: PASS.
 
@@ -473,7 +473,7 @@ ls: cannot access /tmp/tv_inventory_pipe.tsv: No such file or directory
 ls: cannot access /tmp/tv_inventory_pipe_summary.txt: No such file or directory
 ```
 
-### V2. tmpfs 气球注入器
+### V 2. tmpfs balloon infusion
 
 Verdict: PASS.
 
@@ -523,3 +523,5 @@ Observed deltas:
 - After `rm`, `MemAvailable` was `1054816` KiB.
 - PSI memory was readable before, during, and after.
 - `/dev/shm/balloon` was removed and verified absent.
+
+[Frozen source and exact evidence](https://github.com/lhmax2010/glibc_optimization/blob/demo-v14/docs/tv_board_recon_report.md)

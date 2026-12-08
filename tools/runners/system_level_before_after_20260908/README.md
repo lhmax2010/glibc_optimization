@@ -1,53 +1,53 @@
-# 系统级前后对照：事前合同与派生入口
+# System-level checks: pre-contracts and derivative entrances
 
-最新裁决：21 格全部验收保留，不得重跑；本轮只用[2026-09-11 收尾入口](#2026-09-11-只补收尾入口pm-2026-09-10-续裁决)。以下旧失败/续跑命令保留为历史出处。
+The latest decision: 21 is reserved for all acceptances and cannot run again; only 2026-09-11 is used for this round. The following old failure/renewal orders are retained as historical sources.
 
-## PM 2026-09-10 单轮授权包装层
+## PM 2026-09-10 single-wheel authorized packaging layer
 
-**执行结果追注：本轮已结束并 root-off 回到 UID=5001，不得直接再次运行。** G4 三格已观测
-并校验；`PACKAGE_RESIDUE_0000` 的 11800 字节请求被 SDB 拒绝，残留清单与后置健康
-未闭合，最终 STOP。下面仅记录当时授权入口，不是新的运行许可；见[报告 §8](../../../docs/system_level_before_after_20260908.md#8-pm-方案-a-授权续跑三格已观测收尾-stop)。
+** Implementation result trail: This round is over and root-off returned to UID = 5001 and cannot be run directly again. ** G 4 trig already observed
+verify; 11800 byte request for `PACKAGE_RESIDUE_0000` rejected by SDB, residue list and rear-health
+Not closed, ultimately STOP. Only the authorized entry at the time is recorded below, not the new operating licence; see [Report §8](../../../docs/system_level_before_after_20260908.md).
 
-仅本轮可以显式使用 `run_authorized_g4_20260910.py --pm-authorization PM-G4-20260910`，
-其余参数与下方 G4-only 入口相同（不接受 `--preflight-only`）。它先核验三项身份和
-UID=5001，再记录 root-on / id；继承完整前置门与仅 G4 三格执行，退出时 root-off / id，
-至多一次降权重试。失败停止后续；不会清除旧 PID、重跑旧 18 格或更改合同。
-这是[单轮授权](../../../docs/pm_decisions.md#2026-09-10-g4-单轮提权授权方案-a)，
-不是默认复现行为，也不是只读预检。最终 `execution.json` 的 `root_authorization.root_off`
-必须为 `PASS_NONROOT`，不能只看父入口中间输出。
+The current round can only be used for `run_authorized_g4_20260910.py --pm-authorization PM-G4-20260910`,
+Other Parameters and Bottom G 4 -only Same entrance (not accepted)  `--preflight-only` ).It first checks out three identities and...
+UID = 5001, rerecord root-on / id; inherit complete front door with only G 4, triple execution, root-off / id at exit,
+Up to one downweight retest. Failure to follow up does not remove old PID, rerun old 18 or change the contract.
+It's [Single-wheel authorization](../../../docs/pm_decisions.md),
+Not the default re-enactment, nor the read-only pre-screening. The final `root_authorization.root_off` of `execution.json`
+It must be `PASS_NONROOT`, not just for the middle of the father's entrance.
 
 `publish_g4_observations.py --run /path/to/terminal-g4-run --output-dir /path/to/new-public-observations`
-仅保留 STOP 下已观测的三格，原 analyzer 重建 `g4_cycles.tsv/g4_summary.tsv` 并与拉回
-派生件 cmp；输出显式 `STOP_NOT_ACCEPTED_FOR_DEMO`。不拼接旧 18 格、不生成完整矩阵。
-日志发布器加入授权/降权及后置审计原文选集，拒绝尚未结束的 root 生命周期。
+Only retain the three observed cells under STOP, which were used to recreate `g4_cycles.tsv/g4_summary.tsv` and pull back
+cmp; output visible `STOP_NOT_ACCEPTED_FOR_DEMO`. Do not spell old 18 and do not generate complete matrices.
+Log publisher adds a selection of authorized/released and back-to-back audit originals, rejecting the uncompleted root life cycle.
 
-## 2026-09-09 续跑入口（host 闭合后使用）
+## 2026-09-09 Relay entrance (host after closed)
 
-本次实际终态：host 114 项测试与既有 verify 通过；只读连接后 UID=5001，不满足合同的
-root 门，因此 G4 NOT_EXECUTED。禁止自行 root-on/重启或再次执行测量；等待 PM 裁决。
-代码的 host 验证不等于已在本镜像完成 G4。见[本次停止原文](../../../docs/system_level_before_after_20260908.md#74-本次终态uid-门-stopg4-not_executed)。
+Actual end: host 114 test passed with existing verify; UID = 5001 after read-only connection, not satisfied
+The root door, therefore, G 4 NOT_EXECUTED. It is forbidden to restart or re-execut the measurement on its own; awaiting the PM ruling.
+The host authentication of the code does not amount to G 4 having been completed in this mirror. See [Stop Original](../../../docs/system_level_before_after_20260908.md).
 
-只用 [execute_g4_resume.py](execute_g4_resume.py) 续跑 G4 三格；**不得重新执行已验收的
-G1/G2/G3 18 格**。该入口没有 alloc/gst 参数，只推采集 probe，连板前核对历史证据与已推
-执行提交。`--preflight-only` 只读核验，无推送/安装/测量；正式调用用另一个全新输出目录。
-完整参数、确定性/有效性门和报告项见[报告 §7.3](../../../docs/system_level_before_after_20260908.md#73-复现与分段门)。
-不修改原 contract/analyzer。PM 手动重启闭合旧 FILE*/FD 恢复事项；新现场状态以本次
-原文核验为准，旧失败记录保留如下。旧 21 格命令仅为历史出处，不是本次重跑授权。
+Rerun G 4 with [execute_g4_resume.py](execute_g4_resume.py) only;** re-executed
+G 1 / G 2 / G 3 18 **. The entry point does not have alloc/gst parameters, only probe is taken, pre-boarding is checked for historical evidence and pushed.
+`--preflight-only` read only, no transfer/installation/measurement; official call to another completely new output directory.
+For complete parameters, certainty/validity, see [Report §7.3](../../../docs/system_level_before_after_20260908.md) for reporting.
+Do not modify the original command/analyzer. PM manually restarts the closed-up FILE*/ FD restoration matter; new field status is used this time
+The original check is in place, and the old failure record is kept as follows. The old 21 grid command is only historical and is not the current runback authorization.
 
-**2026-09-08 续跑停止：执行器当前不可作为已验证的完整复跑入口。**
-G1/G2/G3 共 18 格通过；G4 首格 M7 使用 `$fp` 赋值报错，未 trim。未修复/重跑，
-不改变合同，demo-v11 保持有效。目录/包/辅助进程/governor 检查通过不代表目标内可能的
-FILE*/FD 状态已恢复；见 [失败与恢复边界](../../../docs/system_level_before_after_20260908.md#62-g4-失败证据与覆盖缺口)。
-后文命令保留执行出处，不是再次运行授权；先闭合 G4 兼容性和目标内部状态再议续跑。
+** 2026-09-08 continues stop: the implementer cannot currently act as a full proven rerun portal.**
+G 1 / G 2 / G 3 has passed 18; G 4's first rank M 7 has reported errors using `$fp` values, not trim.
+Do not change the contract, demo-v 11 remains valid. Catalogue/package/Assisting Process/Governor check that it is not possible within the target
+FILE*/ FD has been restored; see [Failure and restoration of borders](../../../docs/system_level_before_after_20260908.md).
+The subsequent order retains the source of execution, not the authorization to run again; close the G 4 compatibility and target internal status before running again.
 
-[合同/报告](../../../docs/system_level_before_after_20260908.md) / [机器合同](contract.json)。
-首次状态（历史）：**只读占用门 STOP，零个实验格执行**。当时两个已有 `sh -l` 交互会话归属未明，
-不清理、不抢占；第 2、3 段不执行，当前交付保持 demo-v11。详见
-[晨间汇总](../../../docs/overnight_summary_20260908.md)。合同与 analyzer 保持 tag 中原字节。
+[Contracts/Report](../../../docs/system_level_before_after_20260908.md) / [Machine contract](contract.json).
+First State (History)):**Read-only Door STOP, Zero test cells executed**.Two were there.  `sh -l`  Attribution of interactive sessions not clear,
+No clean-up, no grab; no 2, 3 is not implemented, and the current delivery is maintained as demo-v 11.
+[Morning summary](../../../docs/overnight_summary_20260908.md). The contract with anallyzer keeps the original byte in the tag.
 
-实际执行入口是 [preflight.py](preflight.py)：先确认 annotated tag 已推送并记录 UTC/
-monotonic 时间，至少 600 s 后才做只读检查；自动身份/环境检查不代替人工占用核查。
-本轮多路复用 sdb 只呈现一条 TCP 连接，但仍有两条交互 shell，最终判定为 STOP。
+Actual implementation portal is [preflight.py](preflight.py): confirm that annotated tag has been transferred and recorded UTC/
+Monotonic time, at least 600 s for read-only check; automatic identity/environment check is not a substitute for manual occupancy verification.
+This round multi-routing sdb presents only one TCP connection, but there are still two interactive shells, which are finally determined to be STOP.
 
 ```sh
 python3 -m unittest tools/runners/system_level_before_after_20260908/test_host.py
@@ -57,31 +57,31 @@ python3 tools/runners/system_level_before_after_20260908/analyze_system_level.py
   --raw /path/to/verified-pull --output-dir /path/to/derived
 ```
 
-构建为本轮专用 alloc 观测副本，不覆盖原源文件；两臂共享 ELF。`fd 3` 发出
-`PRE 01`/`POST 01`（换行结尾），`fd 4` 等待一个 `K` 字节。控制器必须设置
-超时并只终止其自身创建且 PID/starttime 已复核的目标。
+Build as a copy of alloc observations for this round, without overwhelming the original source file; share ELF with both arms. `fd 3` sends
+`PRE 01` / `POST 01` (end of line break), `fd 4` Waits for a `K` byte. The controller must be set up
+The goal of PID/starttime, which was created by PID/starttime, is timed out and terminated.
 
-完整原始输入布局：`<cell>/cell.json`（退出码、PID、健康记录）、`metrics.json`
-（逐周期内部记录转录，需与原始 JSON/log 核对）与
-`points/<cycle>_pre|post/{meta.json,stat.txt,stat_check.txt,status.txt,profile.json,meminfo.txt,zram.txt,memps.txt}`。
-meta 为 nanosecond start/end 窗口；probe JSON 保持原 schema，memps 原文保持未修改。
-输出 `cycles.tsv` 与 `summary.tsv`，缺任何格/周期/有效性项拒绝完整矩阵 PASS。
-未完成矩阵只归档原始件和阻塞报告，不补值、不产头条。
+Full original input layout: `<cell>/cell.json` (exit code, PID, health record), `metrics.json`
+(Records of internal records by cycle, to be checked with original JSON/log)
+`points/<cycle>_pre|post/{meta.json,stat.txt,stat_check.txt,status.txt,profile.json,meminfo.txt,zram.txt,memps.txt}`.
+meta is the window that followscond start/end; probe JSON keeps the original scheme, memps unchanged.
+Output `cycles.tsv` and `summary.tsv`, without any cell/cycle/validity item rejecting the complete matrix PASS.
+The non-completion of the matrix will only archive originals and block reports, with no added value and no headlines.
 
-## 未执行准备件（不可作为可用复现入口）
+## Not executed preparation (not available as replica entry)
 
-`capture_point.sh` / `run_cell_remote.sh` 是等待间隔内准备的草稿，**从未推送或运行到板上**；
-在首次停止提交中以无条件 `NOT-EVALUATED` / RC=2 阻断执行，保留源码便于审计而非声称完成。
-`collect_cell.py` 是相应 host 转录准备件，亦未处理新测量数据。
-恢复工作前需要闭合：stability 管道各段错误传播、G4 fopen 非NULL与PID复核、
-point父路径/符号链接验证、异常退出/限时子进程清理回归。不能删除阻断行便直接复跑。
-观测副本仅通过 [host 握手测试](test_observer_protocol.py)，不是板上验证。
+`capture_point.sh` / `run_cell_remote.sh` is a draft prepared in waiting intervals,** which has never been forwarded or run on board**;
+Unconditional `NOT-EVALUATED` / RC = 2 block implementation during the first suspension and retain the source code to facilitate audit rather than claim completion.
+`collect_cell.py` is the corresponding host transfer preparation and no new measurements have been processed.
+The following are some of the reasons for the failure of the government to work: the failure of the lines of the statility pipeline to disseminate errors, the G 4 foen non-NULL and PID review, the lack of a system of training, and the lack of information on the content of the project.
+Point parent path/sign link validation, abnormal exit/time-limit process cleanup return. Do not delete blockages and run again.
+Copies of observations are validated only through [host Handshake test](test_observer_protocol.py), not on board.
 
-## 2026-09-08 续跑入口
+## 2026-09-08, exit.
 
-PM 已确认专供板并批准两条会话处置，见 [报告 §5](../../../docs/system_level_before_after_20260908.md#5-pm-裁决后续跑占用处置与执行器闭合)。
-修复与故障路径测试闭合后启用 [execute_contract.py](execute_contract.py)，不修改冻结合同/analyzer。
-先运行下列全套 host 测试并提交执行器，再以已核验资产路径运行；不会重试任何测量格。
+PM has confirmed the special supply board and approved two sessions for disposal. See [Report §5](../../../docs/system_level_before_after_20260908.md).
+The [execute_contract.py](execute_contract.py) was activated after repair and failure path testing closed without amendment of the freeze contract/anallyzer.
+Runs the full host test and submits it to the implementer, then runs the asset path that has been verified; no measuring cells will be retested.
 
 ```sh
 python3 -m unittest discover -s tools/runners/system_level_before_after_20260908 -p 'test_*.py'
@@ -94,31 +94,31 @@ python3 tools/runners/system_level_before_after_20260908/execute_contract.py \
   --media /path/to/small_320x240.mp4 --gdb-cache /path/to/official-six-rpm-cache
 ```
 
-输出 `PASS_CELL` 只表示该格已完整拉回并通过冻结有效性门；须全部 `PASS_COMPLETE_MATRIX`
-且 cleanup PASS 才能进入 Demo 集成。失败保留 execution.json、原始输出与已校验归档，
-停止后续；不能用部分样本补全三重复中位。占用处置脚本只适用于本次 PM 批准的精确 PID/start tick，
-不是通用清理命令，未来不可照搬这两个 PID。gdb 原已存在则不获取卸载权；本轮新增六包在退出路径卸载。
+Output `PASS_CELL` only means that the cell has been fully pulled back and through the freeze validity door; all `PASS_COMPLETE_MATRIX` is required
+And cleanup PASS can only enter Demo integration. Failed to keep access.json, original output and verified archive.
+Stop follow-up; no part of the sample can be used to complete the three repeat medians. The Script of Occupancy is only available for this PM approved precise PID/start tock.
+Not a generic clean-up order, the two PIDs cannot be replicated in the future. gdb does not acquire offloading rights when it already exists; six new packages are being unloaded on the exit path.
 
-## Host 归档工具与未使用的完整发布入口
+## Host archive tool and unused full distribution portal
 
-`publish_stopped_measurement.py` 仅接受本次 STOP、已完整通过的 G1/G2/G3 前缀和终态清理
-回执；重验原件/归档哈希后调用冻结 analyzer，输出 330 点及逐周期派生，不生成汇总头条。
-`publish_execution_log.py` 保留身份、命令、健康、G4 报错和清理原文选集，可归档 STOP，
-编辑仅 CR/路由地址/host home 映射，逐件记录编辑前后 SHA。原始件仍本地留存，可按请求提供。
+`publish_stopped_measurement.py` accepts only this STOP, fully adopted G 1 / G 2 / G 3 prefix and final cleanup
+Reconfirm; call freezer after rechecking originals/archiving Hashi, output 330 points and cycle by cycle, and do not generate aggregate headers.
+`publish_execution_log.py` Retention of Identity, Commands, Health, G 4 Error Reporting and Cleaning of Original Texts Collection.
+Edit only CR/routing address/host home map, before and after each case record is edited. Original text is still left locally and is available upon request.
 
-`publish_measurement.py` / `replay_compact.py` 是完整 21 格的 host 发布/复算准备件，
-仅在合成 fixture 上通过五派生件 cmp；本次 STOP 被完整发布门拒绝，未对真实矩阵发布
-完整结果，也未进入 HQ 的 Demo L1 入口。它们的 host 测试通过不构成 G4 板上可用性证据。
-## 2026-09-11 只补收尾入口（PM 2026-09-10 续裁决）
+`publish_measurement.py` / `replay_compact.py` is a full 21-barrel host release/recount preparation, which is a full copy of the post.
+cmp; this STOP is rejected as a complete release door and not released to the real matrix
+The complete results do not enter the HQ 's Demo L 1 entrance. Their host test does not constitute evidence of usability on the G 4.
+## 2026-09-11 Only closes the entrance (PM 2026-09-10 continues award)
 
-以下是历史失败入口，已由文末的单项请求入口替代。禁止再使用分批或预算推断的方法。
+Below is the historical failure portal, which has been replaced by a single request entry at the end of the text.
 
-**执行后 STOP 追注：不得直接再运行。** 3500 字节本地预算仍高于本次客户端可接受范围；
-首批服务请求 3474 字节返回 `service name too long`，无远端 RC/DONE。root-off 首次成功，
-后续停止；未调整预算重试。以下命令仅为已失败执行的出处，须 PM 再裁决才能补核验。
-见[报告 §9](../../../docs/system_level_before_after_20260908.md#9-2026-09-11-只补收尾再次停止)。
+** Post-implementation STOP follow-up: no direct re-run.** 3500 byte local budget is still above the acceptable range of this client;
+The first service requests 3474 byte returns `service name too long`, no remote RC/DONE. Root-off is successful for the first time, and the first time the service has been successful.
+Follow-up suspension; no budget re-testing. The following orders are only for failed sources and require a PM re-adjudication.
+See [Report §9](../../../docs/system_level_before_after_20260908.md).
 
-21 格测量均已验收保留，**禁止再调用任何测量入口重跑**。本次只运行：
+The 21 grid measurements have been retained and** are not allowed to run again at any measurement entry**. This time only:
 
 ```sh
 python3 tools/runners/system_level_before_after_20260908/audit_cleanup_20260911.py \
@@ -127,36 +127,36 @@ python3 tools/runners/system_level_before_after_20260908/audit_cleanup_20260911.
   --output-dir board_results/system_level_before_after_20260908/cleanup_audit_20260911
 ```
 
-此 token 是本次 PM 显式授权，不是以后轮次的默认权限。读权限足够时不提权；
-只有证实权限拒绝才 root-on，最终 root-off 和非 root id 在 `finally` 中复核。
-入口没有测量、推送、安装/卸载或 governor 写入路径。新可归属 livedump 只在
-完整拉回/哈希核验、元数据归档后按确切路径清除并复核，且仍构成健康 STOP；
-非我方告警原样报告不动。其他归属不明残留不猜测删除。
+This token is the current PM visible authorization, not the default permission for subsequent rotations. Read permissions are free when they are sufficient;
+Only a denial of permission can be confirmed root-on, and eventually root-off and non-root id are reviewed in `finally`.
+The entry point does not measure, push, install/ unmount or governor write paths. The new belongs to Livedump only
+Complete pullback/Hashi verification, removal and review of metadata by precise path after archiving, and still constitute a healthy STOP;
+The report is not ours. The rest of the missing belongings are not presumed to be deleted.
 
-`sdb_request.py` 以包含 `shell:` 和完整远端 RC/DONE 包装的 UTF-8 **3500 字节**
-为保守预算，按实际编码长度分批。Gate 发送层再次校验，超长本地拒绝且零 SDB 调用。
-单路径超长或非法路径在任何批次发送之前拒绝。此预算不宣称是实测协议上限。
-每条短命令仍独立校验远端状态，不能以 host SDB 退出码证明成功。
+`sdb_request.py` for UTF-8 ** 3500 bytes containing `shell:` and full remote RC/DONE packaging**
+To keep the budget, batches by the actual code length. The Gate Sender Layer is again verified, too long is locally rejected and zero SDB calls are made.
+The budget does not claim to be an agreement ceiling.
+Each short command is still independently verified for a remote state and cannot be proven successful with a host SDB exit code.
 
-延期核验必须桥接原 G4 boot ID 与 dmesg 前缀、zram/包清单/告警状态；若日志丢失、
-状态漂移或其他停止门触发，保存本次 STOP，不能借本次静置快照证明过去的健康。
-执行器与测试必须先进入干净、已推 main，再连板。原合同及 analyzer 一字不改。
+Extension must be completed by bridging G 4 Boot ID and dmesg prefix, zram/packet list/ alarm status; if logs are lost,
+State drift or other stop door triggers to keep this STOP, not to use this static snapshot to prove past health.
+Executors and tests must be clean, pushed main, then attached. The original contract and analize remain unchanged.
 
 `publish_cleanup_audit.py --run <terminal-audit> --output-dir <new-public-dir>
---ip <TEST_BOARD_IP> --host-home <local-home>` 只转录终态收尾原文与编辑前后 SHA。
-原 STOP 与补核验记录分开，禁止重写前次执行回执；full livedump 原件本地留存，可按请求提供。
+--ip < TEST_BOARD_IP > --host-home < local-home> ` only reproduces the final closing text and pre- and post-editing SHA.
+The original STOP is separated from the supplementary verification records and the previous reply is prohibited; the original full livedump is locally retained and is available upon request.
 
-## 2026-09-11 单项请求收尾（现行入口）
+## 2026-09-11 Closure of individual requests (current entry)
 
-**执行后 STOP 追注：不得直接重跑此入口。** 12 条单项正文均为 70–106 字节，均返回
-远端标志，未再出现长度错误；但非 root `ps` 返回 RC=0 的 148 行中没有 PID 1，也没有
-原 enlightenment PID 498，清单完整性门停止。livedump 目录另有 Permission denied，
-但完整非 root 扫描尚未结束，没有执行 root round。最终 UID=5001，21 格未重跑。
-这是不可证明完整性的列表，不能称“无人占用”，也不能推断目标消失/重启。
-见[报告 §10](../../../docs/system_level_before_after_20260908.md#10-2026-09-11-单项收尾进程清单完整性-stop)。
-下面保留此次实际执行命令；仅可 host 重放已归档结果，下一次板端续跑须另获授权。
+** STOP Following Implementation: No direct rerun of this entry.** 12 is a single byte 70 – 106 returns
+Remote sign, no further length errors; no root  `ps`  Back RC= 0  148  Not in line PID  1 , Not even.
+Original enlightenment PID  498 , The inventory integrity door is stopped..livedump The directory is different Permission denied,
+However, the full non-root scan has not been completed and root round is not executed. Finally UID = 5001, 21 has not run again.
+This is a list that cannot prove its integrity and cannot be described as “unoccupied” and cannot be inferred from the disappearance/relaunch of the target.
+See [Report §10](../../../docs/system_level_before_after_20260908.md).
+The actual execution order is retained below; only the archived results can be reset by the host, and the next run on the board must be authorized.
 
-PM 2026-09-10 再续裁决：只补收尾，21 格结果不重跑。先提交并推送执行器，再执行：
+PM 2026-09-10 recommences the award: the 21 grid does not run again.
 
 ```sh
 python3 -m unittest discover -s tools/runners/system_level_before_after_20260908 -p 'test_*.py'
@@ -165,32 +165,32 @@ python3 tools/runners/system_level_before_after_20260908/audit_single_cleanup_20
   --output-dir board_results/system_level_before_after_20260908/cleanup_single_20260911
 ```
 
-[single_request.py](single_request.py) 把一个 argv 编码为一个检查操作；只附必要的
-远端 RC/DONE/FAIL 记录，不拼检查、不用管道/循环。**完整请求体 UTF-8 超过 200 字节
-即本地拒绝、零发送**；发送层再次检查。200 是 PM 硬限，不是探测出的协议上限。
-本地预校验公开原清单的 2570 个去重包路径，逐路径 stat；仅对现存/不可读项另发
-独立包归属查询。非 root 全扫结束后，把权限拒绝项写入 `permission_denied.json`，
-只对这张清单执行一次显式授权 root round；不可读目录的具体子项逐个登记/归档，
-仍一项一请求。不得通过 root 重做已成功的非 root 检查。
+[single_request.py](single_request.py) Encoding an argv for a check operation; only necessary
+Remote RC/DONE/FAIL records, unspelled, unchannel/cycling.** Full requester UTF-8 exceeds 200 bytes
+; 200 is a PM hard limit, not a detectable protocol ceiling.
+Local prevalidation of 2570 to repackage path by path stat; only for existing/non-readable entries
+A separate package belongs to a query. Non root, write permission denials to `permission_denied.json` after the cleanup is complete.
+Only one visible authorization for this list; specific sub-items of a non-readable directory are registered/archived, and it is not possible to read a directory.
+Still a request. No successful non-root check can be repeated through root.
 
-原文逐请求落盘；host 退出码不替代远端证明。包清单、boot、dmesg 前缀与原 G4 桥接；
-可归属 livedump 须先 base64 回收、逐字节大小/SHA 验证与元数据归档，再精确删除及复核，
-但可归因新告警仍是健康 STOP。非我方条目只报告，不动。未知归属不会猜测删除。
-finally 至多两次 root-off，并以 id=5001 复核；入口无测量、推文件、包变更、governor
-写入或进程终止路径。合同/analyzer 与已验收证据保持原字节。
+The original request drops; the host exit code does not replace remote proof. The package list, Boot, dmesg prefix is connected to the original G 4 bridge;
+belongable livedump First. base 64  Recycle, byte size/SHA Validation and metadata archiving, accurate deletion and review,
+But the reason for this is that the new report is still healthy. Non-other entries report and do not move. Unknown attribution does not guess how to delete it.
+finally twice up to root-off and reviewed by id= 5001; no measurements, push files, package changes, governor
+Writes or process termination paths. Contract/analyzer maintains original bytes of accepted evidence.
 
-host 回归覆盖 200/201（含多字节）、SDB 发送前拒绝、缺失/矛盾 RC、全部路径逐项覆盖、
-权限清单及 root 范围、身份/占用/健康停止门、降权失败、ZIP 归档及精确清理故障。
+Most returns 200/201 (with multi-bytes), SDB rejected before sending, missing/contaminated RC, full path-by-line,
+The list of privileges and scope of root, identity/occupancy/health stop, loss of rights, ZIP archive and precise clean-up of malfunctions.
 
-## 2026-09-11 受限 root 续审入口
+## 2026-09-11 restricted root re-trial entrance
 
-**执行后 STOP：不得再运行下面的板端入口。** 受限 root 进程/告警核验通过，root off
-首次成功恢复 UID=5001；2570 条包路径中五个无 RPM 归属的 GDB 目录内容/归属未闭合，
-执行器停止且未删除。后续只能 host 重放，若需继续板端处置须 PM 新裁决。
-见[结果 §11.1](../../../docs/system_level_before_after_20260908.md#111-执行结果与原文)。
+** After implementation STOP: The following plate-end entrance is not allowed to run again.** Limited root process/ alarm clearance, root off
+The first successful restoration of UID = 5001; five of the 2570 package paths without RPM belonging to GDB contents/attribution is not closed.
+Executor stops and is not deleted. Following this can only host replay and require a new PM decision to continue the plate-side disposal.
+See [Result §11.1](../../../docs/system_level_before_after_20260908.md).
 
-PM 新授权将缺 PID 1 的进程视图纳入 root 清单；前述旧入口不得重跑。
-21 格禁止重测。本次入口只用于已归档 STOP 的延期收尾：
+PM has a new mandate to add a process view of PID 1 missing to the root list; the previous entry cannot run again.
+The 21 cell is forbidden to re-diagnate. This entry is only used for the end of the archived STOP extension:
 
 ```sh
 python3 tools/runners/system_level_before_after_20260908/audit_restricted_resume_20260911.py \
@@ -198,35 +198,35 @@ python3 tools/runners/system_level_before_after_20260908/audit_restricted_resume
   --output-dir board_results/system_level_before_after_20260908/cleanup_restricted_20260911
 ```
 
-八项已成功的非 root 证据经哈希验证后复用，不再发送；未完成项先非 root 扫描，
-完整权限/不可证明完整性清单先落盘，再执行一次 root round。root 只读清单项，
-不重复已通过检查。非我方进程/连接仅 REPORT_ONLY；我方残留须精确匹配原 G4
-PID/start tick、解释器与脚本完整路径，归档及再核对后 TERM/复核。
-每条完整请求 ≤200 字节，远端 RC/DONE/FAIL 必须匹配；finally root off/UID=5001。
-没有默认提权、测量、包变更或重启；详见[报告 §11](../../../docs/system_level_before_after_20260908.md#11-2026-09-11-受限-root-续审执行前登记)。
+Eight successful non-root evidences were validated by Hashi and reproduced and not sent; the uncompleted items were not root scans, and the evidence was not used.
+The full rights/non-proven integrity list will be set aside and the root round will be executed again.
+Checked without repeating. Process/connection is only REPORT_ONLY; our residue must match the original G 4 accurately
+PID/start tick, full path of interpreter and script, archive and recheck TERM/review.
+Each complete request  ⁇  200 bytes, the remote RC/DONE/FAIL must match; technically root off/ UID= 5001.
+No default drawing, measurement, package change or restart; see [Report §11](../../../docs/system_level_before_after_20260908.md) for further details.
 
-已归档 STOP 的 host-only 复算（检查所有公开原文哈希、请求、root 范围、进程/包/健康及
-残留全表，不调用 sdb；输出仍为 STOP，不改原回执）：
+Documented host-only recalculation for STOP (check all public originals Hash, request, root range, process/package/health and
+Residual full table, no call sdb; output still STOP, no reply:
 
 ```sh
 python3 tools/runners/system_level_before_after_20260908/analyze_restricted_cleanup.py \
   data/raw/system_level_before_after_20260908/cleanup_restricted_20260911
 ```
-# PM 2026-09-11 目录处置与已验收矩阵
+# PM 2026-09-11 Directory Disposal and Receivable Matrix
 
-四目录实际非空，均按新裁决保留待查；镜像 python 保留，UID 恢复、健康核验通过。
-限定执行器 `dispose_gdb_dirs_20260911.py` 已执行一次，不应为重做证明再次运行。
-只读 host 核验：`analyze_directory_disposition.py`；已验收 18+3 原始件连接到延期收尾
-的唯一组合入口是 `compose_accepted_measurement.py`，不会修改历史 STOP 或合同。
-公共 `replay_compact.py` 从点/gst 转录重建五派生件；
-[L1](../../../docs/demo_reproduction_guide_20260901.md#l1-system-before-after)、
-[完成报告](../../../docs/system_level_before_after_20260908.md#13-已验收矩阵合成与优化效果)。
-全部 21 格禁止重跑。任何未来板端复测须另行授权和事前合同，root 不是默认行为。
-# 2026-09-11 host 合同身份校验追注
+The four directories are actually not empty and are kept pending the new decision; the mirrors are reserved, UID is restored, and health clearance is approved.
+The capper `dispose_gdb_dirs_20260911.py` has been executed once and should not be run again for the redo.
+Read host only: `analyze_directory_disposition.py`; accepted 18 + 3 originals connected to end of delay
+The only combination entry is `compose_accepted_measurement.py`, which does not modify history STOP or contract.
+Public `replay_compact.py` transfers reconstruction products from point/gst;
+[L1](../../../docs/demo_reproduction_guide_20260901.md#l1-system-before-after),
+[Complete report](../../../docs/system_level_before_after_20260908.md).
+All 21 cells are forbidden to run again. Any future end check must be authorized and pre-contracted, root not by default.
+# 2026-09-11 host contract identification checkout
 
-[`contract_refs.json`](contract_refs.json) 固定合同 commit 与 contract/analyzer 两份 SHA。
-host `sources()` 用 commit 对象读取原字节，再严格比对哈希及工作文件字节，不需要任何
-命名 tag。`0ef26e51…` 是 tag 对象，实际 commit 为 `54ee2ba8…`，不能混填。
-缺对象的浅克隆会明确失败，按诊断 `git fetch --no-tags --unshallow origin` 或获取固定
-commit 后再复算，不会 SKIP。板端 `preflight.py` 的 annotated tag/推送/600 s 门不变。
-四个非空 GDB 目录作为已知残留保留，不授权进一步删除；本修复无板端操作。
+[`contract_refs.json`](contract_refs.json) Fixed Contract Commit and contract/analyzer two SHAs.
+Most `sources()` reads the original bytes with the same object, then strictly compares the bytes of the Hashi and the working papers to any bytes that are required
+Name tag. `0ef26e51…` is a tag object, actually commit `54ee2ba8…` cannot be mixed.
+Light clones of missing objects clearly fail, diagnosed `git fetch --no-tags --unshallow origin` or secured
+commit I’ll reschedule it later. No. SKIP.on-device  `preflight.py`  annotated tag/Push/ 600  s Door’s the same..
+Four non-empty GDB directories were retained as known residuals and no further deletions were authorized; this restoration was unpaved.

@@ -120,7 +120,7 @@ required acceptance. PM withdrew the N12-05 parent PASS plus SKIPPED-child displ
 change on 2026-09-15 (WITHDRAWN-BY-PM). The entrypoint and current-proof gate retain
 v12 bytes. The pinned Base repository HTTP 404 affects new GBS build/proof creation,
 not existing proofs or published data, and no longer blocks this delivery. See the
-[decision](../../docs/demo_v13_delivery_20260915.md#4-2026-09-15-续裁决撤回显示项解除构建源阻塞).
+[decision](../../docs/demo_v13_delivery_20260915.md).
 
 ## Mandatory pre-delivery clone matrix
 
