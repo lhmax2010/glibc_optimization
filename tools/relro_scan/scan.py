@@ -183,14 +183,22 @@ def read_elf(path, tool):
     imports = set()
     unique = set()
     comment_tags = []
+    in_comment = False
     for line in output.splitlines():
+        if line.strip() == "String dump of section '.comment':":
+            in_comment = True
+            continue
+        if in_comment:
+            comment = re.match(r"^\s*\[\s*[\da-fA-F]+\]\s+(.+)$", line)
+            if comment:
+                comment_tags.append(comment[1])
+                continue
+            if line.strip() or comment_tags:
+                in_comment = False
         section = SECTION.match(line)
         if section and section[1] != "0":
             index, name, kind, addr, offset, size, flags = section.groups()
             sections.append((index, name, kind, int(addr, 16), int(offset, 16), int(size, 16), flags))
-        comment = re.match(r"^\s*\[\s*[\da-fA-F]+\]\s+(.+)$", line)
-        if comment:
-            comment_tags.append(comment[1])
         entry = SYMBOL.match(line)
         if not entry:
             continue
@@ -401,18 +409,18 @@ def account(objects, paths, files):
                 coverage["unattributed_file_vmas"] += 1
 
         # A BSS continuation must start at the file-backed segment edge and have
-        # an adjacent, attributed writable file mapping. Never split smaps fields.
+        # an adjacent attributed file mapping from the writable load. RELRO can
+        # cover that file mapping. Never split smaps fields.
         owners = defaultdict(set)
         bss_edges = set()
         for identity, instances in confirmed.items():
             key = identity[0]
             for bias, i in instances:
-                if maps[i].perms != "rw-p":
-                    continue
                 for segment in objects[key][1]:
                     start = ceil(segment.start + segment.filesz) + bias
                     end = ceil(segment.end) + bias
-                    if "W" in segment.flags and maps[i].end == start and start < end:
+                    if ("W" in segment.flags and maps[i].end == start and start < end
+                            and fit(maps[i], (floor(segment.start), ceil(segment.end)), bias)):
                         bss_edges.add((i, key, segment.start, start, end))
         for i, key, segment_start, start, end in sorted(bss_edges):
             cursor = start

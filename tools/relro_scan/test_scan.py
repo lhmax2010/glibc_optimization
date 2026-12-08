@@ -54,12 +54,21 @@ Relocation section '.rel.debug' contains 1 entry:
         self.assertIsNone(effort)
         self.assertEqual(relro_payload(sections[1:2], relro)[2], 0x200)
 
-    def test_readelf_hex_symbol_size(self):
+    def test_readelf_hex_symbol_size_and_comment_scope(self):
         readelf = """
   LOAD      0x002000 0x00003000 0x00003000 0x01000 0x01000 RW 0x1000
   GNU_RELRO 0x002000 0x00003000 0x00003000 0x01000 0x01000 R  0x1
   [ 7] .data.rel.ro PROGBITS 00003000 002000 000020 00 WA 0 0 4
   4: 00003000 0x186a0 OBJECT GLOBAL DEFAULT 7 _ZTV1X
+  [ 8] .gnu.prelink_undo PROGBITS 00000000 003000 000020 00      0 0 4
+  [ 9] .gnu.conflict PROGBITS 00003100 002100 000010 00 A 0 0 4
+ 0x6ffffdf5 (GNU_PRELINKED) 2026-01-01T00:00:00
+
+String dump of section '.comment':
+  [     0]  GCC fixture
+
+String dump of section '.different':
+  [     0]  Other fixture
 """
         header = bytearray(20)
         header[:6] = b"\x7fELF\x01\x01"
@@ -72,10 +81,12 @@ Relocation section '.rel.debug' contains 1 entry:
             with patch("tools.relro_scan.scan.subprocess.run", return_value=SimpleNamespace(stdout=readelf)):
                 layout, _, _ = read_elf(elf, "readelf")
         self.assertEqual(layout["data_rel_ro_composition_B"]["vtable"], 32)
+        self.assertEqual(layout["comment_tags"], ["GCC fixture"])
+        self.assertEqual(layout["prelink_markers"], [".gnu.conflict", ".gnu.prelink_undo", "GNU_PRELINKED"])
 
 
 class SnapshotTests(unittest.TestCase):
-    def scan(self, tail, before=(), writable_perms="rw-p", expect_partial=None):
+    def scan(self, tail, before=(), writable_perms="rw-p", expect_partial=None, relro_end=0x5000):
         data = [*before,
             ("10000-12000 r-xp 00000000 00:01 1 /lib/test.so", 8, 0, 0),
             ("13000-15000 r--p 00002000 00:01 1 /lib/test.so", 8, 4, 4),
@@ -91,7 +102,7 @@ class SnapshotTests(unittest.TestCase):
         layout = {"relro": {"section_bytes_to_drop_protected_page": 32}, "rw": []}
         objects = {key: (layout, [Segment("LOAD", 0, 0, 0x2000, 0x2000, "RE"),
                                   Segment("LOAD", 0x2000, 0x3000, 0x3000, 0x4000, "RW")],
-                         (0x3000, 0x5000))}
+                         (0x3000, relro_end))}
         fixture = Path(__file__).resolve().parents[2] / "temp"
         fixture.mkdir(exist_ok=True)
         with tempfile.TemporaryDirectory(dir=fixture) as directory:
@@ -149,6 +160,15 @@ class SnapshotTests(unittest.TestCase):
         result, coverage = self.scan([], writable_perms="r--p")
         self.assertEqual(coverage["unattributed_file_vmas"], 1)
         self.assertEqual(result["unattributed_kib"]["Private_Dirty"], 4)
+
+    def test_writable_load_with_relro_through_file_edge_owns_bss(self):
+        result, coverage = self.scan(
+            [("16000-17000 rw-p 00000000 00:00 0", 4, 4, 0)],
+            writable_perms="r--p", expect_partial=False, relro_end=0x6000,
+        )
+        self.assertEqual(coverage["attributed_RELRO_vmas"], 2)
+        self.assertEqual(coverage["attributed_RW_vmas"], 1)
+        self.assertEqual(result["RW"]["Private_Dirty"], 4)
 
 
 if __name__ == "__main__":

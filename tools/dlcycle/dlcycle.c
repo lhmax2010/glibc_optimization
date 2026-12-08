@@ -246,6 +246,7 @@ static int usage(const char *name)
 {
     fprintf(stderr, "usage: %s -x fresh-xml-dir [-n cycles] [-w warmup] "
             "[-l smaps_B] [-b footprint_B] [-S smaps_B_per_cycle] [-B footprint_B_per_cycle] "
+            "[-U in_use_net_B] [-V in_use_B_per_cycle] "
             "[-c control_file] [-r reason] [-s int_symbol] [-d] [-g] [-p] [-L] [-t] [-e] [-T] [-N] "
             "expected-to-unload|intended-resident|unknown target\n"
             "       %s -x fresh-xml-dir [-n cycles] [-w warmup] -A [-J control_id] unknown\n", name, name);
@@ -292,9 +293,9 @@ static bool read_control(const char *path, char *id, unsigned comparisons, struc
             break;
         }
         unsigned i = 0;
-        while (i <= FOOTPRINT && strcmp(metric_names[i], metric))
+        while (i <= UORD && strcmp(metric_names[i], metric))
             ++i;
-        if (i > FOOTPRINT || (seen & (1u << i))) {
+        if (i > UORD || (seen & (1u << i))) {
             valid = false;
             break;
         }
@@ -302,7 +303,8 @@ static bool read_control(const char *path, char *id, unsigned comparisons, struc
         budgets[i] = entry;
         seen |= 1u << i;
     }
-    valid = valid && !ferror(stream) && seen == (1u << (FOOTPRINT + 1)) - 1;
+    const unsigned required = (1u << (FOOTPRINT + 1)) - 1;
+    valid = valid && !ferror(stream) && (seen & required) == required;
     fclose(stream);
     return valid;
 }
@@ -337,12 +339,13 @@ int main(int argc, char **argv)
 {
     const char *directory = NULL, *reason = NULL, *symbol = NULL, *control = NULL, *make_control = NULL;
     uint64_t cycles = 100, warmup = 5, smaps_limit = 0, alloc_limit = 0;
-    double smaps_slope = -1, alloc_slope = -1;
-    bool has_smaps_limit = false, has_alloc_limit = false;
+    uint64_t in_use_limit = 0;
+    double smaps_slope = -1, alloc_slope = -1, in_use_slope = -1;
+    bool has_smaps_limit = false, has_alloc_limit = false, has_in_use_limit = false;
     bool duplicate = false, use_worker = false, trim = false;
     bool reopen_after_join = false, bare = false, sampling = false;
     int flags = RTLD_NOW | RTLD_LOCAL, option;
-    while ((option = getopt(argc, argv, "x:n:w:l:b:S:B:c:J:r:s:dgpLteTNA")) != -1) {
+    while ((option = getopt(argc, argv, "x:n:w:l:b:S:B:U:V:c:J:r:s:dgpLteTNA")) != -1) {
         switch (option) {
         case 'x': directory = optarg; break;
         case 'n': if (!number(optarg, &cycles)) return usage(argv[0]); break;
@@ -355,6 +358,10 @@ int main(int argc, char **argv)
                   break;
         case 'S': if (!slope_limit(optarg, &smaps_slope)) return usage(argv[0]); break;
         case 'B': if (!slope_limit(optarg, &alloc_slope)) return usage(argv[0]); break;
+        case 'U': has_in_use_limit = number(optarg, &in_use_limit);
+                  if (!has_in_use_limit) return usage(argv[0]);
+                  break;
+        case 'V': if (!slope_limit(optarg, &in_use_slope)) return usage(argv[0]); break;
         case 'c': control = optarg; break;
         case 'J': make_control = optarg; break;
         case 'r': reason = optarg; break;
@@ -401,10 +408,8 @@ int main(int argc, char **argv)
         return 2;
     }
 #endif
-    unsigned first = (unsigned) warmup;
-    if (intent == RESIDENT && first == 0)
-        first = 1;
-    struct budget budgets[FOOTPRINT + 1] = {0};
+    unsigned first = intent == RESIDENT ? 1 : (unsigned) warmup;
+    struct budget budgets[UORD + 1] = {0};
     char control_id[64] = "";
 
     struct utsname identity;
@@ -422,6 +427,10 @@ int main(int argc, char **argv)
             budgets[i] = (struct budget) {smaps_limit, smaps_limit, smaps_slope >= 0 ? smaps_slope : smaps_limit};
         budgets[FOOTPRINT] = (struct budget) {alloc_limit, alloc_limit, alloc_slope >= 0 ? alloc_slope : alloc_limit};
     }
+    if (has_in_use_limit)
+        budgets[UORD].net = in_use_limit;
+    if (in_use_slope >= 0)
+        budgets[UORD].slope = in_use_slope;
     char target[PATH_MAX] = "";
     const char *request = sampling ? "" : argv[optind + 1];
     if (!sampling) {
@@ -596,9 +605,10 @@ int main(int argc, char **argv)
         double slope = series_slope(series[i], comparisons);
         fprintf(stderr, "%s max_step_B=%" PRIu64 " net_B=%s%" PRIu64 " slope_B_per_cycle=%.9g\n",
                 metric_names[i], series[i].max_step, growth ? "" : "-", net, slope);
-        if (i <= FOOTPRINT) {
+        if (i <= UORD) {
             struct budget budget = budgets[i];
-            if (series[i].max_step > budget.step || (growth && net > budget.net) || slope > budget.slope)
+            if ((i != UORD && series[i].max_step > budget.step) ||
+                (growth && net > budget.net) || slope > budget.slope)
                 memory_ok = false;
             if (make_control && operational && comparisons)
                 fprintf(stderr, "control-v1\t%s\t%u\t%s\t%" PRIu64 "\t%" PRIu64 "\t%.17g\n",

@@ -13,7 +13,7 @@ The plug-in or module class covers recognized plug-in, module, engine, converter
 
 ## Compiler and linker comments
 
-Retained copies support .comment inspection for 76 of the 270 archived NODELETE objects and 2 of the eight GNU unique objects. Rows with unavailable copies preserve the Task 2 flags and symbol counts. The comparison below uses the parsed subset and includes supplemental DSOs. The most common GCC and Clang tag pair appears on 77 inspected NODELETE objects and 1,119 other objects. The tags do not identify the linker invocation or establish why it emitted NODELETE.
+Retained copies support .comment inspection for 76 of the 270 archived NODELETE objects and 2 of the eight GNU unique objects. Rows with unavailable copies preserve the Task 2 flags and symbol counts. The comparison below uses the parsed subset and includes supplemental DSOs. The most common GCC and Clang tag pair appears on 77 inspected NODELETE objects and 1,119 other objects. The inspected NODELETE denominator is 78, including two supplemental objects outside the 270 Task 2 rows. The tags do not identify the linker invocation or establish why it emitted NODELETE.
 
 | Comment tags | NODELETE | Other |
 | --- | --- | --- |
@@ -25,7 +25,7 @@ Retained copies support .comment inspection for 76 of the 270 archived NODELETE 
 | GCC 14.2.0, LLD 22.1.8, clang 22.1.8 | 0 | 3 |
 | GCC 14.2.0, clang 22.1.8 | 77 | 1119 |
 | GCC 9.2.0 | 0 | 2 |
-| Other tag | 0 | 1 |
+| No comment tag | 0 | 1 |
 | clang 22.1.8 | 0 | 1 |
 
 ## Largest NODELETE files
@@ -91,6 +91,22 @@ These mapped aliases carry NODELETE or GNU unique and have no incoming NEEDED ob
 | L2594 | Plugin or module | NODELETE | 1 |
 | L2595 | Plugin or module | NODELETE | 1 |
 | L2596 | Plugin or module | NODELETE | 1 |
+| L2605 | Plugin or module | NODELETE | 1 |
+| L2613 | Plugin or module | NODELETE | 1 |
+| L2615 | Plugin or module | NODELETE | 1 |
+| L2618 | Plugin or module | NODELETE | 1 |
+| L2621 | Plugin or module | NODELETE | 1 |
+| L2625 | Plugin or module | NODELETE | 1 |
+| L2627 | Plugin or module | NODELETE | 1 |
+| L2628 | Plugin or module | NODELETE | 1 |
+| L2629 | Plugin or module | NODELETE | 1 |
+| L2634 | Plugin or module | NODELETE | 1 |
+| L2155 | Ordinary library | NODELETE | 28 |
+| L923 | Ordinary library | NODELETE | 2 |
+| L1490 | Ordinary library | NODELETE | 1 |
+| L1596 | Ordinary library | NODELETE | 1 |
+| L2032 | Ordinary library | GNU unique | 1 |
+| L2222 | Ordinary library | NODELETE | 1 |
 
 ## Full census
 

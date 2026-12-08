@@ -13,7 +13,15 @@ shift 5
 case "$parent" in /*) ;; *) exit 2 ;; esac
 case "$output" in /*) ;; *) exit 2 ;; esac
 case "$harness" in /*) ;; *) exit 2 ;; esac
-case "$module" in /*) ;; *) exit 2 ;; esac
+bare=0
+for arg do
+    [ "$arg" != "-N" ] || bare=1
+done
+case "$module" in
+    /*) test "$bare" -eq 0 ;;
+    ""|*/*) exit 2 ;;
+    *) test "$bare" -eq 1 ;;
+esac
 test "$(uname -m)" = armv7l
 umask 077
 mkdir "$output"
