@@ -165,18 +165,18 @@ The table below shows the proportion of the head, which follows the following ta
 
 |RSS ranking| PID | comm | RSS kB |Exe/Papa Tsop| systemd unit | heap+arena kB |Percentage of the total|approximate|
 |---:|---:|---|---:|---|---|---:|---:|---:|
-| 1 | 2556 | `AppProcB` | 99,116 |`/usr/bin/ServiceH`; father launchpadpol|None, `init.scope`| 14,872 | 44.5% | 17 |
-| 2 | 562 | `AppProcD` | 90,656 |`/usr/bin/ServiceI`; father launchpadpol|None, `init.scope`| 10,080 | 28.4% | 13 |
-| 3 | 572 | `ServiceE` | 73,372 |`/usr/bin/wrt`; father launchpadpol|None, `init.scope`| 7,912 | 40.6% | 11 |
-| 4 | 3772 | `AppProcA` | 44,588 |`/usr/bin/ServiceH`; father launchpadpol|None, `init.scope`| 4,960 | 37.3% | 12 |
-| 5 | 265 | `enlightenment` | 42,184 |exe self; father PID 1|None, `init.scope`| 2,936 | 20.4% | 6 |
-| 6 | 1048 | `ServiceD` | 38,328 |app ELF; father of launchpad pool|None, `init.scope`| 1,948 | 25.5% | 5 |
-| 7 | 4042 | `ServiceH` | 35,076 |`/usr/bin/ServiceH`; father launchpadpol|None, `init.scope`| 3,412 | 31.2% | 11 |
-| 8 | 1595 | `ServiceF` | 33,200 |`/usr/bin/issue_report_agent`; father PID 1| `issue_report_agent.service` | 996 | 14.9% | 4 |
-| 9 | 669 | `ServiceC` | 29,552 |`/usr/bin/ServiceC`; father PID 1| `ServiceG.service` | 1,072 | 15.7% | 5 |
-| 10 | 613 | `ServiceL` | 27,964 |app ELF; father of launchpad pool|None, `init.scope`| 964 | 23.7% | 1 |
+| 1 | 2556 | `AppProcB` | 99,116 |`ServiceH`; father preloading launcher pool|None, `init.scope`| 14,872 | 44.5% | 17 |
+| 2 | 562 | `AppProcD` | 90,656 |`ServiceI`; father preloading launcher pool|None, `init.scope`| 10,080 | 28.4% | 13 |
+| 3 | 572 | `ServiceE` | 73,372 |`ServiceE`; father preloading launcher pool|None, `init.scope`| 7,912 | 40.6% | 11 |
+| 4 | 3772 | `AppProcA` | 44,588 |`ServiceH`; father preloading launcher pool|None, `init.scope`| 4,960 | 37.3% | 12 |
+| 5 | 265 | `ServiceDisplay` | 42,184 |exe self; father PID 1|None, `init.scope`| 2,936 | 20.4% | 6 |
+| 6 | 1048 | `ServiceD` | 38,328 |app ELF; father of preloading launcher pool|None, `init.scope`| 1,948 | 25.5% | 5 |
+| 7 | 4042 | `ServiceH` | 35,076 |`ServiceH`; father preloading launcher pool|None, `init.scope`| 3,412 | 31.2% | 11 |
+| 8 | 1595 | `ServiceF` | 33,200 |`ServiceF`; father PID 1| `ServiceF.service` | 996 | 14.9% | 4 |
+| 9 | 669 | `ServiceC` | 29,552 |`ServiceC`; father PID 1| `ServiceG.service` | 1,072 | 15.7% | 5 |
+| 10 | 613 | `ServiceL` | 27,964 |app ELF; father of preloading launcher pool|None, `init.scope`| 964 | 23.7% | 1 |
 
-The current `exe` of these launchpad descendants, unlike the father process `/usr/bin/ServiceJ`, does not support “pure fork-without-exec”**; they are launchpad expansion without per-app system unit. Only `issue_report_agent.service` and `ServiceG.service` can be injected into the environment independently from Top-10.
+The current `exe` of these preloading launcher descendants, unlike the father process `ServiceJ`, does not support “pure fork-without-exec”**; they are preloading launcher expansion without per-app system unit. Only `ServiceF.service` and `ServiceG.service` can be injected into the environment independently from Top-10.
 
 Additional original service is of the same calibre: `ServiceV` 33.0 % (928 kB, arena 6), `pulseaudio` 29.6 % (356 kB, arena 3), `ServiceR` 22.8 % (284 kB, arena 6). Full sorting: `product_board/C_glibc_heap_ratios.tsv`; original smaps: `product_board/final_pull/tv_recon3_product_board/C/smaps_retry/`.
 
@@ -184,7 +184,7 @@ Additional original service is of the same calibre: `ServiceV` 33.0 % (928 kB, a
 
 | unit | MainPID | Restart | StartLimit | Watchdog |
 |---|---:|---|---|---|
-| `issue_report_agent.service` | 1595 | `always` | 5 / 10s | 0 |
+| `ServiceF.service` | 1595 | `always` | 5 / 10s | 0 |
 | `ServiceG.service` | 669 | `on-failure` | 5 / 10s | 0 |
 | `ac.service` | 654 | `on-failure` | 5 / 10s | 0 |
 | `pulseaudio.service` | 1309 | `always` | 5 / 10s | 0 |
@@ -227,7 +227,7 @@ PG 1 clearly inconsistent items are products release, CPU flags, Build ID, libc/
 |glibc Optimization level|TV =GCC `-O2`; RPI 4 = GCC `-O2`; workspace baseline = GCC `-O2`|
 |UEP Executable Path|The board has been signed ELF to be executed at `/root`; it has been rejected at `/tmp`, `/opt/usr/home`. External/resigned alloc_bench is not tested and cannot be determined|
 |PSI Available Window|This time 30 % and 40 % have non-zero PSI and no new LMK matches|
-|Top Target Env|Top-10, 2 has independent systemd unit; 7 is launchpad and has no per-app unit; `enlightenment` is located in `init.scope`|
+|Top Target Env|Top-10, 2 has independent systemd unit; 7 is preloading launcher and has no per-app unit; `ServiceDisplay` is located in `init.scope`|
 |Extra injection into the original unit| `ac.service`, `pulseaudio.service`, `ServiceR.service` |
 |glibc stacking top three| `AppProcB` 44.5%, `ServiceE` 40.6%, `AppProcA` 37.3% |
 |Drop-in Droppoint|`/etc` succeeded in writing probes; `/run` did not write probes|

@@ -2,7 +2,7 @@
 
 # Tizen glibc Memory Optimization — Design Proposal v1
 
-- Status: DRAFT — pending heterogeneous multi-independent reviews
+- Status: DRAFT — pending heterogeneous multi-independent reviewer
 - Target: Tizen TV, armv7l (primary, 32-bit) and aarch64
 - Audited baseline: glibc 2.40, branch `tizen_base`, commit `8f08a7e30396822a8d969d357822a6ffd56b43fb` (`platform/upstream/glibc`)
 - Provenance: proposals drafted by independent reviewer, source-audited by independent reviewer against the Tizen tree, mechanical claims independently re-verified by independent reviewer against upstream `glibc-2.40`. Evidence anchors are file:line in this tree.

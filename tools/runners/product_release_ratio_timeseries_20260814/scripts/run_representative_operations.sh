@@ -1,7 +1,7 @@
 #!/bin/sh
 set -u
 
-sock=/tmp/product_board_mux_independent reviewer_0814_a
+sock=/tmp/product_board_mux_review_0814_a
 host='root@<PRODUCT_BOARD_IP>'
 log='<WORKSPACE>/board_results/product_release_ratio_timeseries_20260814/raw/operations.log'
 
