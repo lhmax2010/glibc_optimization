@@ -17,7 +17,7 @@ SECTION = re.compile(
     r"^\s*\[\s*(\d+)\]\s+(\S+)\s+(\S+)\s+([\da-fA-F]+)\s+"
     r"([\da-fA-F]+)\s+([\da-fA-F]+)\s+[\da-fA-F]+\s+(\S+)"
 )
-SYMBOL = re.compile(r"^\s*\d+:\s+([\da-fA-F]+)\s+(\d+)\s+(\S+)\s+(\S+)\s+\S+\s+(\S+)\s+(\S+)")
+SYMBOL = re.compile(r"^\s*\d+:\s+([\da-fA-F]+)\s+(\d+|0[xX][\da-fA-F]+)\s+(\S+)\s+(\S+)\s+\S+\s+(\S+)\s+(\S+)")
 MAPPING = re.compile(
     r"^([\da-f]+)-([\da-f]+) (\S+) ([\da-f]+) (\S+) (\d+)\s*(.*)$"
 )
@@ -66,7 +66,7 @@ def program_headers(output):
             yield Segment(cells[0], off, start, filesz, memsz, "".join(cells[6:-1]))
 
 
-def relocation_counts(output, allocated_sections):
+def relocation_types(output, allocated_sections):
     counts = Counter()
     kind = None
     for line in output.splitlines():
@@ -79,21 +79,54 @@ def relocation_counts(output, allocated_sections):
         cells = line.split()
         if not kind or not cells or not re.fullmatch(r"[\da-fA-F]{8,16}", cells[0]):
             continue
-        if kind == "relr" or (len(cells) >= 3 and cells[2].startswith("R_ARM_")):
-            counts[int(cells[0], 16)] += 1
+        if kind == "relr":
+            counts[int(cells[0], 16), "R_ARM_RELATIVE"] += 1
+        elif len(cells) >= 3 and cells[2].startswith("R_ARM_"):
+            counts[int(cells[0], 16), cells[2]] += 1
     return counts
 
 
-def section_composition(sections, symbols, relocations):
+def relocation_counts(output, allocated_sections):
+    counts = Counter()
+    for (address, _), count in relocation_types(output, allocated_sections).items():
+        counts[address] += count
+    return counts
+
+
+def clipped_sections(sections, start, end):
+    for index, name, kind, address, offset, size, flags in sections:
+        left, right = max(start, address), min(end, address + size)
+        if "A" in flags and left < right:
+            yield index, name, kind, left, offset + left - address, right - left, flags
+
+
+def relro_payload(sections, segment):
+    clipped = list(clipped_sections(sections, segment.start, segment.end))
+    sizes = {index: size for index, _, _, _, _, size, _ in sections}
+    payload = Counter()
+    for _, name, _, _, _, size, _ in clipped:
+        payload[name] += size
+    last = floor(segment.end)
+    straddled = any(size != sizes[index] for index, _, _, _, _, size, _ in clipped)
+    end = max((start + size for _, _, _, start, _, size, _ in clipped), default=None)
+    effort = None
+    if not straddled and end is not None and last > floor(segment.start):
+        effort = max(0, end - (last - PAGE))
+    return dict(payload), end, effort
+
+
+def section_composition(sections, symbols, relocations, *, data_rel_ro_only=True, other_objects=False):
     totals = Counter({"vtable": 0, "typeinfo": 0, "other_pointer_tables": 0, "unattributed": 0})
+    if other_objects:
+        totals["other_symbol_data"] = 0
     aligned_relocations = sorted(address for address in relocations if address % 4 == 0)
     for index, name, _, start, _, size, _ in sections:
-        if not (name == ".data.rel.ro" or name.startswith(".data.rel.ro.")) or not size:
+        if not size or (data_rel_ro_only and not (name == ".data.rel.ro" or name.startswith(".data.rel.ro."))):
             continue
         end = start + size
         ranges = []
         for address, extent, kind, _, section, symbol in symbols:
-            if section != index or not extent or not start <= address < end:
+            if section != index or not extent or address >= end or address + extent <= start:
                 continue
             symbol_end = min(address + extent, end)
             if symbol.startswith("_ZTV"):
@@ -101,12 +134,16 @@ def section_composition(sections, symbols, relocations):
             elif symbol.startswith("_ZTI"):
                 category = "typeinfo"
             else:
-                after = bisect_left(aligned_relocations, address)
-                if (kind != "OBJECT" or after == len(aligned_relocations)
-                        or aligned_relocations[after] >= symbol_end):
+                if kind != "OBJECT":
                     continue
-                category = "other_pointer_tables"
-            ranges.append((address, symbol_end, category))
+                after = bisect_left(aligned_relocations, max(address, start))
+                if after < len(aligned_relocations) and aligned_relocations[after] < symbol_end:
+                    category = "other_pointer_tables"
+                elif other_objects:
+                    category = "other_symbol_data"
+                else:
+                    continue
+            ranges.append((max(start, address), symbol_end, category))
         # Partition alias/overlap intervals once, preferring explicit ABI names.
         edges = sorted({start, end} | {point for left, right, _ in ranges for point in (left, right)})
         events = defaultdict(Counter)
@@ -116,7 +153,8 @@ def section_composition(sections, symbols, relocations):
         active = Counter()
         for left, right in zip(edges, edges[1:]):
             active.update(events[left])
-            category = next((k for k in ("vtable", "typeinfo", "other_pointer_tables") if active[k] > 0),
+            category = next((k for k in ("vtable", "typeinfo", "other_pointer_tables", "other_symbol_data")
+                             if active[k] > 0),
                             "unattributed")
             totals[category] += right - left
     return dict(totals)
@@ -130,7 +168,7 @@ def read_elf(path, tool):
     byteorder = "little" if header[5] == 1 else "big"
     if int.from_bytes(header[18:20], byteorder) != 40 or int.from_bytes(header[16:18], byteorder) != 3:
         return None
-    result = subprocess.run([tool, "-W", "-l", "-S", "-s", "-r", "-d", str(path)],
+    result = subprocess.run([tool, "-W", "-l", "-S", "-s", "-r", "-d", "-p", ".comment", str(path)],
                             text=True, encoding="utf-8", errors="replace", capture_output=True,
                             env={**os.environ, "LC_ALL": "C"}, check=True)
     output = result.stdout
@@ -144,11 +182,15 @@ def read_elf(path, tool):
     symbols = set()
     imports = set()
     unique = set()
+    comment_tags = []
     for line in output.splitlines():
         section = SECTION.match(line)
         if section and section[1] != "0":
             index, name, kind, addr, offset, size, flags = section.groups()
             sections.append((index, name, kind, int(addr, 16), int(offset, 16), int(size, 16), flags))
+        comment = re.match(r"^\s*\[\s*[\da-fA-F]+\]\s+(.+)$", line)
+        if comment:
+            comment_tags.append(comment[1])
         entry = SYMBOL.match(line)
         if not entry:
             continue
@@ -159,23 +201,34 @@ def read_elf(path, tool):
             unique.add((address, bare))
         if index == "UND" and bare in {"malloc_trim", "mallopt", "malloc_info"}:
             imports.add(bare)
-        symbols.add((address, int(size), kind, bind, index, bare))
-    relocations = relocation_counts(output, {name for _, name, _, _, _, _, flags in sections if "A" in flags})
+        symbols.add((address, int(size, 16 if size.lower().startswith("0x") else 10),
+                     kind, bind, index, bare))
+    by_type = relocation_types(output, {name for _, name, _, _, _, _, flags in sections if "A" in flags})
+    relocations = Counter()
+    for (address, _), count in by_type.items():
+        relocations[address] += count
     per_page = Counter()
     for address, count in relocations.items():
         per_page[hex(floor(address))] += count
 
     relro_shape = None
     protected = None
+    composition = {}
+    relro_types = Counter()
     if relro:
         end = floor(relro.end)
         start = floor(relro.start)
         protected = (start, end)
-        payload = {name: size for _, name, _, addr, _, size, flags in sections
-                   if "A" in flags and size and relro.start <= addr and addr + size <= relro.end}
-        content_end = max((addr + size for _, _, _, addr, _, size, flags in sections
-                           if "A" in flags and size and relro.start <= addr and addr + size <= relro.end),
-                          default=None)
+        payload, content_end, effort = relro_payload(sections, relro)
+        clipped = list(clipped_sections(sections, relro.start, relro.end))
+        data_sections = [s for s in clipped if s[1] == ".data.rel.ro" or s[1].startswith(".data.rel.ro.")]
+        other_sections = [s for s in clipped if s not in data_sections]
+        for name, group in (("data_rel_ro", data_sections), ("other", other_sections)):
+            composition[name] = section_composition(
+                group, symbols, relocations, data_rel_ro_only=False, other_objects=True)
+        for (address, kind), count in by_type.items():
+            if relro.start <= address < relro.end:
+                relro_types[kind] += count
         relro_shape = page_shape(relro.start, relro.memsz)
         relro_shape.update(
             file_size_B=relro.filesz,
@@ -183,15 +236,22 @@ def read_elf(path, tool):
             section_end=content_end,
             section_payload_B=sum(payload.values()),
             section_sizes_B=payload,
-            section_bytes_to_drop_protected_page=(
-                max(0, content_end - (end - PAGE)) if content_end is not None and end > start else None
-            ),
+            section_bytes_to_drop_protected_page=effort,
         )
+    prelink = {name for _, name, *_ in sections if name in {".gnu.prelink_undo", ".gnu.conflict"}}
+    prelink.update(re.findall(r"\((GNU_PRELINKED|GNU_CONFLICT|GNU_LIBLIST)\)", output))
     detail = {
         "relro": relro_shape,
         "rw": [page_shape(segment.start, segment.memsz) | {"file_size_B": segment.filesz}
                for segment in rw],
         "relocations_per_page": dict(per_page),
+        "relro_relocation_types": dict(relro_types),
+        "relro_composition_B": composition,
+        "preferred_load_address": min(floor(segment.start) for segment in loads if segment.memsz),
+        "prelink_markers": sorted(prelink),
+        "needed": re.findall(r"\(NEEDED\).*\[([^]]+)\]", output),
+        "soname": next(iter(re.findall(r"\(SONAME\).*\[([^]]+)\]", output)), None),
+        "comment_tags": comment_tags,
         "data_rel_ro_B": sum(size for _, name, _, _, _, size, _ in sections
                              if name == ".data.rel.ro" or name.startswith(".data.rel.ro.")),
         "dynamic_B": sum(size for _, name, _, _, _, size, _ in sections if name == ".dynamic"),
@@ -246,14 +306,31 @@ def fit(vma, interval, bias):
     return interval[0] + bias <= vma.start < vma.end <= interval[1] + bias
 
 
+def intersects(vma, interval, bias):
+    return vma.start < interval[1] + bias and interval[0] + bias < vma.end
+
+
+def footprint_totals(stats):
+    totals = Counter()
+    for label in ("RELRO", "RW"):
+        for field in ("Private_Dirty", "Swap", "Pss"):
+            totals[f"{label}_{field}_KiB"] = sum(row[label][field] for row in stats)
+    for field in ("Private_Dirty", "Swap", "Pss"):
+        totals[f"RELRO_plus_RW_{field}_KiB"] = sum(totals[f"{s}_{field}_KiB"] for s in ("RELRO", "RW"))
+    return totals
+
+
 def account(objects, paths, files):
     stats = defaultdict(lambda: {
         "pids": set(),
         "RELRO": Counter(),
         "RW": Counter(),
         "unattributed_kib": Counter(),
+        "unattributed_vmas": 0,
         "rw_tail": defaultdict(Counter),
         "partial_vmas": 0,
+        "bss_coverage": Counter(),
+        "load_bias_by_pid": defaultdict(set),
     })
     coverage = Counter()
     for file in files:
@@ -284,6 +361,12 @@ def account(objects, paths, files):
             key = identity[0]
             _, loads, relro = objects[key]
             candidates = set(segment_biases(vma, loads))
+            support = possible[identity]
+            choices = candidates or support.keys()
+            best = max((support[bias] for bias in choices), default=0)
+            winners = {bias for bias in choices if support[bias] == best}
+            if candidates and len(winners) == 1 and best == max(support.values()):
+                stats[key]["load_bias_by_pid"][pid].update(winners)
             writable = [segment for segment in loads if "W" in segment.flags]
             labels = defaultdict(set)
             for bias in candidates:
@@ -296,8 +379,6 @@ def account(objects, paths, files):
                     labels["RW"].add(bias)
             if len(labels) == 1:
                 label, biases = next(iter(labels.items()))
-                best = max(possible[identity][bias] for bias in candidates)
-                winners = {bias for bias in candidates if possible[identity][bias] == best}
                 if len(winners) == 1 and winners <= biases:
                     bias = next(iter(winners))
                     confirmed[identity].add((bias, i))
@@ -309,26 +390,48 @@ def account(objects, paths, files):
                                 count_tail(stats[key]["rw_tail"][segment.start], vma,
                                            ceil(segment.end) + bias)
                     continue
-            if vma.perms.startswith(("r--", "rw")):
+            ranges = [(floor(s.start), ceil(s.end)) for s in writable if s.memsz]
+            if relro and relro[0] < relro[1]:
+                ranges.append(relro)
+            if vma.perms in ("r--p", "rw-p") and any(
+                intersects(vma, region, bias) for bias in winners for region in ranges
+            ):
                 stats[key]["unattributed_kib"].update(vma.fields)
+                stats[key]["unattributed_vmas"] += 1
                 coverage["unattributed_file_vmas"] += 1
 
         # A BSS continuation must start at the file-backed segment edge and have
         # an adjacent, attributed writable file mapping. Never split smaps fields.
         owners = defaultdict(set)
+        bss_edges = set()
         for identity, instances in confirmed.items():
             key = identity[0]
             for bias, i in instances:
-                if i + 1 >= len(maps) or maps[i].perms != "rw-p":
-                    continue
-                anon = maps[i + 1]
-                if anon.inode or anon.path or anon.perms != "rw-p":
+                if maps[i].perms != "rw-p":
                     continue
                 for segment in objects[key][1]:
                     start = ceil(segment.start + segment.filesz) + bias
                     end = ceil(segment.end) + bias
-                    if "W" in segment.flags and maps[i].end == anon.start == start and anon.end <= end:
-                        owners[i + 1].add((key, segment.start, end))
+                    if "W" in segment.flags and maps[i].end == start and start < end:
+                        bss_edges.add((i, key, segment.start, start, end))
+        for i, key, segment_start, start, end in sorted(bss_edges):
+            cursor = start
+            for j in range(i + 1, len(maps)):
+                anon = maps[j]
+                if anon.start != cursor or anon.inode or anon.path or anon.perms != "rw-p":
+                    break
+                if anon.end > end:
+                    coverage["merged_bss_continuations"] += 1
+                    stats[key]["bss_coverage"]["merged"] += 1
+                    cursor = end
+                    break
+                owners[j].add((key, segment_start, end))
+                cursor = anon.end
+                if cursor == end:
+                    break
+            if cursor < end:
+                coverage["omitted_bss_continuations"] += 1
+                stats[key]["bss_coverage"]["omitted"] += 1
         for i, candidates in owners.items():
             if len(candidates) == 1:
                 [(key, segment_start, end)] = candidates
@@ -336,6 +439,8 @@ def account(objects, paths, files):
                 count_tail(stats[key]["rw_tail"][segment_start], maps[i], end)
             else:
                 coverage["ambiguous_anon_vmas"] += 1
+                for key in {owner[0] for owner in candidates}:
+                    stats[key]["bss_coverage"]["ambiguous"] += 1
     return stats, coverage
 
 
@@ -412,7 +517,6 @@ def main():
     rows = []
     ranked = []
     ranked_rw = []
-    totals = Counter()
     for key, (layout, _, _) in sorted(objects.items()):
         sample = stats[key]
         tail = sample["RELRO"]["tail_dirty_pages_max"]
@@ -429,10 +533,6 @@ def main():
                 ranked_rw.append({"path": key, "segment_start": segment["start"],
                                   "boundary_bytes": effort, "resident_pages_min": tail["tail_dirty_pages_min"],
                                   "resident_pages_max": possible, "bytes_per_candidate_page": effort / possible})
-        if coverage["attributed_RELRO_vmas"] or coverage["attributed_RW_vmas"]:
-            for segment in ("RELRO", "RW"):
-                for field in ("Private_Dirty", "Swap", "Rss"):
-                    totals[f"{segment}_{field}_KiB"] += sample[segment][field]
         rows.append({"path": key, **layout, "snapshot": {
             "processes": len(sample["pids"]),
             "process_ids": sorted(sample["pids"]),
@@ -440,18 +540,23 @@ def main():
             "RW_KiB": dict(sample["RW"]),
             "unattributed_file_KiB": dict(sample["unattributed_kib"]),
             "incomplete_vmas": sample["partial_vmas"],
+            "bss_coverage": dict(sample["bss_coverage"]),
+            "partial_coverage": bool(sample["partial_vmas"] or sample["bss_coverage"] or sample["unattributed_vmas"]),
+            "load_bias_by_pid": {pid: sorted(values) for pid, values in sample["load_bias_by_pid"].items()},
         } if coverage["readable_nonempty_smaps"] else None})
     for ranking in (ranked, ranked_rw):
         ranking.sort(key=lambda row: (row["bytes_per_candidate_page"], -row["resident_pages_min"],
                                       -row["resident_pages_max"], row["path"]))
-    if totals:
-        totals["RELRO_plus_RW_Private_Dirty_KiB"] = (
-            totals["RELRO_Private_Dirty_KiB"] + totals["RW_Private_Dirty_KiB"]
-        )
+    totals = footprint_totals(list(stats.values())) if (
+        coverage["attributed_RELRO_vmas"] or coverage["attributed_RW_vmas"]
+    ) else None
+    partial = any(coverage[field] for field in ("merged_bss_continuations", "omitted_bss_continuations",
+                  "ambiguous_anon_vmas", "incomplete_attributable_vmas", "unattributed_file_vmas"))
     with args.output.open("x", encoding="utf-8") as stream:
         json.dump({"page_B": PAGE, "libraries": rows, "relro_ranking": ranked, "rw_ranking": ranked_rw,
                    "snapshot_coverage": dict(coverage), "smaps_input_files": len(smaps),
-                   "attributed_totals_KiB": dict(totals) if totals else None, "errors": errors},
+                   "attributed_totals_KiB": dict(totals) if totals else None,
+                   "partial_coverage": partial, "errors": errors},
                   stream, indent=2, sort_keys=True)
         stream.write("\n")
     return 2 if errors or not rows or (args.smaps and not coverage["readable_nonempty_smaps"]) else 0

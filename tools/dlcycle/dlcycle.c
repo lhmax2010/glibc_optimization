@@ -6,6 +6,7 @@
 #include <link.h>
 #include <malloc.h>
 #include <pthread.h>
+#include <signal.h>
 #include <stdbool.h>
 #include <stdint.h>
 #include <stdio.h>
@@ -15,11 +16,25 @@
 #include <unistd.h>
 
 enum intent { EXPECTED, RESIDENT, UNKNOWN };
-enum { HEAP, ANON, FILE_OTHER, DSO, UORD, FORD, HBLK, METRICS };
+enum { HEAP, ANON, FILE_OTHER, DSO, FOOTPRINT, UORD, FORD, HBLK, METRICS };
+static const char *const metric_names[METRICS] = {
+    "heap_PD", "other_anon_PD", "other_file_PD", "target_PD", "arena_plus_hblkhd",
+    "uordblks", "fordblks", "hblkhd",
+};
 struct sample {
     uint64_t value[METRICS];
     unsigned threads;
     bool valid;
+};
+
+struct budget {
+    uint64_t step, net;
+    double slope;
+};
+
+struct series {
+    uint64_t max_step;
+    double sum_y, sum_xy;
 };
 
 static pthread_mutex_t lock = PTHREAD_MUTEX_INITIALIZER;
@@ -74,8 +89,8 @@ static bool same_path(const char *observed, const char *target)
 {
     static const char deleted[] = " (deleted)";
     size_t n = strlen(target);
-    return strcmp(observed, target) == 0 ||
-           (strncmp(observed, target, n) == 0 && strcmp(observed + n, deleted) == 0);
+    return n && (strcmp(observed, target) == 0 ||
+                 (strncmp(observed, target, n) == 0 && strcmp(observed + n, deleted) == 0));
 }
 
 struct lookup { const char *target; bool found; };
@@ -134,6 +149,7 @@ static struct sample measure(const char *target)
     result.value[UORD] = info.uordblks;
     result.value[FORD] = info.fordblks;
     result.value[HBLK] = info.hblkhd;
+    result.value[FOOTPRINT] = (uint64_t) info.arena + info.hblkhd;
     FILE *file = fopen("/proc/self/smaps", "r");
     if (!file)
         return result;
@@ -188,17 +204,18 @@ static bool xml_snapshot(char *path, size_t size, const char *directory,
     return fclose(file) == 0 && result == 0;
 }
 
-static void row(unsigned cycle, const char *phase, int phdr, int maps,
+static bool row(unsigned cycle, const char *phase, int phdr, int maps,
                 void *handle, int close_rc, int first_close_rc,
                 int held_phdr, int held_maps, int work_rc, int trim_rc,
-                struct sample sample, const char *xml)
+                struct sample sample, const char *xml, const char *mapped_path)
 {
     printf("%u\t%s\t%d\t%d\t%p\t%d\t%d\t%d\t%d\t%d\t%d\t%d",
            cycle, phase, phdr, maps, handle, close_rc, first_close_rc,
            held_phdr, held_maps, work_rc, trim_rc, sample.valid);
     for (unsigned i = 0; i < METRICS; ++i)
         printf("\t%" PRIu64, sample.value[i]);
-    printf("\t%u\t%s\n", sample.threads, xml);
+    printf("\t%u\t%s\t%s\n", sample.threads, xml, mapped_path);
+    return !ferror(stdout);
 }
 
 static bool number(const char *str, uint64_t *value)
@@ -214,34 +231,118 @@ static bool number(const char *str, uint64_t *value)
 static int usage(const char *name)
 {
     fprintf(stderr, "usage: %s -x fresh-xml-dir [-n cycles] [-w warmup] "
-            "[-l bytes] [-r reason] [-s int_symbol] [-d] [-g] [-p] [-L] [-t] [-e] [-T] "
-            "expected-to-unload|intended-resident|unknown /path/to/library\n", name);
+            "[-l smaps_B] [-b footprint_B] [-S smaps_B_per_cycle] [-B footprint_B_per_cycle] "
+            "[-c control_file] [-r reason] [-s int_symbol] [-d] [-g] [-p] [-L] [-t] [-e] [-T] [-N] "
+            "expected-to-unload|intended-resident|unknown target\n"
+            "       %s -x fresh-xml-dir [-n cycles] [-w warmup] -A [-J control_id] unknown\n", name, name);
     return 2;
 }
 
-static void grow(struct sample earlier, struct sample later, uint64_t *maximum)
+static bool slope_limit(const char *text, double *value)
 {
-    for (unsigned i = 0; i < METRICS; ++i)
-        if (later.value[i] > earlier.value[i] &&
-            later.value[i] - earlier.value[i] > maximum[i])
-            maximum[i] = later.value[i] - earlier.value[i];
+    char *end;
+    if (*text < '0' || *text > '9')
+        return false;
+    errno = 0;
+    *value = strtod(text, &end);
+    return !errno && !*end && *value <= (double) UINT64_MAX;
+}
+
+static bool control_id_ok(const char *text)
+{
+    const char *allowed = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789._-";
+    size_t length = strlen(text);
+    return length && length < 64 && strspn(text, allowed) == length;
+}
+
+static bool read_control(const char *path, char *id, unsigned comparisons, struct budget *budgets)
+{
+    FILE *stream = fopen(path, "r");
+    if (!stream)
+        return false;
+    char line[256];
+    unsigned seen = 0;
+    bool valid = true;
+    while (fgets(line, sizeof(line), stream)) {
+        char entry_id[64], metric[32], count[32], step[32], net[32], slope[32];
+        uint64_t steps;
+        struct budget entry;
+        int n = 0;
+        if (sscanf(line, "control-v1 %63s %31s %31s %31s %31s %31s %n",
+                   entry_id, count, metric, step, net, slope, &n) != 6 ||
+            !n || line[n] || !strchr(line, '\n') || !control_id_ok(entry_id) ||
+            !number(count, &steps) || steps != comparisons ||
+            !number(step, &entry.step) || !number(net, &entry.net) ||
+            !slope_limit(slope, &entry.slope) || (seen && strcmp(id, entry_id))) {
+            valid = false;
+            break;
+        }
+        unsigned i = 0;
+        while (i <= FOOTPRINT && strcmp(metric_names[i], metric))
+            ++i;
+        if (i > FOOTPRINT || (seen & (1u << i))) {
+            valid = false;
+            break;
+        }
+        strcpy(id, entry_id);
+        budgets[i] = entry;
+        seen |= 1u << i;
+    }
+    valid = valid && !ferror(stream) && seen == (1u << (FOOTPRINT + 1)) - 1;
+    fclose(stream);
+    return valid;
+}
+
+static void update_series(struct series *s, unsigned x, uint64_t initial,
+                          uint64_t previous, uint64_t current)
+{
+    if (current > previous && current - previous > s->max_step)
+        s->max_step = current - previous;
+    double delta = current >= initial ? (double) (current - initial) : -(double) (initial - current);
+    s->sum_y += delta;
+    s->sum_xy += x * delta;
+}
+
+static double series_slope(struct series s, unsigned comparisons)
+{
+    if (!comparisons)
+        return 0;
+    double n = (double) comparisons + 1;
+    double mean_x = comparisons / 2.0;
+    return (s.sum_xy - mean_x * s.sum_y) / (n * (n * n - 1) / 12);
+}
+
+static bool resolve_handle(void *handle, char *path)
+{
+    struct link_map *map = NULL;
+    return dlinfo(handle, RTLD_DI_LINKMAP, &map) == 0 && map && map->l_name &&
+           realpath(map->l_name, path) && !strpbrk(path, "\r\n\t") && in_maps(path) == 1;
 }
 
 int main(int argc, char **argv)
 {
-    const char *directory = NULL, *reason = NULL, *symbol = NULL;
-    uint64_t cycles = 100, warmup = 5, limit = 0;
-    bool has_limit = false, duplicate = false, use_worker = false, trim = false;
-    bool reopen_after_join = false;
+    const char *directory = NULL, *reason = NULL, *symbol = NULL, *control = NULL, *make_control = NULL;
+    uint64_t cycles = 100, warmup = 5, smaps_limit = 0, alloc_limit = 0;
+    double smaps_slope = -1, alloc_slope = -1;
+    bool has_smaps_limit = false, has_alloc_limit = false;
+    bool duplicate = false, use_worker = false, trim = false;
+    bool reopen_after_join = false, bare = false, sampling = false;
     int flags = RTLD_NOW | RTLD_LOCAL, option;
-    while ((option = getopt(argc, argv, "x:n:w:l:r:s:dgpLteT")) != -1) {
+    while ((option = getopt(argc, argv, "x:n:w:l:b:S:B:c:J:r:s:dgpLteTNA")) != -1) {
         switch (option) {
         case 'x': directory = optarg; break;
         case 'n': if (!number(optarg, &cycles)) return usage(argv[0]); break;
         case 'w': if (!number(optarg, &warmup)) return usage(argv[0]); break;
-        case 'l': has_limit = number(optarg, &limit);
-                  if (!has_limit) return usage(argv[0]);
+        case 'l': has_smaps_limit = number(optarg, &smaps_limit);
+                  if (!has_smaps_limit || smaps_limit % 4096) return usage(argv[0]);
                   break;
+        case 'b': has_alloc_limit = number(optarg, &alloc_limit);
+                  if (!has_alloc_limit) return usage(argv[0]);
+                  break;
+        case 'S': if (!slope_limit(optarg, &smaps_slope)) return usage(argv[0]); break;
+        case 'B': if (!slope_limit(optarg, &alloc_slope)) return usage(argv[0]); break;
+        case 'c': control = optarg; break;
+        case 'J': make_control = optarg; break;
         case 'r': reason = optarg; break;
         case 's': symbol = optarg; break;
         case 'd': duplicate = true; break;
@@ -251,10 +352,16 @@ int main(int argc, char **argv)
         case 't': use_worker = true; break;
         case 'e': reopen_after_join = true; break;
         case 'T': trim = true; break;
+        case 'N': bare = true; break;
+        case 'A': sampling = true; break;
         default: return usage(argv[0]);
         }
     }
-    if (argc - optind != 2 || !directory || !*directory || !cycles || (use_worker && !symbol) ||
+    if (argc - optind != (sampling ? 1 : 2) || !directory || !*directory || !cycles ||
+        (use_worker && !symbol) || (has_smaps_limit != has_alloc_limit) ||
+        ((smaps_slope >= 0 || alloc_slope >= 0) && !has_smaps_limit) ||
+        (sampling && (bare || duplicate || symbol || trim || flags != (RTLD_NOW | RTLD_LOCAL))) ||
+        (make_control && (!sampling || !control_id_ok(make_control))) ||
         (reopen_after_join && (!use_worker || (flags & RTLD_NODELETE))) ||
         cycles > UINT_MAX - 1 || warmup > UINT_MAX ||
         strpbrk(directory, "\r\n\t") || (reason && strpbrk(reason, "\r\n\t")))
@@ -270,10 +377,14 @@ int main(int argc, char **argv)
         intent = UNKNOWN;
     else
         return usage(argv[0]);
-    if (intent == RESIDENT && has_limit && limit != 0) {
-        fprintf(stderr, "resident memory criterion requires zero growth\n");
-        return 2;
-    }
+    if ((sampling && intent != UNKNOWN) || (control && intent != RESIDENT) ||
+        (intent == RESIDENT && has_smaps_limit))
+        return usage(argv[0]);
+    unsigned first = (unsigned) warmup;
+    if (intent == RESIDENT && first == 0)
+        first = 1;
+    struct budget budgets[FOOTPRINT + 1] = {0};
+    char control_id[64] = "";
 
     struct utsname identity;
     if (uname(&identity) != 0 || strcmp(identity.machine, "armv7l") != 0 ||
@@ -281,11 +392,28 @@ int main(int argc, char **argv)
         fprintf(stderr, "requires armv7l userspace with 4096-byte pages\n");
         return 2;
     }
-    char target[PATH_MAX];
-    if (!realpath(argv[optind + 1], target) || strpbrk(target, "\r\n\t")) {
-        fprintf(stderr, "invalid library path\n");
+    if (control && (first >= cycles || !read_control(control, control_id, (unsigned) cycles - first, budgets))) {
+        fprintf(stderr, "invalid or incomparable resident control\n");
         return 2;
     }
+    if (has_smaps_limit) {
+        for (unsigned i = 0; i < FOOTPRINT; ++i)
+            budgets[i] = (struct budget) {smaps_limit, smaps_limit, smaps_slope >= 0 ? smaps_slope : smaps_limit};
+        budgets[FOOTPRINT] = (struct budget) {alloc_limit, alloc_limit, alloc_slope >= 0 ? alloc_slope : alloc_limit};
+    }
+    char target[PATH_MAX] = "";
+    const char *request = sampling ? "" : argv[optind + 1];
+    if (!sampling) {
+        if (bare ? (!*request || strpbrk(request, "/\r\n\t")) :
+            (!realpath(request, target) || strpbrk(target, "\r\n\t"))) {
+            fprintf(stderr, "invalid library argument\n");
+            return 2;
+        }
+        if (!bare)
+            request = target;
+    }
+    if (signal(SIGPIPE, SIG_IGN) == SIG_ERR)
+        return 2;
     char output_buffer[16384];
     setvbuf(stdout, output_buffer, _IOLBF, sizeof(output_buffer));
     pthread_t thread;
@@ -297,27 +425,40 @@ int main(int argc, char **argv)
     puts("cycle\tphase\tR_phdr\tR_maps\tR_dlopen\tR_dlclose\tR_first_dlclose"
          "\tR_held_phdr\tR_held_maps\twork_rc\tM_trim_rc\tM_valid"
          "\tM_heap_PD_B\tM_other_anon_PD_B\tM_other_file_PD_B\tM_target_PD_B"
-         "\tM_uordblks_B\tM_fordblks_B\tM_hblkhd_B\tM_threads\tM_xml");
+         "\tM_arena_plus_hblkhd_B\tM_uordblks_B\tM_fordblks_B\tM_hblkhd_B\tM_threads\tM_xml\tR_mapped_path");
 
     struct sample previous = {0}, baseline = {0};
-    uint64_t step[METRICS] = {0}, increase[METRICS] = {0};
+    struct series series[METRICS] = {0};
     unsigned comparisons = 0;
-    bool operational = true, residency_ok = true;
-    unsigned first = intent == RESIDENT ? 1 : (unsigned) warmup;
-    for (unsigned cycle = 0; cycle <= cycles; ++cycle) {
+    bool operational = true, residency_ok = true, output_ok = !ferror(stdout);
+    for (unsigned cycle = 0; cycle <= cycles && output_ok; ++cycle) {
+        char mapped_path[PATH_MAX] = "";
         struct lookup lookup = {target, false};
         int close_rc = -2, first_close_rc = -2, work_rc = -2;
         int held_maps = -2, held_phdr = -2;
         uintptr_t handle_value = 0;
-        if (cycle) {
+        if (cycle && !sampling) {
             fprintf(stderr, "dlcycle begin %u\n", cycle);
-            void *handle = dlopen(target, flags);
+            void *handle = dlopen(request, flags);
             handle_value = (uintptr_t) handle;
             if (!handle) {
                 fprintf(stderr, "dlopen: %s\n", dlerror());
                 operational = false;
             } else {
-                void *extra = duplicate ? dlopen(target, flags) : NULL;
+                if (bare) {
+                    if (!resolve_handle(handle, mapped_path)) {
+                        mapped_path[0] = '\0';
+                        fprintf(stderr, "cannot verify the soname's mapped path\n");
+                        operational = false;
+                    } else {
+                        if (*target && !same_path(mapped_path, target)) {
+                            fprintf(stderr, "soname resolved to a different mapped path\n");
+                            operational = false;
+                        }
+                        strcpy(target, mapped_path);
+                    }
+                }
+                void *extra = duplicate ? dlopen(request, flags) : NULL;
                 if (duplicate && !extra)
                     operational = false;
                 work_rc = exercise(handle, symbol, use_worker);
@@ -331,13 +472,16 @@ int main(int argc, char **argv)
                         operational = false;
                 }
                 close_rc = dlclose(handle);
+                if (work_rc)
+                    fprintf(stderr, "fixture call failed rc=%d\n", work_rc);
                 if (close_rc || work_rc)
                     operational = false;
             }
             fprintf(stderr, "dlcycle end %u\n", cycle);
         }
-        dl_iterate_phdr(find_phdr, &lookup);
-        int maps = in_maps(target);
+        if (*target)
+            dl_iterate_phdr(find_phdr, &lookup);
+        int maps = *target ? in_maps(target) : 0;
         if (maps < 0)
             operational = false;
         if (cycle && ((intent == EXPECTED && (lookup.found || maps != 0)) ||
@@ -349,24 +493,28 @@ int main(int argc, char **argv)
         bool saved = xml_snapshot(xml, sizeof(xml), directory, cycle, "sample");
         if (!sample.valid || !saved)
             operational = false;
-        row(cycle, "sample", lookup.found, maps, (void *) handle_value, close_rc,
-            first_close_rc, held_phdr, held_maps, work_rc, -2, sample, saved ? xml : "");
+        output_ok = row(cycle, "sample", lookup.found, maps, (void *) handle_value, close_rc,
+                        first_close_rc, held_phdr, held_maps, work_rc, -2, sample, saved ? xml : "",
+                        bare ? mapped_path : target)
+                    && output_ok;
         if (cycle == first)
             baseline = sample;
         if (cycle > first && sample.valid && previous.valid && baseline.valid) {
-            grow(previous, sample, step);
-            grow(baseline, sample, increase);
+            for (unsigned i = 0; i < METRICS; ++i)
+                update_series(&series[i], cycle - first, baseline.value[i], previous.value[i], sample.value[i]);
             ++comparisons;
         }
         previous = sample;
-        if (trim && cycle == cycles) {
+        if (output_ok && trim && cycle == cycles) {
             int result = malloc_trim(0);
             sample = measure(target);
             saved = xml_snapshot(xml, sizeof(xml), directory, cycle, "after-trim");
             if (!sample.valid || !saved)
                 operational = false;
-            row(cycle, "after-trim", lookup.found, maps, (void *) handle_value, close_rc,
-                first_close_rc, held_phdr, held_maps, work_rc, result, sample, saved ? xml : "");
+            output_ok = row(cycle, "after-trim", lookup.found, maps, (void *) handle_value, close_rc,
+                            first_close_rc, held_phdr, held_maps, work_rc, result, sample, saved ? xml : "",
+                            bare ? mapped_path : target)
+                        && output_ok;
         }
     }
 
@@ -382,7 +530,7 @@ int main(int argc, char **argv)
         dl_iterate_phdr(find_phdr, &lookup);
         fprintf(stderr, "worker exited R_phdr=%d R_maps=%d\n", lookup.found, in_maps(target));
         if (reopen_after_join && join_rc == 0) {
-            void *handle = dlopen(target, flags);
+            void *handle = dlopen(request, flags);
             int close_rc = handle ? dlclose(handle) : -2;
             lookup.found = false;
             dl_iterate_phdr(find_phdr, &lookup);
@@ -395,21 +543,33 @@ int main(int argc, char **argv)
     }
 
     bool memory_ok = true;
-    static const char *names[] = {"heap_PD", "other_anon_PD", "other_file_PD",
-                                  "target_PD", "uordblks", "fordblks", "hblkhd"};
+    if (fflush(stdout) != 0 || ferror(stdout))
+        output_ok = false;
+    operational = operational && output_ok;
     for (unsigned i = 0; i < METRICS; ++i) {
-        fprintf(stderr, "%s max_step_B=%" PRIu64 " max_from_baseline_B=%" PRIu64 "\n",
-                names[i], step[i], increase[i]);
-        if (step[i] > limit || (intent == RESIDENT && increase[i] > 0))
-            memory_ok = false;
+        bool growth = previous.value[i] >= baseline.value[i];
+        uint64_t net = growth ? previous.value[i] - baseline.value[i] : baseline.value[i] - previous.value[i];
+        double slope = series_slope(series[i], comparisons);
+        fprintf(stderr, "%s max_step_B=%" PRIu64 " net_B=%s%" PRIu64 " slope_B_per_cycle=%.9g\n",
+                metric_names[i], series[i].max_step, growth ? "" : "-", net, slope);
+        if (i <= FOOTPRINT) {
+            struct budget budget = budgets[i];
+            if (series[i].max_step > budget.step || (growth && net > budget.net) || slope > budget.slope)
+                memory_ok = false;
+            if (make_control && operational && comparisons)
+                fprintf(stderr, "control-v1\t%s\t%u\t%s\t%" PRIu64 "\t%" PRIu64 "\t%.17g\n",
+                        make_control, comparisons, metric_names[i], series[i].max_step, growth ? net : 0,
+                        slope > 0 ? slope : 0);
+        }
     }
-    bool evaluate_memory = comparisons && (intent == RESIDENT || has_limit);
-    fprintf(stderr, "intent=%s reason=%s Track_R=%s Track_M=%s comparisons=%u%s\n",
+    bool evaluate_memory = comparisons && (intent == RESIDENT || has_smaps_limit);
+    fprintf(stderr, "intent=%s reason=%s Track_R=%s Track_M=%s comparisons=%u control_run=%s%s\n",
             label, reason ? reason : "unspecified",
-            intent == UNKNOWN ? "REPORT_ONLY" : !operational ? "INVALID" : residency_ok ? "PASS" : "FAIL",
-            intent == UNKNOWN ? "REPORT_ONLY" : !operational ? "INVALID" : !evaluate_memory ? "UNEVALUATED" :
-            memory_ok ? "PASS" : "FAIL", comparisons, operational ? "" : " sampling_or_operation_error");
-    if (fflush(stdout) != 0 || !operational)
+            !operational ? "INVALID" : intent == UNKNOWN ? "REPORT_ONLY" : residency_ok ? "PASS" : "FAIL",
+            !operational ? "INVALID" : intent == UNKNOWN ? "REPORT_ONLY" : !evaluate_memory ? "UNEVALUATED" :
+            memory_ok ? "PASS" : "FAIL", comparisons, control_id[0] ? control_id : "none",
+            operational ? "" : output_ok ? " sampling_or_operation_error" : " stdout_error");
+    if (!operational)
         return 2;
     if (intent == UNKNOWN)
         return 0;

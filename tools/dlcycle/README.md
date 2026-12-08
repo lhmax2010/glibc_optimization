@@ -1,6 +1,6 @@
 # dlcycle
 
-ARMv7l-only load/use/close harness for Tizen glibc. It accepts a canonicalized absolute or relative DSO path, requires a 32-bit userspace and 4,096-byte pages, and writes TSV to stdout plus diagnostics to stderr. It checks the canonical path in `dl_iterate_phdr` and `/proc/self/maps` without acquiring a probe reference. The program-header observation covers the caller’s namespace. The maps observation is process-wide. Deleted suffixes are accounted for, and files mapped through separate hardlink names can require a separate identity investigation.
+ARMv7l-only load/use/close harness for Tizen glibc. It requires a 32-bit userspace and 4,096-byte pages. The default mode canonicalizes a DSO path. With `-N`, the harness passes a bare soname to `dlopen`, obtains the canonical path from the handle's link map and checks it in maps before recording it in `R_mapped_path`. A changed resolution invalidates the run. Both modes check `dl_iterate_phdr` and `/proc/self/maps` without acquiring a probe reference. Program headers cover the caller’s namespace and maps covers the process. Files mapped through separate hardlink names can require a separate identity investigation.
 
 ## Build and verification
 
@@ -27,7 +27,7 @@ In Task 1, GBS 2.1.1 rejected the original pinned profile for both variants (RC 
 | `libunique.so`, `libunique_no_gnu.so` | `-s dlcycle_step` | **Unknown** for the compiler comparison. The inline and template static paths are exercised. Set a policy label for later acceptance testing once the fixture contract and compiler result are recorded. |
 | `libtls.so` | `-s dlcycle_step -t -e -r "TLS destructor on fixture worker"` | **Intended resident** during the worker’s lifetime, per this fixture. The `-e` diagnostic reports a separate balanced open/close in the same process after worker join, without invoking the TLS entry again. |
 | `libthreads.so` | `-s dlcycle_step` | **Expected to unload** by fixture design. The call joins its worker before returning. |
-| `libiconv_nss.so` | `-s dlcycle_step` | Invocation target is **expected to unload**. Its gconv, NSS and locale components have separate lifetimes. Missing fixture data or a failed API call invalidates that run. |
+| `libiconv_nss.so` | `-s dlcycle_step` | Invocation target is **expected to unload**. Its gconv, NSS and locale components have separate lifetimes. The fixture reports which API failed. The RPi4 fixture defaults are ISO-8859-1 to UTF-8, the `root` user and group, and the `C` locale. Use `DLCYCLE_ENCODING`, `DLCYCLE_USER`, `DLCYCLE_GROUP` or `DLCYCLE_LOCALE` to select other installed values. |
 
 `-g` selects GLOBAL scope, and `-L` selects lazy binding. `-s` must name an exported `int f(void)` operation with zero on success. `-t` calls that function on one long-lived harness worker. Supply a real DSO’s required lifecycle through a dedicated test adapter when its API differs.
 
@@ -35,9 +35,13 @@ In Task 1, GBS 2.1.1 rejected the original pinned profile for both variants (RC 
 
 The baseline is cycle zero. `R_dlopen` is the returned handle or null, and `R_dlclose` is the final close return code. `R_first_dlclose` and `R_held_*` apply in duplicate mode. `-2` means a field was skipped and `R_maps=-1` means a maps read error. Each cycle has stderr markers so an available partner-instrumented loader trace can be correlated to the cycle.
 
-Track M records allocator bytes (`mallinfo2` uordblks, fordblks, hblkhd), thread count and smaps Private_Dirty. The disjoint smaps buckets are the main `[heap]` VMA, other anonymous, other file-backed and exact-path target DSO. Anonymous secondary arenas, stacks and unlabelled DSO zero-fill can share a bucket. `mallinfo2` is allocator accounting, while smaps reports VMA residency. Inspect each cycle’s `malloc_info` XML for the arena breakdown. Sampling uses small stdio allocations, and XML serialization can affect later observations. Run the plain control with the same settings to establish measurement overhead.
+Track M gates allocator footprint (`mallinfo2.arena + hblkhd`) and smaps Private_Dirty. The disjoint smaps buckets are the main `[heap]` VMA, other anonymous, other file-backed and exact-path target DSO. Anonymous secondary arenas, stacks and unlabelled DSO zero-fill can share a bucket. The tool prints `uordblks`, `fordblks` and `hblkhd` for attribution and saves per-cycle `malloc_info` XML. Stdio and XML sampling can influence later samples.
 
-`-n` defaults to 100 cycles and `-w` defaults to 5 warm-up cycles. For **expected to unload**, both detectors must clear after all references are released. Track M compares the maximum positive adjacent-cycle change in each measured byte bucket after warm-up against `-l BYTES`. It also reports the maximum baseline-to-cycle increase for review. The PM/HQ byte limit is required for a memory verdict. For **intended resident**, both detectors must see the map with a documented `-r` reason and byte buckets must show zero positive steps after cycle 1. For **unknown**, output is report-only. A sample, operation or output failure invalidates the run, regardless of intent. Exit codes are 0 for satisfied criteria or valid report-only, 1 for a measured criterion failure, and 2 for usage, collection failure, or insufficient data for a complete verdict. The optional `-T` adds one post-final-cycle `malloc_trim(0)` comparison against the last normal sample. Acceptance uses the normal samples.
+`-n` defaults to 100 cycles and `-w` defaults to five warm-up cycles. For **expected to unload**, both detectors must clear after all references are released. The memory gate checks the maximum positive adjacent step, the baseline-to-final increase and the least-squares slope across post-warm-up samples, including the baseline. Set both step and net budgets with `-l` for smaps bytes in multiples of 4,096 and `-b` for allocator footprint bytes. The optional `-S` and `-B` set the corresponding slope budgets in bytes per cycle. When omitted, each slope budget defaults to the step/net limit.
+
+For **intended resident**, both detectors must see the map and the caller must supply a documented `-r` reason. The default memory budget is zero. To derive tolerances from measurement overhead, run `dlcycle -A -J RUN_ID -x FRESH_XML_DIR -n CYCLES -w WARMUP unknown` on a comparable image with the same sampling settings. Choose a control without the target's load/use/close work. Save its five stderr records beginning with `control-v1` and supply that file with `-c`. The verdict records the control ID and evaluates each gated metric against its control's observed positive step, net and slope. The sampler control runs without opening a test library.
+
+A valid **unknown** run is report-only. Sample, operation and output failures return 2 with an INVALID verdict. Usage or insufficient observations for a complete verdict also return 2. Measured failures return 1 and satisfied criteria return 0. `-T` adds a separate final `malloc_trim(0)` sample outside acceptance.
 
 ## Later signed test run
 
@@ -45,7 +49,7 @@ Use the product team’s approved product release process for the executable and
 
 ```sh
 sh run-on-target.sh "$WORK_PARENT" "$NEW_RESULTS_DIR" "$SIGNED_HARNESS" \
-  expected-to-unload "$SIGNED_PLAIN_DSO" -d -l "$AGREED_MAX_STEP_BYTES"
+  expected-to-unload "$SIGNED_PLAIN_DSO" -d -l "$AGREED_SMAPS_BYTES" -b "$AGREED_FOOTPRINT_BYTES"
 ```
 
 The script uses 10 cycles and warm-up 3 by default. Results paths are operator-supplied, and the final TSV refers to XML basenames within the results directory.

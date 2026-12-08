@@ -31,7 +31,10 @@ for xml in "$scratch"/*.xml; do
     cp "$xml" "$output/"
 done
 # Preserve row-to-XML correspondence after deleting scratch.
-awk -F '\t' 'BEGIN { OFS = FS } NR > 1 && $21 != "" { sub(/.*\//, "", $21) } { print }' \
+awk -F '\t' 'BEGIN { OFS = FS } NR == 1 {
+    for (i = 1; i <= NF; ++i) if ($i == "M_xml") xml = i
+    if (!xml) exit 2
+} NR > 1 && $xml != "" { sub(/.*\//, "", $xml) } { print }' \
     "$output/cycles.tsv" > "$output/cycles.final"
 mv "$output/cycles.final" "$output/cycles.tsv"
 exit "$status"

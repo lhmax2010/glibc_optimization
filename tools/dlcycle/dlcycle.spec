@@ -27,7 +27,7 @@ cxx=g++
 compiler=clang
 cxx=clang++
 %endif
-make -j2 -C tools/dlcycle CC="$compiler" CXX="$cxx"
+make -j1 -C tools/dlcycle CC="$compiler" CXX="$cxx"
 %if 0%{?dlcycle_gcc}
 g++ -O2 -Wall -Wextra -Werror -fno-gnu-unique -shared -fPIC \
     -o tools/dlcycle/libunique_no_gnu.so tools/dlcycle/modules/unique.cc

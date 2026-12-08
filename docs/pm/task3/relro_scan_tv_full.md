@@ -24,7 +24,7 @@ Across all readable processes, the scanner matched **44,547** file VMAs and attr
 | RW | 23,208 | 29,151 | 43,736 |
 | Combined | 115,400 | 121,966 | 43,736 |
 
-These totals cover attributed shared-library VMAs across the readable snapshot. There were 3 unsuccessful smaps reads and 56 unjoined supplemental shared-library filename candidates. Their complete private read-only or writable file VMAs held 3,340 KiB of Private_Dirty before ELF attribution. The scanner also left 35 matched file VMAs unassigned, including ordinary read-only mappings, and encountered 0 otherwise attributable VMAs missing required fields. Deleted files and mappings outside the scanner's ARM shared-library scope are excluded. The exact full-system total is unavailable. [Scanner method](../../../tools/relro_scan/README.md)
+These totals cover attributed shared-library VMAs across the readable snapshot. There were 3 unsuccessful smaps reads and 56 unjoined supplemental shared-library filename candidates. Their complete private read-only or writable file VMAs held 3,340 KiB of Private_Dirty before ELF attribution. The scan found zero unassigned file VMAs with a plausible RELRO or writable PT_LOAD intersection. It encountered 0 otherwise attributable VMAs missing required fields. It marked 1 merged and 0 missing BSS continuations, plus 0 anonymous VMAs with ambiguous ownership. The join is partial. Deleted files and mappings outside the scanner's ARM shared-library scope are excluded. The exact full-system total is unavailable. [Scanner method](../../../tools/relro_scan/README.md)
 
 ## Top 10 by resident RELRO and RW private dirty memory
 
@@ -45,7 +45,7 @@ The process count is the number of distinct readable processes with a mapping fo
 
 ## Page-boundary ranking
 
-The scanner divides the estimated bytes to move across the page boundary by the upper bound on resident dirty tail pages across processes. A fully dirty tail VMA contributes to both bounds. A partially dirty tail VMA contributes only to the upper bound. The score measures estimated layout effort per candidate page. Each RW load segment is ranked independently.
+The scanner divides the estimated bytes to move across the page boundary by the upper bound on resident dirty tail pages across processes. A fully dirty tail VMA contributes to both bounds. A partially dirty tail VMA contributes only to the upper bound. A straddling allocated section makes the RELRO boundary score unavailable. The score measures estimated layout effort per candidate page. Each RW load segment is ranked independently.
 
 <details>
 <summary>RELRO (1,206 candidates)</summary>
@@ -2148,3 +2148,33 @@ Of the 24 ELF importers, 18 mapped in 73 distinct processes. Mapping establishes
 | L2518 | 0 | — |
 
 [Task 2 NODELETE and GNU unique census](tv_nodelete_unique_census.md)
+
+## Changes since a53a691
+
+The same process capture and same 1,250 ELF files were used. The fixed scanner can follow a sequence of individually attributable adjacent anonymous BSS VMAs. It holds merged or incomplete continuations outside totals and reports them explicitly. The merged continuation was already outside the old totals and is now visible in coverage. The 35 formerly unassigned file VMAs do not intersect RELRO or writable PT_LOAD at a supported bias, so the tightened counter excludes them. No straddling section changed the measured ranking. Top-level resident memory now uses Pss. The earlier report at a53a691 already published Pss derived from per-library counters. The partner comparison and importer process mappings match a53a691.
+
+| Scope | KiB field | Old RELRO | Old RW | Old sum | New RELRO | New RW | New sum |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| All matched | Private_Dirty | 96344 | 24936 | 121280 | 96344 | 24936 | 121280 |
+| Task 2 | Private_Dirty | 92192 | 23208 | 115400 | 92192 | 23208 | 115400 |
+| All matched | Pss | 97047 | 31132 | 128179 | 97047 | 31132 | 128179 |
+| Task 2 | Pss | 92815 | 29151 | 121966 | 92815 | 29151 | 121966 |
+| All matched | Swap | 0 | 45468 | 45468 | 0 | 45468 | 45468 |
+| Task 2 | Swap | 0 | 43736 | 43736 | 0 | 43736 | 43736 |
+
+| Coverage counter | Old | New |
+| --- | --- | --- |
+| Merged BSS continuations | Unreported | 1 |
+| Unattributed file VMAs | 35 | 0 |
+
+### Changed per-library attributed metrics
+
+No attributed per-library Private_Dirty, Pss or Swap values changed.
+
+### Changed candidate ranks or estimates
+
+Entries show rank, boundary bytes, lower and upper resident dirty tail bounds, and boundary bytes per possible dirty tail page. A dash means the old or new scanner did not rank the candidate.
+
+No candidate rank or value changed.
+
+[RELRO reduction inputs](relro_reduction_inputs.md)
