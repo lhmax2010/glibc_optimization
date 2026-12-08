@@ -11,6 +11,6 @@ On December 7, 2026, SDB 4.2.36 failed to connect to the target TV. The device l
 | libthorvg | Version, matching processes and per-process RELRO counters are unknown for this TV. HQ’s historical figures and denominators are documented separately. |
 | TV state | No target shell, privilege change, temporary directory, package installation, service action, process control, or test executable. The TV was left unchanged. |
 
-Product signing is documented in the previous program report. HQ’s local report describes KUEP signing of its ARM executable and both DSOs before TV execution (`inputs/hq_dlclose_investigation_ko.md:65`). A later harness run needs the product owner’s matching approved signing and deployment path. [Prior product policy](../../glibc_memopt_program_status_report_zh.md#4-平台约束实测发现)
+HQ’s local report describes the product release process for its ARM executable and both DSOs before TV execution (`inputs/hq_dlclose_investigation_ko.md:65`). A later harness run needs the product owner’s matching approved signing and deployment path. [Prior product policy](../../glibc_memopt_program_status_report_zh.md#4-平台约束实测发现)
 
 [RELRO analysis](relro_scan_report.md) · [dlconf support](dlconf_support.md)

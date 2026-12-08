@@ -103,3 +103,9 @@
 - `glibc.malloc.check`/`MALLOC_CHECK_` are not active in normal libc by themselves in this tree; debug behavior lives in `libc_malloc_debug` and tests preload it (`malloc/malloc-debug.c:49-78`, `malloc/Makefile:330-335`).
 - `malloc_perturb` is default-off (`malloc/malloc.c:1978-1994`).
 - No source build artifacts, package size outputs, or on-device PSS samples were present in the repo; numeric savings above are source-derived order-of-magnitude estimates, not measurements.
+
+## Correction dated 2026-12-08
+
+The earlier dlconf discussion (original line 69) is superseded for public Tizen glibc (tizen_base `d560c22199256bfa7e581e28534aaafa9ec5cddf`). An empty architecture hwcaps preference list still permits evaluation of matching named cache entries. Architecture alone is insufficient to establish dormancy. `elf/dl-cache.c:128–214,359–385,652–663`. [Current dlconf scope](pm/task1/dlconf_support.md)
+
+The earlier stack-cache discussion (original line 50) is superseded for public Tizen glibc (tizen_base `8f08a7e30396822a8d969d357822a6ffd56b43fb`). Ordinary thread exit advises eligible stack pages with `MADV_DONTNEED` before teardown. Cached mapping size and remaining RSS measure different things. Exit-time advice, excluded ranges and later touches affect RSS. `nptl/pthread_create.c:552–554`, `nptl/allocatestack.c:183–205`, `nptl/nptl-stack.c:97–107`. Historical thread-churn measurements retain their original scope. [Track M](pm/task1/track_m_glibc_retention.md)

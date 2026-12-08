@@ -161,3 +161,9 @@ Acceptance: a repro/regression test needs a synthetic cache file with a nonempty
 ## 10. Review Provenance
 
 Full reviews: `docs/review_glibc_memopt_{codex_gpt5,claude-opus-4.8,kimi,Gemini-Code-Assist}.md`. Conflict arbitration (perturb, tcache metadata, arena default mechanism, static TLS surplus, HEAP_MAX_SIZE) resolved against upstream `glibc-2.40` source; on-device evidence: `docs/board_inventory_run_report.md`, `docs/board_ab_batch1_report.md` (+ adjudication), `docs/board_ab_batch2_report.md` (+ adjudication), tool `bench/alloc_bench/` (v1.1a), `docs/board_ab_batch25_report.md` (+ adjudication); Tizen-tree equivalence in those paths established by two independent `git diff` derivations (T1).
+
+## Correction dated 2026-12-08
+
+The earlier dlconf discussion (original lines 41, 61, 119, 143 and 154) is superseded for public Tizen glibc (tizen_base `d560c22199256bfa7e581e28534aaafa9ec5cddf`). An empty architecture hwcaps preference list still permits evaluation of matching named cache entries. Architecture alone is insufficient to establish dormancy. `elf/dl-cache.c:128–214,359–385,652–663`. [Current dlconf scope](pm/task1/dlconf_support.md)
+
+The earlier stack-cache discussion (original line 77) is superseded for public Tizen glibc (tizen_base `8f08a7e30396822a8d969d357822a6ffd56b43fb`). Ordinary thread exit advises eligible stack pages with `MADV_DONTNEED` before teardown. Cached mapping size and remaining RSS measure different things. Exit-time advice, excluded ranges and later touches affect RSS. `nptl/pthread_create.c:552–554`, `nptl/allocatestack.c:183–205`, `nptl/nptl-stack.c:97–107`. Historical thread-churn measurements retain their original scope. [Track M](pm/task1/track_m_glibc_retention.md)

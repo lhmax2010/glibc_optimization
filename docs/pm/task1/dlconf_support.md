@@ -1,5 +1,7 @@
 # dlconf support for HQ
 
+The product TV loader contains no dlconf. The dlconf items in this file apply to public Tizen glibc only and are deferred.
+
 Both lifecycle defects remain in `tizen_base` tip `d560c22199256bfa7e581e28534aaafa9ec5cddf`. At the original audited baseline, see `elf/dlconf.c:2410–2440,2555–2584`. At tip, `elf/dlconf.c:2434–2463` still allocates with `malloc` and leaves four SHARED-only hwcaps fields unset (`elf/dlconf.h:51–62`). The tip teardown still resets only length before discarding the node (`elf/dlconf.c:2619–2648`). `elf/dl-cache.c:53–64,113–214,218–251` is unchanged across those revisions. [Design §9](../../tizen_glibc_memopt_design_v2.md#9-spin-off-work-item-dlconf-hwcaps-lifecycle-patch-correctness-not-optimization)
 
 ## Execution conditions

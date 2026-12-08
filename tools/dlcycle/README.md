@@ -41,7 +41,7 @@ Track M records allocator bytes (`mallinfo2` uordblks, fordblks, hblkhd), thread
 
 ## Later signed test run
 
-Use the product team’s approved KUEP signing and deployment path for the executable and all locally built DSOs. The product owner identifies the approved executable filesystem and test account. Stage signed artifacts together, provide a private writable scratch parent and a fresh results directory, and use the wrapper from an approved shell. The script keeps the result TSV/XML/logs and removes only its scratch directory. After retrieval, remove the authorized staging/output directory you created for the later test. This task performed no deployment or execution.
+Use the product team’s approved product release process for the executable and all locally built DSOs. The product owner identifies the approved executable filesystem and test account. Stage signed artifacts together, provide a private writable scratch parent and a fresh results directory, and use the wrapper from an approved shell. The script keeps the result TSV/XML/logs and removes only its scratch directory. After retrieval, remove the authorized staging/output directory you created for the later test. This task performed no deployment or execution.
 
 ```sh
 sh run-on-target.sh "$WORK_PARENT" "$NEW_RESULTS_DIR" "$SIGNED_HARNESS" \
