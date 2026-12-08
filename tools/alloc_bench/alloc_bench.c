@@ -139,6 +139,8 @@ struct worker_stats {
 struct mem_sample {
     long rss_kb;
     long pss_kb;
+    long private_dirty_kb;
+    long lazy_free_kb;
 };
 
 struct heap_sample {
@@ -201,6 +203,7 @@ struct cycle_result {
     struct heap_sample peak_heap;
     struct heap_sample fall_mid_heap;
     struct heap_sample valley_heap;
+    struct mem_sample valley_rollup;
     struct heap_sample trim_pre_heap;
     struct heap_sample trim_post_heap;
     struct fault_sample rise_pre_faults;
@@ -1427,18 +1430,24 @@ static int parse_args(int argc, char **argv, struct config *cfg)
 
 static int read_smaps_rollup(struct mem_sample *sample)
 {
+    sample->rss_kb = -1;
+    sample->pss_kb = -1;
+    sample->private_dirty_kb = -1;
+    sample->lazy_free_kb = -1;
     FILE *f = fopen("/proc/self/smaps_rollup", "r");
     if (!f)
         return -1;
     char line[256];
-    sample->rss_kb = -1;
-    sample->pss_kb = -1;
     while (fgets(line, sizeof(line), f)) {
         long v;
         if (sscanf(line, "Rss: %ld kB", &v) == 1)
             sample->rss_kb = v;
         else if (sscanf(line, "Pss: %ld kB", &v) == 1)
             sample->pss_kb = v;
+        else if (sscanf(line, "Private_Dirty: %ld kB", &v) == 1)
+            sample->private_dirty_kb = v;
+        else if (sscanf(line, "LazyFree: %ld kB", &v) == 1)
+            sample->lazy_free_kb = v;
     }
     fclose(f);
     return sample->rss_kb >= 0 && sample->pss_kb >= 0 ? 0 : -1;
@@ -2048,6 +2057,7 @@ static int run_cyclic_benchmark(const struct config *cfg,
         cycle_dispatch(&control, CYCLE_RELEASE_SECOND,
                        cfg->release_duration_s / 2.0);
         result->release_elapsed_ns = now_ns() - release_start;
+        (void) read_smaps_rollup(&result->valley_rollup);
         if (read_heap_sample(&result->valley_heap) != 0 ||
             cycle_dump_mi(cfg, cycle, "valley", result->valley_mi_path,
                           sizeof(result->valley_mi_path),
@@ -2550,6 +2560,11 @@ static void print_cyclic_json(const struct config *cfg,
                 r->release_progress_ns[2], r->release_progress_ns[3],
                 r->trim_return, r->trim_elapsed_ns, a_ceiling_kb,
                 peak_valley_kb, rest_delta, unsorted_delta);
+        fprintf(stdout,
+                "\"valley_rollup\":{\"rss_kb\":%ld,\"private_dirty_kb\":%ld,"
+                "\"lazy_free_kb\":%ld},",
+                r->valley_rollup.rss_kb, r->valley_rollup.private_dirty_kb,
+                r->valley_rollup.lazy_free_kb);
         fputs("\"heap\":{\"start\":", stdout);
         print_heap_json(&r->start_heap);
         fputs(",\"peak\":", stdout);

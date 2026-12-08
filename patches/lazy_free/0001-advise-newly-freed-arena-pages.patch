@@ -1,0 +1,113 @@
+diff --git a/elf/dl-tunables.list b/elf/dl-tunables.list
+index 40ac5b3..41b6603 100644
+--- a/elf/dl-tunables.list
++++ b/elf/dl-tunables.list
+@@ -46,6 +46,10 @@ glibc {
+       type: SIZE_T
+       env_alias: MALLOC_MMAP_THRESHOLD_
+     }
++    lazy_free_pages {
++      type: SIZE_T
++      default: 0
++    }
+     trim_threshold {
+       type: SIZE_T
+       env_alias: MALLOC_TRIM_THRESHOLD_
+diff --git a/malloc/arena.c b/malloc/arena.c
+index cfb1ff8..0037c08 100644
+--- a/malloc/arena.c
++++ b/malloc/arena.c
+@@ -297,6 +297,7 @@ ptmalloc_init (void)
+ 
+   malloc_init_state (&main_arena);
+ 
++  mp_.lazy_free_pages = TUNABLE_GET (lazy_free_pages, size_t, NULL);
+   TUNABLE_GET (top_pad, size_t, TUNABLE_CALLBACK (set_top_pad));
+   TUNABLE_GET (perturb, int32_t, TUNABLE_CALLBACK (set_perturb_byte));
+   TUNABLE_GET (mmap_threshold, size_t, TUNABLE_CALLBACK (set_mmap_threshold));
+diff --git a/malloc/malloc.c b/malloc/malloc.c
+index e393545..a50d7a9 100644
+--- a/malloc/malloc.c
++++ b/malloc/malloc.c
+@@ -1861,6 +1861,7 @@ struct malloc_par
+   INTERNAL_SIZE_T mmap_threshold;
+   INTERNAL_SIZE_T arena_test;
+   INTERNAL_SIZE_T arena_max;
++  size_t lazy_free_pages;
+ 
+   /* Transparent Large Page support.  */
+   INTERNAL_SIZE_T thp_pagesize;
+@@ -4657,12 +4658,48 @@ _int_free (mstate av, mchunkptr p, int have_lock)
+   }
+ }
+ 
++/* Mark whole, newly released pages within the merged chunk.  Bound the
++   range by the original free event so coalescing does not re-advise
++   pages that were already free.  Preserve the bin metadata and the
++   next chunk's boundary tags, as in mtrim.  */
++static inline void
++lazy_free_new_pages (mchunkptr p, INTERNAL_SIZE_T size,
++                     mchunkptr released, mchunkptr released_end)
++{
++#ifdef MADV_FREE
++  size_t threshold = mp_.lazy_free_pages;
++  if (__glibc_likely (threshold == 0))
++    return;
++
++  size_t pagesize = GLRO (dl_pagesize);
++  uintptr_t start = ALIGN_UP ((uintptr_t) p + sizeof (struct malloc_chunk),
++                              pagesize);
++  uintptr_t end = ALIGN_DOWN ((uintptr_t) p + size, pagesize);
++  if (start >= end || (end - start) / pagesize < threshold)
++    return;
++
++  uintptr_t first = ALIGN_UP ((uintptr_t) released, pagesize);
++  uintptr_t last = ALIGN_DOWN ((uintptr_t) released_end, pagesize);
++  if (first < start)
++    first = start;
++  if (last > end)
++    last = end;
++  if (first < last)
++    {
++      int saved_errno = errno;
++      __madvise ((void *) first, last - first, MADV_FREE);
++      __set_errno (saved_errno);
++    }
++#endif
++}
++
+ /* Try to merge chunk P of SIZE bytes with its neighbors.  Put the
+    resulting chunk on the appropriate bin list.  P must not be on a
+    bin list yet, and it can be in use.  */
+ static void
+ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+ {
++  mchunkptr released = p;
+   mchunkptr nextchunk = chunk_at_offset(p, size);
+ 
+   /* Lightweight tests: check whether the block is already the
+@@ -4698,6 +4735,7 @@ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+ 
+   /* Write the chunk header, maybe after merging with the following chunk.  */
+   size = _int_free_create_chunk (av, p, size, nextchunk, nextsize);
++  lazy_free_new_pages (p, size, released, nextchunk);
+   _int_free_maybe_consolidate (av, size);
+ }
+ 
+@@ -4855,6 +4893,7 @@ static void malloc_consolidate(mstate av)
+ 	nextp = REVEAL_PTR (p->fd);
+ 
+ 	/* Slightly streamlined version of consolidation code in free() */
++	mchunkptr released = p;
+ 	size = chunksize (p);
+ 	nextchunk = chunk_at_offset(p, size);
+ 	nextsize = chunksize(nextchunk);
+@@ -4898,6 +4937,8 @@ static void malloc_consolidate(mstate av)
+ 	  av->top = p;
+ 	}
+ 
++	lazy_free_new_pages (p, size, released, nextchunk);
++
+       } while ( (p = nextp) != 0);
+ 
+     }
