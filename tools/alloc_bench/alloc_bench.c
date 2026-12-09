@@ -3,6 +3,8 @@
 #endif
 
 #include <errno.h>
+#include <fcntl.h>
+#include <dlfcn.h>
 #include <inttypes.h>
 #include <limits.h>
 #include <pthread.h>
@@ -1462,7 +1464,9 @@ static int read_smaps_rollup(struct mem_sample *sample)
         else if (sscanf(line, "LazyFree: %ld kB", &v) == 1)
             sample->lazy_free_kb = v;
     }
-    fclose(f);
+    int failed = ferror(f);
+    if (fclose(f) || failed)
+        return -1;
     return sample->rss_kb >= 0 && sample->pss_kb >= 0 ? 0 : -1;
 }
 
@@ -1475,7 +1479,7 @@ static void report_run_counters(void)
     struct mem_sample sample;
     uint64_t elapsed = now_ns() - report_start_ns;
     if (getrusage(RUSAGE_SELF, &usage) || read_smaps_rollup(&sample))
-        return;
+        _Exit(2);
     uint64_t cpu_us = ((uint64_t) usage.ru_utime.tv_sec + usage.ru_stime.tv_sec)
                       * 1000000 + usage.ru_utime.tv_usec + usage.ru_stime.tv_usec;
     fprintf(stderr, "BENCH elapsed_ns=%" PRIu64 " cpu_us=%" PRIu64
@@ -1520,7 +1524,7 @@ static int read_heap_sample(struct heap_sample *sample)
     unsigned long end = 0;
     char perms[5] = "";
     char name[PATH_MAX] = "";
-    long private_dirty_kb = 0;
+    long private_dirty_kb = -1;
     int have_mapping = 0;
 
     while (fgets(line, sizeof(line), f)) {
@@ -1535,6 +1539,10 @@ static int read_heap_sample(struct heap_sample *sample)
         if (sscanf(line, "%lx-%lx %4s %lx %31s %lu %n",
                    &new_start, &new_end, new_perms, &offset,
                    device, &inode, &consumed) == 6) {
+            if (have_mapping && private_dirty_kb < 0) {
+                fclose(f);
+                return -1;
+            }
             if (have_mapping)
                 add_mapping_private_dirty(sample, start, end, perms, name,
                                           private_dirty_kb);
@@ -1549,7 +1557,7 @@ static int read_heap_sample(struct heap_sample *sample)
                 len = sizeof(name) - 1;
             memcpy(name, mapping_name, len);
             name[len] = '\0';
-            private_dirty_kb = 0;
+            private_dirty_kb = -1;
             have_mapping = 1;
         } else if (have_mapping &&
                    sscanf(line, "Private_Dirty: %ld kB", &value) == 1) {
@@ -1559,7 +1567,7 @@ static int read_heap_sample(struct heap_sample *sample)
     if (have_mapping)
         add_mapping_private_dirty(sample, start, end, perms, name,
                                   private_dirty_kb);
-    int ok = !ferror(f);
+    int ok = have_mapping && private_dirty_kb >= 0 && !ferror(f);
     fclose(f);
     return ok ? 0 : -1;
 }
@@ -1633,19 +1641,20 @@ static long median3_long(long a, long b, long c)
     return b;
 }
 
-static void rss_series_add(struct rss_series *series)
+static int rss_series_add(struct rss_series *series)
 {
     if (series->count >= MAX_RSS_SAMPLES) {
         series->skipped++;
-        return;
+        return 0;
     }
     struct mem_sample sample;
     if (read_smaps_rollup(&sample) != 0) {
         series->skipped++;
-        return;
+        return -1;
     }
     series->rss_kb[series->count++] = sample.rss_kb;
     series->sum_kb += sample.rss_kb;
+    return 0;
 }
 
 static long rss_series_percentile(const struct rss_series *series, double pct)
@@ -1997,11 +2006,15 @@ static int cycle_trim_now(const struct config *cfg, int cycle,
     if (read_heap_sample(&result->trim_pre_heap) != 0)
         return -1;
     struct mem_sample before, after;
-    int sample_trim = report_start_ns && read_smaps_rollup(&before) == 0;
+    int sample_trim = report_start_ns != 0;
+    if (sample_trim && read_smaps_rollup(&before))
+        return -1;
     uint64_t start = now_ns();
     result->trim_return = malloc_trim(0);
     result->trim_elapsed_ns = now_ns() - start;
-    if (sample_trim && read_smaps_rollup(&after) == 0)
+    if (sample_trim && read_smaps_rollup(&after))
+        return -1;
+    if (sample_trim)
         fprintf(stderr, "TRIM cycle=%d rss_drop=%ld elapsed_ns=%" PRIu64 "\n",
                 cycle + 1, before.rss_kb - after.rss_kb, result->trim_elapsed_ns);
     if (read_heap_sample(&result->trim_post_heap) != 0)
@@ -2060,6 +2073,9 @@ static int run_cyclic_benchmark(const struct config *cfg,
 
         uint64_t rise_start = now_ns();
         cycle_dispatch(&control, CYCLE_RISE, cfg->cycle_rise_s);
+        for (int i = 0; i < started; ++i)
+            if (workers[i].failed)
+                goto fail;
         result->rise_elapsed_ns = now_ns() - rise_start;
         if (read_fault_sample(&result->rise_post_faults) != 0 ||
             read_heap_sample(&result->peak_heap) != 0 ||
@@ -2093,7 +2109,8 @@ static int run_cyclic_benchmark(const struct config *cfg,
         cycle_dispatch(&control, CYCLE_RELEASE_SECOND,
                        cfg->release_duration_s / 2.0);
         result->release_elapsed_ns = now_ns() - release_start;
-        (void) read_smaps_rollup(&result->valley_rollup);
+        if (read_smaps_rollup(&result->valley_rollup))
+            goto fail;
         if (read_heap_sample(&result->valley_heap) != 0 ||
             cycle_dump_mi(cfg, cycle, "valley", result->valley_mi_path,
                           sizeof(result->valley_mi_path),
@@ -2208,6 +2225,9 @@ static int try_join_slot(struct slot *slot, int merge)
 
 static int manage_churn_slots(struct slot *slots, const struct config *cfg)
 {
+    for (int i = 0; i < cfg->threads; ++i)
+        if (atomic_load_int(&slots[i].exit_reason) == 2)
+            return -1;
     if (cfg->profile_kind != PROFILE_THREAD_CHURN)
         return 0;
     for (int i = 0; i < cfg->threads; i++) {
@@ -2332,7 +2352,8 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
                 goto fail;
             uint64_t tnow = now_ns();
             if (tnow >= next_rss_sample) {
-                rss_series_add(periodic_rss);
+                if (rss_series_add(periodic_rss))
+                    goto fail;
                 next_rss_sample += sample_interval;
                 if (next_rss_sample <= tnow)
                     next_rss_sample = tnow + sample_interval;
@@ -2360,7 +2381,8 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
                 goto fail;
             uint64_t tnow = now_ns();
             if (tnow >= next_rss_sample) {
-                rss_series_add(periodic_rss);
+                if (rss_series_add(periodic_rss))
+                    goto fail;
                 next_rss_sample += sample_interval;
                 if (next_rss_sample <= tnow)
                     next_rss_sample = tnow + sample_interval;
@@ -2374,10 +2396,8 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
     atomic_store_int(&g_phase, PHASE_IDLE);
 
     for (int i = 0; i < 3; i++) {
-        if (read_smaps_rollup(&measure_samples[i]) != 0) {
-            measure_samples[i].rss_kb = -1;
-            measure_samples[i].pss_kb = -1;
-        }
+        if (read_smaps_rollup(&measure_samples[i]) != 0)
+            goto fail;
         if (i != 2)
             usleep(100000);
     }
@@ -2406,10 +2426,8 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
                     strerror(errno));
             goto fail;
         }
-        if (read_smaps_rollup(idle_after_release_sample) != 0) {
-            idle_after_release_sample->rss_kb = -1;
-            idle_after_release_sample->pss_kb = -1;
-        }
+        if (read_smaps_rollup(idle_after_release_sample) != 0)
+            goto fail;
         if (read_heap_sample(&extended->pretrim_heap) != 0 ||
             read_fault_sample(&extended->pretrim_faults) != 0) {
             fprintf(stderr, "pretrim /proc sampling failed: %s\n",
@@ -2454,10 +2472,8 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
     }
 
     sleep_seconds(cfg->idle_s);
-    if (read_smaps_rollup(idle_sample) != 0) {
-        idle_sample->rss_kb = -1;
-        idle_sample->pss_kb = -1;
-    }
+    if (read_smaps_rollup(idle_sample) != 0)
+            goto fail;
     if (dump_malloc_info_file(cfg, "idle", malloc_idle_path,
                               malloc_idle_pathsz,
                               &extended->idle_mi) != 0) {
@@ -2877,8 +2893,249 @@ static void print_json(const struct config *cfg, const struct slot *slots,
     fputc('\n', stdout);
 }
 
+/* Fixed-window experiments. Workers park on each side of the rusage
+   snapshots. The sampler uses stack storage so a valley read cannot
+   inadvertently trigger an allocator walk. */
+struct window_worker {
+    pthread_t thread;
+    size_t count;
+    void *pool[2124];
+    uint64_t rng, ops, warm_ops, frees[LAT_BUCKETS];
+};
+static struct window_worker window_workers[4];
+static pthread_barrier_t window_barrier;
+static int window_phase, window_sparse, window_mixed;
+static uint64_t window_deadline;
+
+static void window_error(const char *what)
+{
+    perror(what);
+    _Exit(2);
+}
+
+static long window_rss(void)
+{
+    char buf[4096];
+    int fd = open("/proc/self/smaps_rollup", O_RDONLY);
+    if (fd < 0)
+        window_error("smaps_rollup");
+    ssize_t n = read(fd, buf, sizeof(buf) - 1);
+    if (n <= 0 || close(fd))
+        window_error("read smaps_rollup");
+    buf[n] = 0;
+    char *line = strstr(buf, "\nRss:");
+    long rss;
+    if (!line || sscanf(line, "\nRss: %ld kB", &rss) != 1 || rss < 0)
+        window_error("incomplete RSS");
+    return rss;
+}
+
+static void *window_alloc(size_t n, unsigned char value)
+{
+    unsigned char *p = malloc(n);
+    if (!p)
+        window_error("worker malloc");
+    if (window_sparse) {
+        memset(p, value, n < 4096 ? n : 4096);
+        for (size_t i = 16384; i < n; i += 16384)
+            p[i] = value;
+    } else {
+        memset(p, value, n);
+    }
+    /* Keep payload writes observable through optimization. */
+    __asm__ volatile ("" : : "r"(p) : "memory");
+    return p;
+}
+
+static void window_free(struct window_worker *w, void *p, int sampled)
+{
+    if (sampled && p) {
+        uint64_t start = now_ns();
+        free(p);
+        w->frees[latency_bucket(now_ns() - start)]++;
+    } else {
+        free(p);
+    }
+}
+
+static void window_churn(struct window_worker *w, int measure)
+{
+    uint64_t r = xorshift64(&w->rng);
+    size_t n = window_mixed ? ((r % 640 < 576) ? (r % 64 + 1) * 16 :
+                              (r % 16 + 1) * 4096) : (r % 32 + 1) * 8192;
+    size_t idx = xorshift64(&w->rng) % w->count;
+    void *p = window_alloc(n, r);
+    window_free(w, w->pool[idx], measure && (w->ops % 64 == 0));
+    w->pool[idx] = p;
+    if (measure)
+        ++w->ops;
+    else
+        ++w->warm_ops;
+}
+
+static void *window_churn_worker(void *arg)
+{
+    struct window_worker *w = arg;
+    pthread_barrier_wait(&window_barrier);
+    while (!atomic_load_int(&window_phase))
+        window_churn(w, 0);
+    pthread_barrier_wait(&window_barrier);
+    pthread_barrier_wait(&window_barrier);
+    while (now_ns() < window_deadline)
+        window_churn(w, 1);
+    pthread_barrier_wait(&window_barrier);
+    pthread_barrier_wait(&window_barrier);
+    for (size_t i = 0; i < w->count; ++i)
+        free(w->pool[i]);
+    return NULL;
+}
+
+static uint64_t timeval_us(struct timeval t)
+{
+    return (uint64_t)t.tv_sec * 1000000 + t.tv_usec;
+}
+
+static void window_usage(struct rusage *u)
+{
+    if (getrusage(RUSAGE_SELF, u))
+        window_error("getrusage");
+}
+
+static int run_window(const char *load, int seconds, int trim)
+{
+    int valley = !strcmp(load, "idle") || !strcmp(load, "tick");
+    int tick = !strcmp(load, "tick");
+    int observer = !strcmp(load, "observer");
+    int threads = !strcmp(load, "w3") ? 4 : 1;
+    window_sparse = !strcmp(load, "sparse");
+    window_mixed = !strcmp(load, "w4");
+    if ((!valley && !observer && !window_sparse && !window_mixed &&
+         strcmp(load, "w2") && strcmp(load, "w3")) ||
+        seconds < 1 || seconds > 120 || (valley && seconds % 3) || (trim && !valley))
+        return 2;
+    struct window_worker *w = window_workers;
+    for (int i = 0; i < threads; ++i) {
+        w[i].rng = 71 ^ i;
+        w[i].count = window_mixed ? 2124 : 64;
+    }
+    int churn = !valley && !observer;
+    if (churn) {
+        if (pthread_barrier_init(&window_barrier, NULL, threads + 1))
+            window_error("barrier");
+        for (int i = 0; i < threads; ++i)
+            if (pthread_create(&w[i].thread, NULL, window_churn_worker, &w[i]))
+                window_error("pthread_create");
+        pthread_barrier_wait(&window_barrier);
+        sleep_seconds(3);
+        atomic_store_int(&window_phase, 1);
+        pthread_barrier_wait(&window_barrier);
+    }
+    uint64_t valley_rss[3] = {0}, trim_us = 0, trims = 0;
+    unsigned cycles = 0, samples = 0;
+    uint64_t rss_sum = 0;
+    struct rusage begin, end, whole;
+    void (*snapshot)(unsigned int *) = dlsym(RTLD_DEFAULT, "__malloc_eager_snapshot");
+    unsigned int before[4] = {0}, after[4] = {0};
+    if (snapshot)
+        snapshot(before);
+    window_rss();
+    window_usage(&begin);
+    uint64_t start = now_ns();
+    window_deadline = start + (uint64_t)seconds * 1000000000;
+    if (churn)
+        pthread_barrier_wait(&window_barrier);
+    if (valley) {
+        /* First valley is preceded by a 24 MiB peak. Subsequent peaks
+           refill precisely the alternating slots that were freed. */
+        for (int cycle = 0; cycle < (seconds + 2) / 3; ++cycle) {
+            for (int i = 0; i < 384; ++i)
+                if (!w->pool[i]) {
+                    w->pool[i] = window_alloc(65536, i);
+                    ++w->ops;
+                }
+            for (int i = 0; i < 384; i += 2) {
+                window_free(w, w->pool[i], 1);
+                w->pool[i] = NULL;
+            }
+            uint64_t valley_start = now_ns();
+            if (trim) {
+                trims += malloc_trim(0) != 0;
+                trim_us += (now_ns() - valley_start) / 1000;
+            }
+            for (int t = 1; t <= 30; ++t) {
+                sleep_until_ns(valley_start + t * UINT64_C(100000000));
+                if (tick) {
+                    void *small = window_alloc(48, t);
+                    window_free(w, small, 1);
+                    ++w->ops;
+                }
+                if (t == 5 || t == 15 || t == 30)
+                    valley_rss[t == 5 ? 0 : t == 15 ? 1 : 2] += window_rss();
+            }
+            ++cycles;
+        }
+    } else {
+        for (uint64_t t = start + 250000000; t < window_deadline; t += 500000000) {
+            sleep_until_ns(t);
+            rss_sum += window_rss();
+            ++samples;
+        }
+        if (churn)
+            pthread_barrier_wait(&window_barrier);
+        else
+            sleep_until_ns(window_deadline);
+    }
+    window_usage(&end);
+    if (snapshot)
+        snapshot(after);
+    double elapsed = (now_ns() - start) / 1e9;
+    if (churn) {
+        pthread_barrier_wait(&window_barrier);
+        for (int i = 0; i < threads; ++i)
+            pthread_join(w[i].thread, NULL);
+        pthread_barrier_destroy(&window_barrier);
+    } else if (valley) {
+        for (int i = 0; i < 384; ++i)
+            free(w->pool[i]);
+    }
+    uint64_t hist[LAT_BUCKETS] = {0}, ops = 0, warm = 0, nf = 0;
+    for (int i = 0; i < threads; ++i) {
+        ops += w[i].ops;
+        warm += w[i].warm_ops;
+        for (int b = 0; b < LAT_BUCKETS; ++b) {
+            hist[b] += w[i].frees[b];
+            nf += w[i].frees[b];
+        }
+    }
+    window_usage(&whole);
+    if (snapshot)
+        fprintf(stderr, "WINDOW calls=%u pages=%u walks=%u stopped=%u\n",
+                after[0]-before[0], after[1]-before[1], after[2]-before[2], after[3]);
+    printf("{\"elapsed_s\":%.6f,\"ops\":%" PRIu64 ",\"user_us\":%" PRIu64
+           ",\"sys_us\":%" PRIu64 ",\"minflt\":%ld,\"total_user_us\":%" PRIu64
+           ",\"total_sys_us\":%" PRIu64 ",\"total_minflt\":%ld,\"total_ops\":%" PRIu64
+           ",\"free_samples\":%" PRIu64 ",\"free_ns\":[%" PRIu64 ",%" PRIu64 ",%" PRIu64
+           "],\"rss_mean_kib\":%.1f,\"valley_kib\":[%.1f,%.1f,%.1f],\"valleys\":%u,"
+           "\"trim_us\":%" PRIu64 ",\"trim_released\":%" PRIu64 "}\n",
+           elapsed, ops, timeval_us(end.ru_utime)-timeval_us(begin.ru_utime),
+           timeval_us(end.ru_stime)-timeval_us(begin.ru_stime), end.ru_minflt-begin.ru_minflt,
+           timeval_us(whole.ru_utime), timeval_us(whole.ru_stime), whole.ru_minflt, ops+warm,
+           nf, hist_percentile(hist,50), hist_percentile(hist,99), hist_percentile(hist,99.9),
+           samples ? (double)rss_sum/samples : 0, cycles ? (double)valley_rss[0]/cycles : 0,
+           cycles ? (double)valley_rss[1]/cycles : 0, cycles ? (double)valley_rss[2]/cycles : 0,
+           cycles, trim_us, trims);
+    return fflush(stdout) || ferror(stdout) ? 2 : 0;
+}
+
 int main(int argc, char **argv)
 {
+    if (argc > 1 && strcmp(argv[1], "--window") == 0) {
+        uint64_t seconds;
+        if (argc != 5 || parse_u64(argv[3], &seconds) || seconds > 120 ||
+            (strcmp(argv[4], "0") && strcmp(argv[4], "1")))
+            return 2;
+        return run_window(argv[2], (int)seconds, argv[4][0] == '1');
+    }
     if (getenv("ALLOC_BENCH_RUN_STATS")) {
         report_start_ns = now_ns();
         if (atexit(report_run_counters))

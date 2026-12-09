@@ -1,0 +1,200 @@
+{
+ "architecture": "armv7l",
+ "page_bytes": 4096,
+ "reference_base": "d560c22",
+ "sha256": {
+  "alloc_bench": "f8a9d4d9259074fa015a8dffbd35e1dd1e3bc70a7095f74ae3ea8bb8087c46d3",
+  "bitmap": "1d1a1f776c303ba961ff82825bb87a7964cea0444a085bc9d8bdae0057a29f37",
+  "ld-linux.so.3": "367fa4a587a834e0f2f3835688737068cb81a075a3fa8c852680c985d292f8ee",
+  "libc.so.6": "b5abb50a75144e5c629d9b3ee33412761fc11fbe6c8d777a88e491e3424a3c90"
+ },
+ "patch_sha256": "1c71a9ebf914b2e6dec3dea5b498512de5488a6251afd39c160e7b217543def6",
+ "bench_symbol_versions": [
+  "2.4",
+  "2.10",
+  "2.17",
+  "2.34",
+  "2.38"
+ ],
+ "seed": 71,
+ "measurement_seconds": 15,
+ "churn_warmup_seconds": 3,
+ "repetitions": 3,
+ "thresholds": "glibc defaults",
+ "budget_bytes": 1048576,
+ "walk_limit_pages": 256,
+ "reference_intervals_ms": [
+  250,
+  1000
+ ],
+ "compiler": "reference GBS armv7l GCC",
+ "build_make_jobs": 4,
+ "host_selftest": [
+  "PASS build host",
+  "PASS A1 determinism",
+  "PASS A2 ASan+UBSan seven built-in profiles",
+  "PASS A3 RSS lower-bound sanity",
+  "PASS A4 JSON parse",
+  "PASS A5 armv7l ELF 32-bit ARM dynamic",
+  "PASS A6 burst-free-small fastbin residual",
+  "PASS A7a mixed idle-release retained free bytes",
+  "PASS A7b mixed idle-release idle-trim OS reclaim",
+  "PASS A8 new-profile determinism",
+  "PASS A9 v1 profile old-field compatibility",
+  "PASS A10 release orders and applicability instrumentation",
+  "PASS A11 cyclic progressive-release timing",
+  "SUMMARY PASS=13 FAIL=0"
+ ],
+ "emulated_smoke": {
+  "0": {
+   "run": {
+    "elapsed_s": 1.000266,
+    "ops": 45056,
+    "user_us": 985672,
+    "sys_us": 15991,
+    "minflt": 15854,
+    "total_user_us": 3941637,
+    "total_sys_us": 84992,
+    "total_minflt": 65586,
+    "total_ops": 179414,
+    "free_samples": 704,
+    "free_ns": [
+     276,
+     481,
+     24241
+    ],
+    "rss_mean_kib": 24398.0,
+    "valley_kib": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "valleys": 0,
+    "trim_us": 0,
+    "trim_released": 0
+   },
+   "stderr": [
+    "WINDOW calls=0 pages=0 walks=0 stopped=0",
+    "EAGER calls=0 bytes=0 walks=0 stopped=0"
+   ]
+  },
+  "1": {
+   "run": {
+    "elapsed_s": 1.000177,
+    "ops": 44917,
+    "user_us": 987479,
+    "sys_us": 13989,
+    "minflt": 15685,
+    "total_user_us": 3941833,
+    "total_sys_us": 82975,
+    "total_minflt": 64656,
+    "total_ops": 176873,
+    "free_samples": 702,
+    "free_ns": [
+     422,
+     770,
+     14131
+    ],
+    "rss_mean_kib": 23856.0,
+    "valley_kib": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "valleys": 0,
+    "trim_us": 0,
+    "trim_released": 0
+   },
+   "stderr": [
+    "WINDOW calls=45028 pages=2048925 walks=0 stopped=0",
+    "EAGER calls=177249 bytes=33175408640 walks=0 stopped=0"
+   ]
+  },
+  "6": {
+   "run": {
+    "elapsed_s": 1.000215,
+    "ops": 42812,
+    "user_us": 986132,
+    "sys_us": 14987,
+    "minflt": 14419,
+    "total_user_us": 3962640,
+    "total_sys_us": 58964,
+    "total_minflt": 61964,
+    "total_ops": 168949,
+    "free_samples": 669,
+    "free_ns": [
+     574,
+     8484,
+     49781
+    ],
+    "rss_mean_kib": 22832.0,
+    "valley_kib": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "valleys": 0,
+    "trim_us": 0,
+    "trim_released": 0
+   },
+   "stderr": [
+    "WINDOW calls=16575 pages=288659 walks=6748 stopped=0",
+    "EAGER calls=65580 bytes=4719013888 walks=26665 stopped=0"
+   ]
+  },
+  "7": {
+   "run": {
+    "elapsed_s": 1.000236,
+    "ops": 42467,
+    "user_us": 987620,
+    "sys_us": 13995,
+    "minflt": 14564,
+    "total_user_us": 3966510,
+    "total_sys_us": 57992,
+    "total_minflt": 61420,
+    "total_ops": 167560,
+    "free_samples": 664,
+    "free_ns": [
+     593,
+     9793,
+     10609
+    ],
+    "rss_mean_kib": 23880.0,
+    "valley_kib": [
+     0.0,
+     0.0,
+     0.0
+    ],
+    "valleys": 0,
+    "trim_us": 0,
+    "trim_released": 0
+   },
+   "stderr": [
+    "WINDOW calls=47587 pages=1174191 walks=6689 stopped=0",
+    "EAGER calls=187956 bytes=19001417728 walks=26441 stopped=0"
+   ]
+  }
+ },
+ "reference": {
+  "elapsed_from_first_connection_s": 2696,
+  "initial_transport_s": 605,
+  "first_scratch_cleanup_verified": true,
+  "second_scratch_cleanup_verified": false,
+  "recovered_original_trials": 35,
+  "completed_supplemental_trials": 18,
+  "completed_primary_trials": 80,
+  "resumed_roles": {
+   "original": 45
+  },
+  "supplemental_pressure_control_order": "after primary order entry 3 and before completion of entry 4"
+ },
+ "stock": {
+  "attempts_s": [
+   2,
+   46
+  ],
+  "cleanup_verified": true,
+  "subsequent_read_only_mount_query_s": "less than 1",
+  "normal_launch_exit": 126
+ }
+}

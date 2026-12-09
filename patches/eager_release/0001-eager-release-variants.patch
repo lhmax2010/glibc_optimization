@@ -1,11 +1,45 @@
+diff --git a/elf/dl-tunables.h b/elf/dl-tunables.h
+index d6d1ef94bd..0d6b060b3f 100644
+--- a/elf/dl-tunables.h
++++ b/elf/dl-tunables.h
+@@ -45,6 +45,11 @@ typedef void (*tunable_callback_t) (tunable_val_t *);
+ #define TUNABLE_ENUM_NAME(__top,__ns,__id) TUNABLE_ENUM_NAME1 (__top,__ns,__id)
+ #define TUNABLE_ENUM_NAME1(__top,__ns,__id) __top ## _ ## __ns ## _ ## __id
+ 
++#if defined __arm__ && __WORDSIZE == 32
++# define MALLOC_EAGER_RELEASE_MAX 7
++#else
++# define MALLOC_EAGER_RELEASE_MAX 3
++#endif
+ #include "dl-tunable-list.h"
+ 
+ extern void __tunables_init (char **);
 diff --git a/elf/dl-tunables.list b/elf/dl-tunables.list
-index 40ac5b3776..00eff67c50 100644
+index 40ac5b3776..a3170e1b56 100644
 --- a/elf/dl-tunables.list
 +++ b/elf/dl-tunables.list
-@@ -46,6 +46,16 @@ glibc {
+@@ -46,6 +46,34 @@ glibc {
        type: SIZE_T
        env_alias: MALLOC_MMAP_THRESHOLD_
      }
++    eager_stats {
++      type: INT_32
++      minval: 0
++      maxval: 2
++      default: 0
++    }
++    eager_release_walk_pages {
++      type: INT_32
++      minval: 1
++      maxval: 65536
++      default: 256
++    }
++    eager_release_interval_ms {
++      type: INT_32
++      minval: 1
++      maxval: 2147483647
++      default: 1000
++    }
 +    eager_release_budget {
 +      type: SIZE_T
 +      default: 1048576
@@ -13,27 +47,62 @@ index 40ac5b3776..00eff67c50 100644
 +    eager_release {
 +      type: INT_32
 +      minval: 0
-+      maxval: 5
++      maxval: MALLOC_EAGER_RELEASE_MAX
 +      default: 0
 +    }
      trim_threshold {
        type: SIZE_T
        env_alias: MALLOC_TRIM_THRESHOLD_
+diff --git a/malloc/Versions b/malloc/Versions
+index c763395c6d..1a9671c19d 100644
+--- a/malloc/Versions
++++ b/malloc/Versions
+@@ -68,6 +68,7 @@ libc {
+     mallinfo2;
+   }
+   GLIBC_PRIVATE {
++    __malloc_eager_snapshot;
+     # Internal startup hook for libpthread.
+     __libc_malloc_pthread_startup;
+ 
 diff --git a/malloc/arena.c b/malloc/arena.c
-index cfb1ff8854..1a87dde33d 100644
+index cfb1ff8854..423aeafcb1 100644
 --- a/malloc/arena.c
 +++ b/malloc/arena.c
-@@ -297,6 +297,8 @@ ptmalloc_init (void)
+@@ -297,6 +297,15 @@ ptmalloc_init (void)
  
    malloc_init_state (&main_arena);
  
 +  mp_.eager_release_budget = TUNABLE_GET (eager_release_budget, size_t, NULL);
 +  mp_.eager_release = TUNABLE_GET (eager_release, int32_t, NULL);
++#if !defined __arm__ || __WORDSIZE != 32
++  mp_.eager_release = MIN (3, mp_.eager_release);
++  TUNABLE_SET_WITH_BOUNDS (eager_release, mp_.eager_release, 0, 3);
++#endif
++  mp_.eager_stats = TUNABLE_GET (eager_stats, int32_t, NULL);
++  mp_.eager_walk_pages = TUNABLE_GET (eager_release_walk_pages, int32_t, NULL);
++  mp_.eager_interval = TUNABLE_GET (eager_release_interval_ms, int32_t, NULL);
    TUNABLE_GET (top_pad, size_t, TUNABLE_CALLBACK (set_top_pad));
    TUNABLE_GET (perturb, int32_t, TUNABLE_CALLBACK (set_perturb_byte));
    TUNABLE_GET (mmap_threshold, size_t, TUNABLE_CALLBACK (set_mmap_threshold));
+@@ -525,6 +534,7 @@ shrink_heap (heap_info *h, long diff)
+     __madvise ((char *) h + new_size, diff, MADV_DONTNEED);
+   /*fprintf(stderr, "shrink %p %08lx\n", h, new_size);*/
+ 
++  eager_forget ((char *) h + new_size, diff);
+   h->size = new_size;
+   LIBC_PROBE (memory_heap_less, 2, h, h->size);
+   return 0;
+@@ -564,6 +574,7 @@ heap_trim (heap_info *heap, size_t pad)
+       LIBC_PROBE (memory_heap_free, 2, heap, heap->size);
+       if ((char *) heap + max_size == aligned_heap_area)
+ 	aligned_heap_area = NULL;
++      eager_forget (heap, heap->size);
+       __munmap (heap, max_size);
+       heap = prev_heap;
+       if (!prev_inuse (p)) /* consolidate backward */
 diff --git a/malloc/malloc.c b/malloc/malloc.c
-index e39354595e..97081a2bad 100644
+index e39354595e..0c4196be21 100644
 --- a/malloc/malloc.c
 +++ b/malloc/malloc.c
 @@ -223,6 +223,7 @@
@@ -44,208 +113,435 @@ index e39354595e..97081a2bad 100644
  #include <assert.h>
  
  #include <shlib-compat.h>
-@@ -1821,6 +1822,8 @@ struct malloc_state
+@@ -1821,6 +1822,10 @@ struct malloc_state
    /* Note this is a bool but not all targets support atomics on booleans.  */
    int have_fastchunks;
  
 +  size_t eager_pending_bytes;
++  unsigned eager_bin, eager_index, eager_last_ms, eager_followup, eager_new_candidates;
++  uintptr_t eager_next;
 +
    /* Fastbins */
    mfastbinptr fastbinsY[NFASTBINS];
  
-@@ -1861,6 +1864,8 @@ struct malloc_par
+@@ -1861,6 +1866,9 @@ struct malloc_par
    INTERNAL_SIZE_T mmap_threshold;
    INTERNAL_SIZE_T arena_test;
    INTERNAL_SIZE_T arena_max;
-+  int eager_release;
++  int eager_release, eager_stats;
++  unsigned eager_walk_pages, eager_interval;
 +  size_t eager_release_budget;
  
    /* Transparent Large Page support.  */
    INTERNAL_SIZE_T thp_pagesize;
-@@ -4657,6 +4662,151 @@ _int_free (mstate av, mchunkptr p, int have_lock)
-   }
- }
+@@ -1977,11 +1985,264 @@ static void tcache_thread_shutdown (void);
  
-+/* ARM32 experiment. Each word covers 32 consecutive 4 KiB addresses.
-+   Mark only successful releases. Clear the newly freed extent (including
-+   touched boundary metadata) before consulting the history of its neighbors. */
-+#if __WORDSIZE == 32
-+static unsigned int advised_pages[1U << 15];
-+#endif
-+static unsigned int eager_calls, eager_pages, eager_walks;
-+static unsigned int eager_time_low, eager_time_high;
+ /* ------------------ Testing support ----------------------------------*/
+ 
++/* History is indexed by virtual 4 KiB units on ARM32. Updates to different
++   arenas can share a bitmap word. No cursor ever dereferences a saved chunk. */
++#if defined __arm__ && __WORDSIZE == 32
++static unsigned int advised_pages[1U << 15], candidate_pages[1U << 15];
 +
 +static void
-+eager_advise (uintptr_t lo, uintptr_t hi, size_t page, int advice)
++eager_forget (void *p, size_t size)
 +{
-+  __atomic_fetch_add (&eager_calls, 1, __ATOMIC_RELAXED);
-+  __atomic_fetch_add (&eager_pages, (hi - lo) / page, __ATOMIC_RELAXED);
-+  int rc = __madvise ((void *) lo, hi - lo, advice);
-+#if __WORDSIZE == 32
-+  if (rc == 0 && mp_.eager_release >= 4)
-+    for (; lo < hi; lo += page)
-+      {
-+        unsigned int n = lo >> 12;
-+        __atomic_fetch_or (&advised_pages[n >> 5], 1U << (n & 31),
-+                           __ATOMIC_RELAXED);
-+      }
-+#else
-+  (void) rc;
-+#endif
++  if (mp_.eager_release < 4 || size == 0)
++    return;
++  unsigned first = (uintptr_t) p >> 12;
++  unsigned last = ((uintptr_t) p + size - 1) >> 12;
++  while (first <= last)
++    {
++      unsigned end = MIN (last, first | 31);
++      unsigned mask = (~0U << (first & 31)) & (~0U >> (31 - (end & 31)));
++      unsigned i = first >> 5;
++      if (__atomic_load_n (&advised_pages[i], __ATOMIC_RELAXED) & mask)
++        __atomic_fetch_and (&advised_pages[i], ~mask, __ATOMIC_RELAXED);
++      if (__atomic_load_n (&candidate_pages[i], __ATOMIC_RELAXED) & mask)
++        __atomic_fetch_and (&candidate_pages[i], ~mask, __ATOMIC_RELAXED);
++      first = end + 1;
++    }
++}
++
++static int
++eager_bit (unsigned int *map, uintptr_t addr)
++{
++  unsigned n = addr >> 12;
++  return (__atomic_load_n (&map[n >> 5], __ATOMIC_RELAXED) >> (n & 31)) & 1;
 +}
 +
 +static void
-+eager_advise_chunk (mchunkptr p, size_t size, int mode)
++eager_mark (unsigned int *map, uintptr_t lo, uintptr_t hi)
 +{
-+  size_t page = GLRO (dl_pagesize);
-+  uintptr_t lo = ALIGN_UP ((uintptr_t) p + sizeof (struct malloc_chunk), page);
-+  uintptr_t hi = ALIGN_DOWN ((uintptr_t) p + size, page);
-+  if (hi <= lo || (mode == 3 && hi - lo < 16 * page))
-+    return;
-+#if __WORDSIZE == 32
++  for (; lo < hi; lo += 4096)
++    {
++      unsigned n = lo >> 12;
++      __atomic_fetch_or (&map[n >> 5], 1U << (n & 31), __ATOMIC_RELAXED);
++    }
++}
++#else
++static inline void eager_forget (void *p, size_t size) { }
++#endif
++
++static unsigned int eager_stopped, eager_calls, eager_pages, eager_walks;
++
++static int
++eager_advise (uintptr_t lo, uintptr_t hi, int advice)
++{
++  if (__atomic_load_n (&eager_stopped, __ATOMIC_RELAXED))
++    return 0;
++  if (__madvise ((void *) lo, hi - lo, advice) != 0)
++    {
++      __atomic_store_n (&eager_stopped, 1, __ATOMIC_RELAXED);
++      return 0;
++    }
++  if (mp_.eager_stats)
++    {
++      __atomic_fetch_add (&eager_calls, 1, __ATOMIC_RELAXED);
++      __atomic_fetch_add (&eager_pages, (hi - lo) / GLRO (dl_pagesize),
++                          __ATOMIC_RELAXED);
++    }
++  return 1;
++}
++
++static void
++eager_range (mstate av, uintptr_t lo, uintptr_t hi, int mode)
++{
++#if defined __arm__ && __WORDSIZE == 32
 +  if (mode >= 4)
 +    {
-+      uintptr_t run = lo;
-+      for (uintptr_t a = lo; a < hi; a += page)
++      size_t page = GLRO (dl_pagesize);
++      while (lo < hi)
 +        {
-+          unsigned int n = a >> 12;
-+          if (__atomic_load_n (&advised_pages[n >> 5], __ATOMIC_RELAXED)
-+              & (1U << (n & 31)))
++          int old = eager_bit (advised_pages, lo);
++          int aged = mode >= 6 && eager_bit (candidate_pages, lo);
++          uintptr_t end = lo + page;
++          while (end < hi && eager_bit (advised_pages, end) == old
++                 && (mode < 6 || eager_bit (candidate_pages, end) == aged))
++            end += page;
++          if (!old)
 +            {
-+              if (run < a)
-+                eager_advise (run, a, page, MADV_DONTNEED);
-+              run = a + page;
++              if (mode >= 6 && !aged)
++                {
++                  if (mode == 7 && !eager_advise (lo, end, MADV_FREE))
++                    return;
++                  eager_mark (candidate_pages, lo, end);
++                  av->eager_new_candidates = 1;
++                }
++              else
++                {
++                  if (!eager_advise (lo, end, MADV_DONTNEED))
++                    return;
++                  eager_mark (advised_pages, lo, end);
++                }
 +            }
++          lo = end;
 +        }
-+      if (run < hi)
-+        eager_advise (run, hi, page, MADV_DONTNEED);
 +      return;
 +    }
 +#endif
-+  eager_advise (lo, hi, page, mode == 2 ? MADV_FREE : MADV_DONTNEED);
++  eager_advise (lo, hi, mode == 2 ? MADV_FREE : MADV_DONTNEED);
 +}
 +
-+/* The caller owns the arena. Bin 1 is the unsorted bin. Fastbins and
-+   tcache contain unconsolidated chunks and are excluded. */
++/* Resume by bin, ordinal and next page. Bin mutation may change which
++   chunk occupies an ordinal. Recompute the extent under the arena lock. */
 +static void
 +eager_walk (mstate av)
 +{
-+  struct timespec before, after;
-+  int timed = __clock_gettime (CLOCK_MONOTONIC, &before) == 0;
-+  for (unsigned int i = 1; i < NBINS; ++i)
++  size_t page = GLRO (dl_pagesize);
++  unsigned left = mp_.eager_walk_pages;
++  if (mp_.eager_stats)
++    __atomic_fetch_add (&eager_walks, 1, __ATOMIC_RELAXED);
++  if (!av->eager_bin)
++    av->eager_bin = 1;
++  for (; av->eager_bin <= NBINS; ++av->eager_bin)
 +    {
-+      mbinptr bin = bin_at (av, i);
-+      for (mchunkptr p = first (bin); p != bin; p = p->fd)
-+        eager_advise_chunk (p, chunksize (p), 5);
++      int top = av->eager_bin == NBINS;
++      mbinptr bin = top ? NULL : bin_at (av, av->eager_bin);
++      mchunkptr p = top ? av->top : first (bin);
++      for (unsigned i = 0; !top && i < av->eager_index && p != bin; ++i)
++        p = p->fd;
++      for (; p != bin; p = top ? NULL : p->fd)
++        {
++          size_t reserve = top && mp_.eager_release >= 6 ? 65536 : sizeof (*p);
++          uintptr_t lo = ALIGN_UP ((uintptr_t) p + reserve, page);
++          uintptr_t hi = ALIGN_DOWN ((uintptr_t) p + chunksize (p), page);
++          if (av->eager_next > lo && av->eager_next <= hi)
++            lo = av->eager_next;
++          av->eager_next = 0;
++          if (lo < hi)
++            {
++              if (left == 0)
++                return;
++              unsigned count = MIN ((hi - lo) / page, left);
++              uintptr_t end = lo + count * page;
++              eager_range (av, lo, end, mp_.eager_release);
++              left -= count;
++              if (end < hi)
++                {
++                  av->eager_next = end;
++                  return;
++                }
++            }
++          ++av->eager_index;
++        }
++      av->eager_index = 0;
++      av->eager_next = 0;
 +    }
-+  eager_advise_chunk (av->top, chunksize (av->top), 5);
-+  __atomic_fetch_add (&eager_walks, 1, __ATOMIC_RELAXED);
-+  if (timed && __clock_gettime (CLOCK_MONOTONIC, &after) == 0)
++  av->eager_bin = 1;
++  /* A second sweep must age the last candidates, even without more merges. */
++  av->eager_followup = av->eager_new_candidates;
++  av->eager_new_candidates = 0;
++}
++
++static void
++eager_tick_locked (mstate av)
++{
++  if (!av->eager_pending_bytes || __atomic_load_n (&eager_stopped, __ATOMIC_RELAXED))
++    return;
++  int due = av->eager_pending_bytes > mp_.eager_release_budget;
++  unsigned now = 0;
++  if (mp_.eager_release >= 6)
 +    {
-+      uint64_t ns = (int64_t) (after.tv_sec - before.tv_sec) * 1000000000
-+                    + (after.tv_nsec - before.tv_nsec);
-+      unsigned int low = ns;
-+      unsigned int prior = __atomic_fetch_add (&eager_time_low, low,
-+                                                __ATOMIC_RELAXED);
-+      __atomic_fetch_add (&eager_time_high, (ns >> 32) + (prior + low < prior),
-+                          __ATOMIC_RELAXED);
++      struct timespec ts;
++      if (__clock_gettime (CLOCK_MONOTONIC_COARSE, &ts) == 0)
++        {
++          now = (unsigned) ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
++          if (!av->eager_last_ms)
++            av->eager_last_ms = now;
++          due |= now - av->eager_last_ms >= mp_.eager_interval;
++        }
++    }
++  if (due)
++    {
++      eager_walk (av);
++      av->eager_last_ms = now;
++      av->eager_pending_bytes = !!(av->eager_bin != 1 || av->eager_index
++                                   || av->eager_next || av->eager_followup);
 +    }
 +}
 +
 +static inline void
-+eager_free_pages (mstate av, mchunkptr merged, INTERNAL_SIZE_T size, mchunkptr released,
-+                  mchunkptr following)
++eager_free_pages (mstate av, mchunkptr p, size_t size)
 +{
 +  int mode = mp_.eager_release;
-+  if (__glibc_likely (mode == 0))
++  if (__glibc_likely (!mode) || __atomic_load_n (&eager_stopped, __ATOMIC_RELAXED))
 +    return;
++  eager_forget (p, size);
 +  size_t page = GLRO (dl_pagesize);
-+  uintptr_t lo = ALIGN_UP ((uintptr_t) merged + sizeof (struct malloc_chunk), page);
-+  uintptr_t hi = ALIGN_DOWN ((uintptr_t) merged + size, page);
-+#if __WORDSIZE == 32
-+  if (mode >= 4)
-+    {
-+      for (uintptr_t a = ALIGN_DOWN ((uintptr_t) released, page);
-+           a <= (uintptr_t) following + sizeof (struct malloc_chunk) - 1;
-+           a += page)
-+        {
-+          unsigned int n = a >> 12;
-+          __atomic_fetch_and (&advised_pages[n >> 5], ~(1U << (n & 31)),
-+                              __ATOMIC_RELAXED);
-+        }
-+    }
-+#endif
++  uintptr_t lo = ALIGN_UP ((uintptr_t) p + sizeof (*p), page);
++  uintptr_t hi = ALIGN_DOWN ((uintptr_t) p + size, page);
 +  if (hi <= lo)
 +    return;
-+  int saved_errno = errno;
-+  if (mode == 5)
++  int saved = errno;
++  if (mode >= 5)
 +    {
-+      /* Compare before adding, so a large byte budget cannot wrap. */
-+      if (hi - lo > mp_.eager_release_budget - av->eager_pending_bytes)
-+        {
-+          eager_walk (av);
-+          av->eager_pending_bytes = 0;
-+        }
-+      else
-+        av->eager_pending_bytes += hi - lo;
++      size_t n = hi - lo;
++      av->eager_pending_bytes += MIN (SIZE_MAX - av->eager_pending_bytes, n);
++      eager_tick_locked (av);
 +    }
-+  else
-+    eager_advise_chunk (merged, size, mode);
-+  __set_errno (saved_errno);
++  else if (mode != 3 || hi - lo >= 16 * page)
++    eager_range (av, lo, hi, mode);
++  __set_errno (saved);
 +}
 +
 +#if IS_IN (libc)
++/* Experimental read-only ABI for aligned observation windows. */
++void __malloc_eager_snapshot (unsigned int result[4]);
++void
++__malloc_eager_snapshot (unsigned int result[4])
++{
++  result[0] = __atomic_load_n (&eager_calls, __ATOMIC_RELAXED);
++  result[1] = __atomic_load_n (&eager_pages, __ATOMIC_RELAXED);
++  result[2] = __atomic_load_n (&eager_walks, __ATOMIC_RELAXED);
++  result[3] = __atomic_load_n (&eager_stopped, __ATOMIC_RELAXED);
++}
++
 +void __malloc_eager_report (void) attribute_hidden;
 +void
 +__malloc_eager_report (void)
 +{
-+  if (__libc_secure_getenv ("EAGER_RELEASE_STATS") != NULL)
-+    __dprintf (2, "EAGER calls=%u bytes=%llu walks=%u walk_ns=%llu\n",
++  if (mp_.eager_stats)
++    __dprintf (2, "EAGER calls=%u bytes=%llu walks=%u stopped=%u\n",
 +               __atomic_load_n (&eager_calls, __ATOMIC_RELAXED),
 +               (unsigned long long) __atomic_load_n (&eager_pages, __ATOMIC_RELAXED)
-+               * GLRO (dl_pagesize),
-+               __atomic_load_n (&eager_walks, __ATOMIC_RELAXED),
-+               ((unsigned long long) __atomic_load_n (&eager_time_high,
-+                                                      __ATOMIC_RELAXED) << 32)
-+               | __atomic_load_n (&eager_time_low, __ATOMIC_RELAXED));
++               * GLRO (dl_pagesize), __atomic_load_n (&eager_walks, __ATOMIC_RELAXED),
++               __atomic_load_n (&eager_stopped, __ATOMIC_RELAXED));
++#if defined __arm__ && __WORDSIZE == 32
++  if (mp_.eager_stats == 2)
++    {
++      unsigned marked = 0, resident = 0, invalid = 0;
++      for (unsigned n = 0; n < (1U << 20); ++n)
++        if (eager_bit (advised_pages, (uintptr_t) n << 12))
++          {
++            unsigned char vec;
++            ++marked;
++            if (INTERNAL_SYSCALL_CALL (mincore, (void *) ((uintptr_t) n << 12),
++                                       4096, &vec) != 0)
++              ++invalid;
++            else
++              resident += vec & 1;
++          }
++      __dprintf (2, "MINCORE marked=%u resident=%u invalid=%u\n",
++                 marked, resident, invalid);
++    }
++#endif
 +}
 +#endif
 +
- /* Try to merge chunk P of SIZE bytes with its neighbors.  Put the
-    resulting chunk on the appropriate bin list.  P must not be on a
-    bin list yet, and it can be in use.  */
-@@ -4683,6 +4833,7 @@ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+ static int perturb_byte;
+ 
+ static void
+ alloc_perturb (char *p, size_t n)
+ {
++  if (__glibc_unlikely (mp_.eager_release >= 4))
++    eager_forget (mem2chunk (p), chunksize (mem2chunk (p)));
+   if (__glibc_unlikely (perturb_byte))
+     memset (p, perturb_byte ^ 0xff, n);
+ }
+@@ -2930,7 +3191,7 @@ sysmalloc (INTERNAL_SIZE_T nb, mstate av)
+   if ((unsigned long) (size) >= (unsigned long) (nb + MINSIZE))
+     {
+       remainder_size = size - nb;
+-      remainder = chunk_at_offset (p, nb);
++      eager_forget (p, nb + sizeof (*p));      remainder = chunk_at_offset (p, nb);
+       av->top = remainder;
+       set_head (p, nb | PREV_INUSE | (av != &main_arena ? NON_MAIN_ARENA : 0));
+       set_head (remainder, remainder_size | PREV_INUSE);
+@@ -2997,6 +3258,7 @@ systrim (size_t pad, mstate av)
+          some downstream failure.)
+        */
+ 
++      eager_forget (current_brk - extra, extra);
+       MORECORE (-extra);
+       new_brk = (char *) (MORECORE (0));
+ 
+@@ -4102,7 +4364,7 @@ _int_malloc (mstate av, size_t bytes)
+             {
+               /* split and reattach remainder */
+               remainder_size = size - nb;
+-              remainder = chunk_at_offset (victim, nb);
++              eager_forget (victim, nb + sizeof (*victim));              remainder = chunk_at_offset (victim, nb);
+               unsorted_chunks (av)->bk = unsorted_chunks (av)->fd = remainder;
+               av->last_remainder = remainder;
+               remainder->bk = remainder->fd = unsorted_chunks (av);
+@@ -4288,7 +4550,7 @@ _int_malloc (mstate av, size_t bytes)
+               /* Split */
+               else
+                 {
+-                  remainder = chunk_at_offset (victim, nb);
++                  eager_forget (victim, nb + sizeof (*victim));                  remainder = chunk_at_offset (victim, nb);
+                   /* We cannot assume the unsorted list is empty and therefore
+                      have to perform a complete insert here.  */
+                   bck = unsorted_chunks (av);
+@@ -4391,7 +4653,7 @@ _int_malloc (mstate av, size_t bytes)
+               /* Split */
+               else
+                 {
+-                  remainder = chunk_at_offset (victim, nb);
++                  eager_forget (victim, nb + sizeof (*victim));                  remainder = chunk_at_offset (victim, nb);
+ 
+                   /* We cannot assume the unsorted list is empty and therefore
+                      have to perform a complete insert here.  */
+@@ -4449,7 +4711,7 @@ _int_malloc (mstate av, size_t bytes)
+       if ((unsigned long) (size) >= (unsigned long) (nb + MINSIZE))
+         {
+           remainder_size = size - nb;
+-          remainder = chunk_at_offset (victim, nb);
++          eager_forget (victim, nb + sizeof (*victim));          remainder = chunk_at_offset (victim, nb);
+           av->top = remainder;
+           set_head (victim, nb | PREV_INUSE |
+                     (av != &main_arena ? NON_MAIN_ARENA : 0));
+@@ -4511,6 +4773,15 @@ _int_free (mstate av, mchunkptr p, int have_lock)
+     malloc_printerr ("free(): invalid size");
+ 
+   check_inuse_chunk(av, p);
++  if (__glibc_unlikely (mp_.eager_release >= 6) && !chunk_is_mmapped (p))
++    {
++      if (!have_lock)
++        __libc_lock_lock (av->mutex);
++      eager_tick_locked (av);
++      if (!have_lock)
++        __libc_lock_unlock (av->mutex);
++    }
++
+ 
+ #if USE_TCACHE
+   {
+@@ -4683,6 +4954,7 @@ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
        || __builtin_expect (nextsize >= av->system_mem, 0))
      malloc_printerr ("free(): invalid next size (normal)");
  
-+  mchunkptr released = p;
++
    free_perturb (chunk2mem(p), size - CHUNK_HDR_SZ);
  
    /* Consolidate backward.  */
-@@ -4698,6 +4849,7 @@ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+@@ -4698,6 +4970,7 @@ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
  
    /* Write the chunk header, maybe after merging with the following chunk.  */
    size = _int_free_create_chunk (av, p, size, nextchunk, nextsize);
-+  eager_free_pages (av, p, size, released, nextchunk);
++  eager_free_pages (av, p, size);
    _int_free_maybe_consolidate (av, size);
  }
  
-@@ -4855,6 +5007,7 @@ static void malloc_consolidate(mstate av)
+@@ -4855,6 +5128,7 @@ static void malloc_consolidate(mstate av)
  	nextp = REVEAL_PTR (p->fd);
  
  	/* Slightly streamlined version of consolidation code in free() */
-+	mchunkptr released = p;
++
  	size = chunksize (p);
  	nextchunk = chunk_at_offset(p, size);
  	nextsize = chunksize(nextchunk);
-@@ -4898,6 +5051,7 @@ static void malloc_consolidate(mstate av)
+@@ -4898,6 +5172,7 @@ static void malloc_consolidate(mstate av)
  	  av->top = p;
  	}
  
-+        eager_free_pages (av, p, size, released, nextchunk);
++        eager_free_pages (av, p, size);
        } while ( (p = nextp) != 0);
  
      }
+@@ -4952,6 +5227,7 @@ _int_realloc (mstate av, mchunkptr oldp, INTERNAL_SIZE_T oldsize,
+           (unsigned long) (newsize = oldsize + nextsize) >=
+           (unsigned long) (nb + MINSIZE))
+         {
++          eager_forget (oldp, nb + sizeof (*oldp));
+           set_head_size (oldp, nb | (av != &main_arena ? NON_MAIN_ARENA : 0));
+           av->top = chunk_at_offset (oldp, nb);
+           set_head (av->top, (newsize - nb) | PREV_INUSE);
+@@ -4966,6 +5242,7 @@ _int_realloc (mstate av, mchunkptr oldp, INTERNAL_SIZE_T oldsize,
+                (unsigned long) (nb))
+         {
+           newp = oldp;
++          eager_forget (next, nextsize);
+           unlink_chunk (av, next);
+         }
+ 
+@@ -5014,7 +5291,7 @@ _int_realloc (mstate av, mchunkptr oldp, INTERNAL_SIZE_T oldsize,
+     }
+   else   /* split remainder */
+     {
+-      remainder = chunk_at_offset (newp, nb);
++      eager_forget (newp, nb + sizeof (*newp));      remainder = chunk_at_offset (newp, nb);
+       /* Clear any user-space tags before writing the header.  */
+       remainder = tag_region (remainder, remainder_size);
+       set_head_size (newp, nb | (av != &main_arena ? NON_MAIN_ARENA : 0));
+@@ -5101,6 +5378,7 @@ _int_memalign (mstate av, size_t alignment, size_t bytes)
+         }
+ 
+       /* Otherwise, give back leader, use the rest */
++      eager_forget (newp, newsize);
+       set_head (newp, newsize | PREV_INUSE |
+                 (av != &main_arena ? NON_MAIN_ARENA : 0));
+       set_inuse_bit_at_offset (newp, newsize);
+@@ -5129,7 +5407,7 @@ _int_memalign (mstate av, size_t alignment, size_t bytes)
+ 		 MINSIZE, or if the following chunk is unused (top
+ 		 chunk or unused in-heap chunk).  Otherwise we would
+ 		 create a chunk that is smaller than MINSIZE.  */
+-	      remainder = chunk_at_offset (p, nb);
++	      eager_forget (p, nb + sizeof (*p));	      remainder = chunk_at_offset (p, nb);
+ 	      set_head_size (p, nb);
+ 	      remainder_size = _int_free_create_chunk (av, remainder,
+ 						       remainder_size,
 diff --git a/stdlib/exit.c b/stdlib/exit.c
 index 5166c78044..8021440f99 100644
 --- a/stdlib/exit.c

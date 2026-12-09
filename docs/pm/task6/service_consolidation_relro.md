@@ -6,9 +6,11 @@ The analysis covers 940 matched libraries. 434 map into at least two selected se
 
 ## Estimation rule
 
-For a library in a proposed group, sum its measured RELRO + RW Private_Dirty across the group and subtract the largest observed copy. This is a conservative choice of retained copy within the snapshot model. With equal copies it is exactly `(n − 1) × per-service dirty`. A zero dirty reading contributes zero. Different dirty pages, data ownership, or additional allocations in the merged service can change the realized saving. Heap, stacks, and other anonymous memory are outside the estimate, apart from ELF BSS that can be attributed to its writable segment.
+For a library in a proposed group, sum its measured RELRO + RW Private_Dirty across the group and subtract the largest observed copy. Including writable data gives a model-dependent upper bound for RW. The model retains the largest observed copy of each library. With equal copies it is exactly `(n − 1) × per-service dirty`. A zero dirty reading contributes zero. Different dirty pages, data ownership, or additional allocations in the merged service can change the realized saving. Heap, stacks, and other anonymous memory are outside the estimate, apart from ELF BSS that can be attributed to its writable segment.
 
 Across all 81 services the sum of per-library duplicated estimates is **67,452 KiB**. It is a hypothetical all-service comparison under the model. Each proposed group changes isolation and fault domains. The estimate assumes the same set of libraries remains loaded in the merged service. Ranked groups overlap and their estimates are not additive.
+
+Counting only RELRO gives **57,072 KiB** across all 81 services and **6,184 KiB** in the leading five-service group. Including writable data gives 7,144 KiB for that same group. [Per-image model and inputs](../task9/evidence/model.py) · [Computed bounds](../task9/evidence/bounds.json)
 
 ## Top 15 groups across sizes two to five
 

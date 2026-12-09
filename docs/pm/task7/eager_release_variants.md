@@ -1,123 +1,95 @@
-# Budgeted eager page release on armv7l
+# Aged eager page release and lifecycle trim on armv7l
 
-This is a functional re-implementation of the product’s eager page release on public Tizen glibc (tizen_base d560c22). The measurements below are from the RPi4 reference system.
+The experiment uses a reimplementation on public Tizen glibc (tizen_base d560c22). The stock image denied execution of the benchmark, so product consistency remains unverified. All trials use glibc's default mmap and trim thresholds. Task 8 imposed threshold overrides, so its absolute measurements belong to a different configuration. [Stock-runtime comparison](../task9/product_checks.md)
 
-**Product hypothesis.** Test mode 5 with a 1 MiB per-arena budget first. It retained 93.6% of mode 1’s W1 valley RSS reduction. It recovered 23.3%, 26.8% and 39.9% of the added CPU cost per operation on W2, W3 and W4. Both budgets left most of the CPU and minor-fault penalty in every workload. The 256 KiB budget is the tighter first-valley memory option: it kept 98.9% of the saving, with smaller throughput gains in churn. The product comparison remains open because the TV window was closed. [Product checks](../task8/product_checks.md)
+Mode 0 leaves eager advice off. Mode 1 advises immediately. Modes 6s and 6l age a candidate across walks at 250 and 1,000 ms respectively. Mode 7l uses lazy advice on the first encounter and discarding advice on the next at 1,000 ms. All walk groups use a 1 MiB trigger budget, 256-page visit limit and a 64 KiB top reserve. The page limit includes candidate marking and already-advised pages visited. The cursor resumes by bin, ordinal and page, with extents revalidated under the arena lock. A changed bin can move a chunk to a different ordinal. The limit constrains page processing, while seeking the ordinal can revisit earlier list nodes. The walker always skips the first 64 KiB of the current top. It does not prefault a new top or pin those pages against kernel reclaim. A free-driven timer cannot wake a fully idle allocator. The lifecycle trim group explicitly trims at the start of each valley. A zero trim return is a valid observation. [Allocator patch](../../../patches/eager_release/0001-eager-release-variants.patch) · [Runner with parameter assignments](../task9/evidence/run_windows.sh)
 
 ## Measurement
 
-GBS built and packaged the reference armv7l runtime with four make jobs. Before board access, an emulated armv7l test verified the contents of 1,200 allocations across 64 replacement slots with budgets of 0 B, 256 KiB, 1 MiB and the maximum 32-bit value. Walk counts were 1,151, 280, 88 and 0 respectively. A separate W4 smoke run checked distribution weights, slot count, full touch and RSS sampling. The exclusive shared-host lock covered the board session after build and host preparation completed. The ELF dependency listing selected the scratch libc through the explicit patched loader. The loader listed eager_release defaults of mode 0 and budget 1 MiB. The Task 5 lazy-free extension is absent. The treatment used a 1 MiB mmap threshold and a 256 MiB automatic trim threshold in every launch. In the experimental patch, `glibc.malloc.eager_release` selects the arm and `glibc.malloc.eager_release_budget` is in bytes. Explicit-loader invocations enabled `EAGER_RELEASE_STATS=1` and `ALLOC_BENCH_RUN_STATS=1`.
+**Coverage.** Of 111 planned reference trials, 80 returned an exit status and 80 produced valid measurements (80 at 15 s). 6 of 37 cells have all three replicates; 31 have fewer. The device booking elapsed for 44 min 56 s including transport interruptions. A lost connection carried no unobserved trial into the ledger. The separate nine-second experiment retained 18 completed windows. [Build identities and session receipt](../task9/evidence/build-and-sessions.json) · [Per-trial primary data](../task9/evidence/reference-trials.json)
 
-W1 used two release/refill cycles with 384 fully touched 64 KiB slots, 50% interleaved release, and 0.3 s valley delays. Its throughput counts 576 fills and 384 frees over whole-process elapsed time. W2/W3 used one/four workers and 64 live slots per worker. Sizes were uniform over 8 KiB increments through 256 KiB. W4 used one worker, 2,124 slots, and a 90:10 request mix. Small requests were uniform over 16-byte increments through 1,024 B, large requests over 4 KiB increments through 64 KiB. The expected full-set payload was 8.00 MiB. Churn used random slot replacement, full touch, seed 71, 20 measured seconds, with a one-second warmup for W4 to fill the live set and zero warmup for W2/W3. Churn throughput counts completed replacement allocations in the measured interval.
+W1 (idle/tick) alternates 384 touched 64 KiB allocations and a 50% interleaved release, with a three-second valley. Tick adds a 48-byte allocation/free every 100 ms. W2 uses 64 replacement slots and 8–256 KiB draws. Sparse W2 writes the first 4 KiB and one byte every 16 KiB thereafter. W3 runs four W2 workers, with an additional single-arena experiment. W4 uses 2,124 slots and a 90% small / 10% larger allocation mix. Churn workloads warm for three seconds before each timed window. The planned primary duration was 15 seconds. After a transport interruption the first 35 completed records were recovered and the same rotation resumed at cell 36. Window lengths for every primary repeat are recorded in the summary. Where the remaining device booking required a shorter window, all arms in the same workload and repetition used the same target duration. A separate nine-second owner run supplies supplemental evidence and is excluded from all primary estimates. [Supplemental trials](../task9/evidence/supplemental-nine-second.json) A no-allocation observer runs the same RSS sampler. Free latency percentiles use the existing histogram. [Benchmark](../../../tools/alloc_bench/alloc_bench.c) · [Ordered trials](../task9/evidence/reference-trials.json)
 
-All 81 launches completed successfully in one 18 min 58 s board session. All 54 churn trials supplied 20 successful RSS samples. Both CPU time and minor faults below cover the whole process. The scratch-directory removal check passed and the pre-existing connection was preserved. No packages were installed or system settings changed. There were three repetitions of each arm and a separate W1 trim series. The six-arm order was cyclically shifted by workload and by two more positions per repetition. Restricting that sequence to the three trim arms yielded 5/1 MiB–0–1, 0–1–5/1 MiB and 5/1 MiB–0–1. The first and third trim orders coincide. Entries below show the median [min–max] across independent processes. Whole-run counts include setup, any warmup and teardown. The comparison also normalizes them by completed operations. Exit counters and both valley samples use smaps_rollup. The churn mean RSS uses one evenly spaced smaps_rollup sample per second at the midpoint of each interval. The W1 headline uses the first pre-trim valley. [Exit counters, line 1472](../../../tools/alloc_bench/alloc_bench.c#L1472) · [W4 weights, line 1045](../../../tools/alloc_bench/alloc_bench.c#L1045) · [RSS collection, line 2326](../../../tools/alloc_bench/alloc_bench.c#L2326)
+The cumulative patch records ARM-only mode limits at lines 10–12 and 50, heap shrink/delete invalidation at 92 and 100, both history maps at 147–180, first-error latching and statistics at 189–204, the bounded cursor and top reserve at 249–294, and the coarse timer and merged extent at 298–342. The allocation, split, trim, realloc and alignment hooks are at lines 398–451 and 507–541. Benchmark lines 2916–2963 implement the stack-only RSS reader, sparse writes and free timer. Lines 2976–2994 and 3042–3088 fence the measured worker operations and resource snapshots. [Cumulative patch](../../../patches/eager_release/0001-eager-release-variants.patch#L147) · [Window implementation](../../../tools/alloc_bench/alloc_bench.c#L2916)
 
-## Footprint and throughput
+¹ Valley RSS is the within-run mean at 0.5 / 1.5 / 3 seconds over all complete valleys. Churn RSS is the mean of evenly spaced samples. Each table cell then takes the median of the indicated number of completed rotated repeats. Cells below 3/3 are provisional. CPU and faults use the same measurement window as the operation counts. Full-process counts include warmup and teardown and are retained separately in the trial JSON. Missing values denote unavailable metrics or an inadequate denominator.
 
-| Work | Arm | Op/s | Minor faults | Valley or mean RSS (KiB) | Elapsed (s) | CPU (s) |
-| --- | --- | --- | --- | --- | --- | --- |
-| W1 | 0 | 1,322 [1,318–1,330] | 6,715 [6,706–6,717] | 25,568 [25,568–25,568] | 0.726 [0.722–0.728] | 0.132 [0.130–0.136] |
-| W1 | 1 | 1,269 [1,267–1,272] | 9,632 [9,626–9,635] | 14,044 [14,044–14,044] | 0.757 [0.754–0.757] | 0.164 [0.162–0.165] |
-| W1 | 2 | 1,285 [1,285–1,292] | 9,633 [9,627–9,633] | 25,572 [25,572–25,572] | 0.747 [0.743–0.747] | 0.155 [0.150–0.155] |
-| W1 | 4 | 1,272 [1,267–1,273] | 9,637 [9,632–9,637] | 14,052 [14,052–14,052] | 0.755 [0.754–0.758] | 0.162 [0.162–0.163] |
-| W1 | 5 / 256 KiB | 1,268 [1,268–1,280] | 9,587 [9,586–9,588] | 14,172 [14,168–14,172] | 0.757 [0.750–0.757] | 0.165 [0.157–0.165] |
-| W1 | 5 / 1 MiB | 1,272 [1,268–1,275] | 9,427 [9,426–9,427] | 14,776 [14,776–14,776] | 0.755 [0.753–0.757] | 0.163 [0.161–0.165] |
-| W2 | 0 | 22,264 [22,252–22,284] | 116,671 [116,671–116,671] | 14,513 [14,482–14,568] | 20.213 [20.210–20.213] | 20.240 [20.236–20.268] |
-| W2 | 1 | 2,657 [2,634–2,673] | 1,739,459 [1,724,116–1,750,495] | 9,339 [9,337–9,340] | 20.213 [20.212–20.214] | 20.269 [20.256–20.270] |
-| W2 | 2 | 5,353 [5,295–5,356] | 3,510,079 [3,471,025–3,511,658] | 13,478 [13,430–13,508] | 20.215 [20.214–20.216] | 20.378 [20.365–20.380] |
-| W2 | 4 | 2,648 [2,622–2,661] | 1,732,997 [1,716,293–1,742,248] | 9,275 [9,144–9,393] | 20.214 [20.213–20.214] | 20.261 [20.260–20.284] |
-| W2 | 5 / 256 KiB | 2,807 [2,773–2,809] | 1,715,903 [1,694,204–1,717,328] | 9,497 [9,380–9,687] | 20.213 [20.212–20.214] | 20.272 [20.260–20.289] |
-| W2 | 5 / 1 MiB | 3,342 [3,321–3,383] | 1,647,474 [1,636,591–1,667,436] | 9,809 [9,719–9,886] | 20.213 [20.213–20.214] | 20.268 [20.248–20.270] |
-| W3 | 0 | 22,014 [20,532–22,063] | 127,540 [121,242–128,599] | 49,062 [48,793–49,100] | 20.234 [20.234–20.235] | 78.798 [78.795–78.836] |
-| W3 | 1 | 6,629 [6,621–6,739] | 4,337,284 [4,332,306–4,409,448] | 35,705 [35,331–36,008] | 20.230 [20.230–20.234] | 79.003 [78.977–79.022] |
-| W3 | 2 | 8,955 [8,887–8,961] | 5,859,639 [5,815,827–5,863,730] | 48,690 [48,415–48,698] | 20.240 [20.231–20.240] | 78.652 [78.432–78.707] |
-| W3 | 4 | 6,650 [6,628–6,721] | 4,351,068 [4,337,009–4,397,703] | 35,791 [35,745–35,881] | 20.229 [20.226–20.229] | 78.862 [78.777–78.996] |
-| W3 | 5 / 256 KiB | 7,092 [6,976–7,114] | 4,338,863 [4,267,718–4,352,695] | 35,826 [35,619–36,243] | 20.229 [20.227–20.230] | 79.023 [78.950–79.049] |
-| W3 | 5 / 1 MiB | 8,155 [8,129–8,345] | 4,030,963 [4,017,335–4,125,648] | 36,499 [36,315–36,875] | 20.227 [20.223–20.230] | 78.929 [78.871–78.955] |
-| W4 | 0 | 350,826 [350,228–351,616] | 5,965 [5,292–6,014] | 12,007 [11,978–12,162] | 21.216 [21.215–21.216] | 21.344 [21.336–21.351] |
-| W4 | 1 | 86,101 [84,664–86,314] | 1,408,909 [1,387,764–1,409,259] | 9,675 [9,607–9,756] | 21.225 [21.218–21.225] | 21.280 [21.280–21.308] |
-| W4 | 2 | 149,110 [147,523–149,722] | 2,442,733 [2,416,292–2,451,873] | 12,005 [12,002–12,078] | 21.224 [21.224–21.225] | 21.390 [21.373–21.423] |
-| W4 | 4 | 86,163 [85,821–86,243] | 1,411,584 [1,404,376–1,411,781] | 9,520 [9,519–9,628] | 21.224 [21.224–21.225] | 21.299 [21.283–21.333] |
-| W4 | 5 / 256 KiB | 95,794 [95,617–96,624] | 1,277,086 [1,277,085–1,287,674] | 9,723 [9,604–9,787] | 21.231 [21.222–21.234] | 21.334 [21.315–21.360] |
-| W4 | 5 / 1 MiB | 123,414 [123,409–124,436] | 1,140,374 [1,140,196–1,147,175] | 9,690 [9,521–9,853] | 21.226 [21.224–21.228] | 21.319 [21.316–21.337] |
-| W1 + trim | 0 | 1,245 [1,231–1,258] | 9,586 [9,585–9,587] | 25,568 [25,568–25,568] | 0.771 [0.763–0.780] | 0.180 [0.169–0.187] |
-| W1 + trim | 1 | 1,240 [1,239–1,242] | 9,640 [9,639–9,641] | 14,044 [14,044–14,044] | 0.774 [0.773–0.775] | 0.181 [0.180–0.181] |
-| W1 + trim | 5 / 1 MiB | 1,238 [1,229–1,262] | 9,612 [9,612–9,613] | 14,776 [14,776–14,776] | 0.776 [0.760–0.781] | 0.184 [0.167–0.186] |
+The raw cost is the requested difference in window CPU microseconds divided by the difference in minor faults versus the paired baseline. Fixed-duration workers can perform different amounts of work. The equal-work estimate subtracts duration-scaled observer CPU and faults from both runs, scales baseline CPU and faults to the trial operation count, and divides the remaining CPU difference by the remaining fault difference. The raw ratio uses pairs with positive additional faults. The equal-work ratio uses pairs with both observer records and at least 32 additional faults. The summary records the valid pair count for each metric. Signed additional faults/s are relative to the equal-work baseline. Minor faults include other process activity. These ratios estimate workload cost per additional minor fault, including advice and bookkeeping. They do not isolate the kernel cost of a fault. [Equations and aggregation](../task9/evidence/summarize_windows.py)
 
-## Advice, walks and exit memory
+| Load / group | CPU user / sys (s) | Raw / equal-work µs per extra minor | Extra minor/s, raw / equal work | Free p50 / p99 / p99.9 (µs) | RSS KiB¹ | Walks / advised KiB | Mode 1 memory benefit retained / extra faults avoided (%) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| idle/0 (3/3) | 0.030 / 0.086 | — / — | 0.0 / 0.0 | 0.41 / 1.49 / 4.13 | 25,244 / 25,244 / 25,244 | 0 / 0 | 0.0 / 100.0 |
+| idle/1 (3/3) | 0.010 / 0.241 | 11.51 / 14.38 | 752.7 / 754.6 | 17.29 / 29.02 / 191.09 | 13,728 / 13,728 / 13,728 | 0 / 57,600 | 100.0 / 0.0 |
+| idle/6s (3/3) | 0.042 / 0.106 | 11.04 / 16.29 | 94.7 / 95.5 | 0.83 / 25.93 / 300.83 | 23,808 / 23,808 / 23,808 | 54 / 7,284 | 12.5 / 87.4 |
+| idle/6l (3/3) | 0.013 / 0.123 | 20.15 / 20.50 | 95.0 / 95.6 | 0.86 / 28.37 / 306.22 | 23,808 / 23,808 / 23,808 | 54 / 7,284 | 12.5 / 87.4 |
+| idle/7l (3/3) | 0.035 / 0.116 | 16.66 / 19.83 | 102.5 / 103.6 | 0.89 / 102.23 / 360.12 | 23,808 / 23,808 / 23,808 | 54 / 15,168 | 12.5 / 86.4 |
+| idle/trim (3/3) | 0.031 / 0.217 | 13.13 / 16.52 | 753.4 / 754.5 | 0.66 / 1.69 / 7.09 | 13,732 / 13,732 / 13,732 | 0 / 0 | 100.0 / -0.0 |
+| tick/1 (2/3) | 0.033 / 0.195 | 11.33 / 11.33 | 752.8 / 756.3 | 15.99 / 21.81 / 71.34 | 13,728 / 13,728 / 13,728 | 0 / 57,872 | 100.0 / 0.0 |
+| tick/6s (2/3) | 0.050 / 0.099 | 35.50 / 35.49 | 95.4 / 96.6 | 0.94 / 68.13 / 424.43 | 23,870 / 23,810 / 23,798 | 100 / 7,340 | 12.9 / 87.3 |
+| tick/6l (2/3) | 0.051 / 0.076 | 19.67 / 19.66 | 97.4 / 98.2 | 0.71 / 64.57 / 258.81 | 23,846 / 23,846 / 23,768 | 65 / 7,490 | 13.2 / 87.1 |
+| tick/7l (2/3) | 0.038 / 0.089 | 10.10 / 10.10 | 197.7 / 198.4 | 0.76 / 163.12 / 271.34 | 23,846 / 23,846 / 23,774 | 64 / 21,892 | 13.1 / 73.9 |
+| tick/trim (2/3) | 0.029 / 0.194 | 10.89 / 10.88 | 753.6 / 756.8 | 0.60 / 2.09 / 31.62 | 13,732 / 13,732 / 13,732 | 0 / 0 | 100.0 / -0.0 |
+| tick/0 (2/3) | 0.021 / 0.077 | — / — | 0.0 / 0.0 | 0.50 / 1.53 / 2.02 | 25,295 / 25,295 / 25,295 | 0 / 0 | 0.0 / 100.0 |
+| w2/6s (2/3) | 6.458 / 8.526 | -0.00 / 10.16 | 42,219.5 / 46,312.7 | 1.41 / 119.69 / 174.78 | 11,230 | 20,002 / 3,445,952 | 30.5 / 82.9 |
+| w2/6l (2/3) | 6.259 / 8.727 | 0.00 / 9.34 | 44,040.0 / 47,972.8 | 1.32 / 116.67 / 170.98 | 11,181 | 20,704 / 3,569,980 | 32.3 / 82.9 |
+| w2/7l (2/3) | 5.363 / 9.635 | 0.02 / 10.84 | 60,898.8 / 67,209.8 | 1.87 / 370.27 / 458.48 | 11,218 | 10,178 / 7,145,604 | 30.9 / 51.3 |
+| w2/uncounted (2/3) | 6.228 / 8.766 | 0.02 / 12.05 | 37,950.2 / 42,420.9 | 1.50 / 137.83 / 216.74 | 11,147 | — / — | 33.5 / 82.9 |
+| w2/0 (2/3) | 13.150 / 1.835 | — / — | 0.0 / 0.0 | 0.71 / 3.40 / 153.06 | 12,085 | 0 / 0 | 0.0 / 100.0 |
+| w2/1 (2/3) | 1.720 / 13.284 | 0.02 / 12.44 | 62,841.4 / 70,282.3 | 37.00 / 104.34 / 117.32 | 9,282 | 0 / 6,007,500 | 100.0 / 0.0 |
+| sparse/6l (2/3) | 2.544 / 12.435 | 0.10 / 15.01 | 34,039.3 / 56,959.0 | 1.18 / 111.01 / 165.33 | 5,604 | 56,752 / 9,768,640 | 71.3 / 73.7 |
+| sparse/7l (2/3) | 2.035 / 12.958 | 0.06 / 12.81 | 44,223.7 / 69,487.6 | 1.54 / 260.76 / 325.24 | 5,580 | 31,952 / 22,362,582 | 71.6 / 43.0 |
+| sparse/0 (2/3) | 8.467 / 6.487 | — / — | 0.0 / 0.0 | 0.54 / 1.71 / 97.42 | 11,154 | 0 / 0 | 0.0 / 100.0 |
+| sparse/1 (2/3) | 0.791 / 14.215 | 0.07 / 11.80 | 52,416.4 / 78,751.5 | 16.77 / 39.20 / 73.47 | 3,372 | 0 / 24,017,976 | 100.0 / -0.0 |
+| sparse/6s (2/3) | 2.239 / 12.754 | 0.15 / 17.94 | 23,307.4 / 47,146.8 | 1.35 / 133.23 / 200.51 | 5,602 | 47,035 / 8,092,768 | 71.3 / 73.7 |
+| w3/7l (2/3) | 20.169 / 38.178 | 0.15 / 12.94 | 128,628.4 / 132,349.8 | 3.64 / 578.73 / 689.12 | 41,897 | 19,929 / 14,076,222 | 32.8 / 51.1 |
+| w3/0 (2/3) | 54.052 / 4.034 | — / — | 0.0 / 0.0 | 1.09 / 6.93 / 250.88 | 45,155 | 0 / 0 | 0.0 / 100.0 |
+| w3/1 (2/3) | 6.879 / 51.874 | 0.38 / 23.68 | 116,897.9 / 123,254.8 | 81.49 / 155.63 / 229.32 | 35,212 | 0 / 10,586,328 | 100.0 / 0.0 |
+| w3/6s (2/3) | 28.583 / 29.964 | 0.55 / 20.57 | 54,860.8 / 57,387.0 | 2.80 / 306.61 / 440.76 | 41,609 | 24,846 / 4,306,952 | 35.7 / 83.0 |
+| w3/6l (2/3) | 28.892 / 29.824 | 0.80 / 23.64 | 52,065.7 / 54,838.4 | 2.87 / 313.27 / 465.85 | 41,821 | 23,818 / 4,108,638 | 33.5 / 83.1 |
+| w4/0 (2/3) | 14.896 / 0.115 | — / — | 0.0 / 0.0 | 0.48 / 1.62 / 2.47 | 11,629 | 0 / 0 | 0.0 / 100.0 |
+| w4/1 (2/3) | 3.674 / 11.315 | -0.02 / 10.66 | 65,873.7 / 66,103.2 | 0.57 / 21.52 / 33.66 | 9,456 | 0 / 5,079,882 | 100.0 / -0.0 |
+| w4/6s (2/3) | 10.891 / 4.119 | -0.00 / 10.93 | 20,289.3 / 20,360.5 | 0.60 / 2.23 / 135.47 | 10,541 | 12,713 / 1,830,200 | 50.0 / 88.2 |
+| w4/6l (2/3) | 10.500 / 4.478 | -0.13 / 21.69 | 16,644.7 / 16,764.0 | 0.73 / 2.16 / 136.64 | 10,468 | 10,365 / 1,481,726 | 53.4 / 88.1 |
+| w4/7l (2/3) | 8.817 / 6.185 | -0.02 / 8.94 | 49,707.6 / 49,841.1 | 0.63 / 1.98 / 292.02 | 10,476 | 9,782 / 5,535,730 | 53.0 / 62.5 |
+| shared/0 (2/3) | 49.302 / 0.966 | — / — | 0.0 / 0.0 | 1.20 / 13.34 / 3,065.12 | 41,036 | 0 / 0 | 0.0 / 100.0 |
+| shared/1 (2/3) | 4.799 / 37.611 | -3.16 / 9.61 | 166,784.8 / 168,172.4 | 48.25 / 4,442.08 / 8,330.20 | 35,298 | 0 / 13,303,668 | 100.0 / 0.0 |
+| shared/6l (2/3) | 27.827 / 22.295 | -1.23 / -2.70 | 75,893.6 / 75,896.3 | 2.02 / 957.79 / 3,720.78 | 38,254 | 32,661 / 6,205,152 | 48.5 / 84.5 |
+| observer/0 (2/3) | 0.005 / 0.004 | — / — | — / — | — | 632 | 0 / 0 | — / — |
 
-| Work | Arm | Calls | Requested bytes | Walks | Walk time (ms) | Exit RSS (KiB) | Exit Private_Dirty (KiB) | Exit LazyFree (KiB) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| W1 | 0 | 0 [0–0] | 0 [0–0] | 0 [0–0] | 0.00 [0.00–0.00] | 1,896 [1,896–1,896] | 1,132 [1,132–1,856] | 0 [0–0] |
-| W1 | 1 | 617 [617–617] | 139,984,896 [139,984,896–139,984,896] | 0 [0–0] | 0.00 [0.00–0.00] | 892 [892–892] | 128 [128–128] | 0 [0–0] |
-| W1 | 2 | 617 [617–617] | 139,984,896 [139,984,896–139,984,896] | 0 [0–0] | 0.00 [0.00–0.00] | 1,896 [1,896–1,896] | 128 [128–128] | 980 [980–980] |
-| W1 | 4 | 615 [615–615] | 37,179,392 [37,179,392–37,179,392] | 0 [0–0] | 0.00 [0.00–0.00] | 900 [900–900] | 136 [136–136] | 0 [0–0] |
-| W1 | 5 / 256 KiB | 588 [588–588] | 36,921,344 [36,921,344–36,921,344] | 256 [256–256] | 19.48 [17.85–19.58] | 928 [924–928] | 164 [160–164] | 0 [0–0] |
-| W1 | 5 / 1 MiB | 566 [566–566] | 36,253,696 [36,253,696–36,253,696] | 102 [102–102] | 16.03 [15.88–16.15] | 932 [932–932] | 168 [168–168] | 0 [0–0] |
-| W2 | 0 | 0 [0–0] | 0 [0–0] | 0 [0–0] | 0.00 [0.00–0.00] | 4,780 [4,780–4,780] | 4,028 [4,028–4,028] | 0 [0–0] |
-| W2 | 1 | 53,358 [52,898–53,671] | 10,203,475,968 [10,116,333,568–10,269,249,536] | 0 [0–0] | 0.00 [0.00–0.00] | 900 [900–900] | 148 [148–308] | 0 [0–0] |
-| W2 | 2 | 107,498 [106,340–107,548] | 20,561,723,392 [20,347,564,032–20,574,298,112] | 0 [0–0] | 0.00 [0.00–0.00] | 3,972 [3,972–3,972] | 148 [148–308] | 3,072 [3,072–3,072] |
-| W2 | 4 | 53,246 [52,725–53,509] | 7,120,297,984 [7,051,878,400–7,158,382,592] | 0 [0–0] | 0.00 [0.00–0.00] | 904 [900–904] | 152 [148–152] | 0 [0–0] |
-| W2 | 5 / 256 KiB | 53,957 [53,301–54,004] | 7,052,795,904 [6,963,580,928–7,058,632,704] | 25,691 [25,368–25,715] | 1,698.04 [1,689.53–1,712.10] | 904 [904–904] | 152 [152–152] | 0 [0–0] |
-| W2 | 5 / 1 MiB | 57,256 [56,891–57,978] | 6,764,232,704 [6,718,828,544–6,846,222,336] | 10,688 [10,618–10,815] | 1,556.30 [1,538.40–1,569.59] | 904 [904–904] | 152 [152–152] | 0 [0–0] |
-| W3 | 0 | 0 [0–0] | 0 [0–0] | 0 [0–0] | 0.00 [0.00–0.00] | 8,164 [7,932–8,452] | 7,412 [7,180–7,700] | 0 [0–0] |
-| W3 | 1 | 133,081 [132,979–135,267] | 25,819,828,224 [25,772,367,872–26,273,779,712] | 0 [0–0] | 0.00 [0.00–0.00] | 936 [936–936] | 184 [184–184] | 0 [0–0] |
-| W3 | 2 | 179,747 [178,354–179,825] | 34,707,337,216 [34,563,424,256–34,777,227,264] | 0 [0–0] | 0.00 [0.00–0.00] | 8,076 [7,860–8,148] | 184 [184–188] | 7,140 [6,920–7,212] |
-| W3 | 4 | 133,787 [133,359–135,213] | 17,877,659,648 [17,820,246,016–18,068,570,112] | 0 [0–0] | 0.00 [0.00–0.00] | 944 [944–944] | 192 [192–192] | 0 [0–0] |
-| W3 | 5 / 256 KiB | 136,632 [134,370–136,915] | 17,835,020,288 [17,541,009,408–17,883,820,032] | 64,887 [63,807–65,113] | 6,119.30 [6,107.53–6,135.15] | 948 [944–948] | 196 [192–196] | 0 [0–0] |
-| W3 | 5 / 1 MiB | 139,738 [139,290–143,037] | 16,547,983,360 [16,493,162,496–16,936,783,872] | 26,028 [25,939–26,619] | 5,316.59 [5,261.85–5,410.66] | 944 [944–944] | 192 [192–192] | 0 [0–0] |
-| W4 | 0 | 0 [0–0] | 0 [0–0] | 0 [0–0] | 0.00 [0.00–0.00] | 1,912 [1,912–1,916] | 1,160 [1,160–1,164] | 0 [0–0] |
-| W4 | 1 | 198,325 [194,791–198,621] | 7,709,532,160 [7,557,746,688–7,714,377,728] | 0 [0–0] | 0.00 [0.00–0.00] | 896 [896–896] | 144 [144–144] | 0 [0–0] |
-| W4 | 2 | 342,594 [339,341–343,339] | 13,301,899,264 [13,025,693,696–13,330,657,280] | 0 [0–0] | 0.00 [0.00–0.00] | 1,912 [1,912–1,916] | 144 [144–148] | 1,012 [1,012–1,016] |
-| W4 | 4 | 177,891 [177,196–178,052] | 5,780,049,920 [5,750,341,632–5,780,676,608] | 0 [0–0] | 0.00 [0.00–0.00] | 900 [900–900] | 148 [148–148] | 0 [0–0] |
-| W4 | 5 / 256 KiB | 164,182 [164,013–165,128] | 5,229,780,992 [5,229,670,400–5,273,264,128] | 27,956 [27,913–28,117] | 2,924.23 [2,905.42–2,938.88] | 900 [900–900] | 148 [148–148] | 0 [0–0] |
-| W4 | 5 / 1 MiB | 153,578 [153,072–154,350] | 4,669,460,480 [4,668,563,456–4,697,546,752] | 10,074 [10,036–10,189] | 2,309.04 [2,302.04–2,315.09] | 904 [900–904] | 152 [148–152] | 0 [0–0] |
-| W1 + trim | 0 | 0 [0–0] | 0 [0–0] | 0 [0–0] | 0.00 [0.00–0.00] | 1,476 [1,476–1,476] | 712 [712–712] | 0 [0–0] |
-| W1 + trim | 1 | 625 [625–625] | 141,803,520 [141,803,520–141,803,520] | 0 [0–0] | 0.00 [0.00–0.00] | 892 [892–892] | 128 [128–128] | 0 [0–0] |
-| W1 + trim | 5 / 1 MiB | 568 [567–568] | 36,302,848 [36,294,656–36,302,848] | 103 [102–103] | 16.12 [15.26–16.20] | 932 [932–936] | 168 [168–172] | 0 [0–0] |
+## Bitmap coherence and instrumentation
 
-## W1 pre-trim valleys
-
-| Arm | Cycle 1 RSS / PD / LazyFree (KiB) | Cycle 2 RSS / PD / LazyFree (KiB) |
-| --- | --- | --- |
-| W1 0 | 25,568 [25,568–25,568] / 24,848 [24,848–25,528] / 0 [0–0] | 25,572 [25,572–25,572] / 24,848 [24,848–25,532] / 0 [0–0] |
-| W1 1 | 14,044 [14,044–14,044] / 13,320 [13,320–14,004] / 0 [0–0] | 14,048 [14,048–14,048] / 13,320 [13,320–14,008] / 0 [0–0] |
-| W1 2 | 25,572 [25,572–25,572] / 13,320 [13,320–13,320] / 11,468 [11,468–11,468] | 25,576 [25,576–25,576] / 13,320 [13,320–13,320] / 11,528 [11,528–11,528] |
-| W1 4 | 14,052 [14,052–14,052] / 13,328 [13,328–13,328] / 0 [0–0] | 14,056 [14,056–14,056] / 13,328 [13,328–13,328] / 0 [0–0] |
-| W1 5 / 256 KiB | 14,172 [14,168–14,172] / 13,448 [13,444–13,448] / 0 [0–0] | 14,296 [14,292–14,296] / 13,568 [13,564–13,568] / 0 [0–0] |
-| W1 5 / 1 MiB | 14,776 [14,776–14,776] / 14,052 [14,052–14,052] / 0 [0–0] | 14,420 [14,420–14,420] / 13,692 [13,692–13,692] / 0 [0–0] |
-| W1 + trim 0 | 25,568 [25,568–25,568] / 24,848 [24,848–24,848] / 0 [0–0] | 25,576 [25,576–25,576] / 24,848 [24,848–24,848] / 0 [0–0] |
-| W1 + trim 1 | 14,044 [14,044–14,044] / 13,320 [13,320–13,320] / 0 [0–0] | 14,048 [14,048–14,048] / 13,320 [13,320–13,320] / 0 [0–0] |
-| W1 + trim 5 / 1 MiB | 14,776 [14,776–14,776] / 14,052 [14,052–14,052] / 0 [0–0] | 14,420 [14,416–14,420] / 13,692 [13,688–13,692] / 0 [0–0] |
-
-## Budget and cost comparison
-
-Mode 1 advises every consolidated chunk with whole interior pages using MADV_DONTNEED. Mode 2 uses MADV_FREE. Mode 4 skips pages marked as successfully advised in the arm32 bitmap. Mode 5 invalidates the newly freed extent in the bitmap and charges the interior bytes of the consolidated chunk to its arena. If the next charge would exceed the budget, the allocator walks that arena’s unsorted bin, regular bins and top chunk under the arena lock. It advises unmarked page runs, then resets the charge. Repeated merges can charge an address repeatedly. The counter measures accumulated release opportunities. The debug timer covers the walk itself, including advice. [Arena budget comparison and reset, line 184](../../../patches/eager_release/0001-eager-release-variants.patch#L184)
-
-| Work | Mode 1 CPU µs/op vs off | Mode 1 faults/1k ops vs off | CPU penalty removed by 256 KiB / 1 MiB | Fault penalty removed by 256 KiB / 1 MiB |
+| Case | Marked DONTNEED pages | Resident marked pages | Unmapped marked pages | Arenas observed |
 | --- | --- | --- | --- | --- |
-| W1 | 171.10 vs 137.14 (+33.95, +24.8%) | 10033.33 vs 6994.79 (+3038.54, +43.4%) | -0.9% / 5.2% | 1.5% / 7.0% |
-| W2 | 381.40 vs 45.47 (+335.93, +738.8%) | 32731.67 vs 262.01 (+32469.66, +12392.7%) | 6.0% / 23.3% | 6.7% / 24.9% |
-| W3 | 595.69 vs 178.96 (+416.73, +232.9%) | 32713.95 vs 292.08 (+32421.87, +11100.2%) | 9.2% / 26.8% | 6.6% / 24.7% |
-| W4 | 12.36 vs 3.04 (+9.32, +306.2%) | 818.17 vs 0.85 (+817.32, +95976.4%) | 13.0% / 39.9% | 18.6% / 43.6% |
+| 4/align | 9 | 0 | 0 | — |
+| 4/arenas | 18 | 0 | 0 | 2 |
+| 4/backward | 15 | 0 | 0 | — |
+| 4/forward | 14 | 0 | 0 | — |
+| 4/top | 23 | 0 | 0 | — |
+| 6/align | 10 | 0 | 0 | — |
+| 6/arenas | 4 | 0 | 0 | 2 |
+| 6/backward | 0 | 0 | 0 | — |
+| 6/forward | 7 | 0 | 0 | — |
+| 6/top | 0 | 0 | 0 | — |
+| 7/align | 2 | 0 | 0 | — |
+| 7/arenas | 18 | 0 | 0 | 2 |
+| 7/backward | 15 | 0 | 0 | — |
+| 7/forward | 7 | 0 | 0 | — |
+| 7/top | 0 | 0 | 0 | — |
+| 6/backward (pressure control) | 39 | 0 | 0 | — |
+| 6/top (pressure control) | 39 | 0 | 0 | — |
+| 7/backward (pressure control) | 39 | 0 | 0 | — |
+| 7/top (pressure control) | 39 | 0 | 0 | — |
 
-Fractions are based on median per-trial ratios. Negative recovery means additional cost. The memory fraction below compares first-valley RSS with the mode-0 to mode-1 decrease.
+The mincore probe runs after the fixture with other workers parked. The standard run and the four pressure controls are recorded separately. The pressure controls use a larger initial top and zero walk-trigger budget. The 15 standard checks preceded the primary matrix. Four supplementary pressure controls ran during order entry 4, a W1 idle trial, for under one second in total. The owner session independently repeated both sets before its supplemental trials. The measurement matrix retained its default thresholds. The emulated checks had resident marks, so only the native mincore results validate physical residency. [Pressure control runner](../task9/evidence/run_bitmap_controls.sh) Candidate pages may legitimately remain resident. A failed advice call latches a per-process stop flag. Normal statistics default off. The walk counters below count successful advice operations and may count one page twice in the two-stage policy. [Fixture](../task9/evidence/bitmap_test.c) · [Coherence receipt](../task9/evidence/bitmap.json)
 
-- 5 / 256 KiB retained 98.9% of the mode-1 valley reduction (14,172 KiB versus 14,044 KiB for mode 1 and 25,568 KiB for off).
-- 5 / 1 MiB retained 93.6% of the mode-1 valley reduction (14,776 KiB versus 14,044 KiB for mode 1 and 25,568 KiB for off).
+With counters enabled versus disabled for W2 mode 6l, median window CPU per operation was 114.434 versus 129.278 µs. Across 2 matched repetitions, median paired change was -11.36% (range -16.45% to -6.26%). This difference includes run variation. No counter atomic or walk-timing clock runs solely to maintain disabled statistics. [Paired outputs](../task9/evidence/reference-summary.json)
 
-The clean repeat confirms the W2 cost. Off and mode 1 used about 20.2 CPU seconds in their fixed-duration runs, but throughput fell from 22,264 to 2,657 op/s. CPU per measured operation rose from 45.47 to 381.40 µs, while faults rose from 262 to 32,732 per 1,000 operations. Mode 5 with 1 MiB reached 3,342 op/s and averaged 9,809 KiB RSS, compared with 9,339 KiB for mode 1. On W4 the same budget reached 123,414 versus 86,101 op/s, with mean RSS medians within 16 KiB. The fixed-duration raw fault count reflects both work completed and faults per operation.
+## Product policy hypothesis
 
-## Incremental valley trim
+For idle/trim, the RSS reduction against mode 0 was 11,512 KiB. Free p99.9 was 7.09 µs versus 4.13 µs. For tick/6s, the RSS reduction against mode 0 was 1,497 KiB. Free p99.9 was 424.43 µs versus 2.02 µs. For w2/6l, the RSS reduction against mode 0 was 904 KiB. Free p99.9 was 170.98 µs versus 153.06 µs. For sparse/6l, the RSS reduction against mode 0 was 5,551 KiB. Free p99.9 was 165.33 µs versus 97.42 µs. For shared/6l, the RSS reduction against mode 0 was 2,782 KiB. Free p99.9 was 3720.78 µs versus 3065.12 µs.
 
-RSS drop measures RSS immediately before minus RSS immediately after malloc_trim(0). Only the trim call is timed.
+Use a lifecycle trim as the first hypothesis for predictable, quiescent valleys. Test aged release on active churn against the unmodified group with a workload-specific RSS target and free latency budget. For TV budgeting, estimated extra CPU µs/s = release-triggering frees/s × eligible pages/free × rewritten fraction × measured µs/additional fault. The shorter expression in frees/s applies when each triggering free releases one page. The workload and CPU must match the calibration. [Trial summaries](../task9/evidence/reference-summary.json)
 
-| Arm | Cycle 1 RSS drop (KiB) | Cycle 1 trim (ms) | Cycle 2 RSS drop (KiB) | Cycle 2 trim (ms) |
-| --- | --- | --- | --- | --- |
-| 0 | 11,460 [11,460–11,460] | 3.931 [3.378–4.112] | 11,464 [11,464–11,464] | 6.167 [4.791–6.743] |
-| 1 | 0 [0–0] | 0.639 [0.632–0.642] | 0 [0–0] | 0.815 [0.644–0.870] |
-| 5 / 1 MiB | 724 [724–724] | 0.783 [0.678–0.840] | 360 [360–368] | 0.983 [0.675–1.089] |
+The original reference scratch directory was verified removed. The second transport went offline before the final cleanup could be verified. The local receipt retains the scratch location. The device booking ended at its original time limit.
 
-Mode 1 left zero additional measurable RSS to release at either valley in all three trim runs. With the 1 MiB budget, explicit trim still released a median of 724 KiB at the first valley and 360 KiB at the second. An explicit trim call can therefore add to the budgeted policy at this release phase. Product benefit and latency require a matched product workload.
-
-¹ The earlier Task 7 series stopped after eight trials with a concurrent host build. Its single W2 off/on runs recorded 22,184 / 2,690 op/s and 177,027 / 2,644,695 minor faults. Those trials are excluded from every current statistic. [Archived partial measurements](https://github.com/lhmax2010/glibc_optimization/blob/6df71906445a1bb3c64d141464d861a4efb99f7a/docs/pm/task7/eager_release_variants.md)
+For full-touch W2, the immediate group cost 12.44 µs per additional minor fault after equal-work correction. The 1,000 ms aged group retained 32.3% of its RSS benefit and avoided 82.9% of its additional minor faults per operation. Each W2 cell has two repeats. With one shared arena, elapsed free p99.9 rose from 3.07 ms (off) to 3.72 ms (aged) and 8.33 ms (immediate). These tails constrain any proposal to enable either policy broadly. [Window summaries](../task9/evidence/reference-summary.json)

@@ -179,3 +179,20 @@ The self-test runs:
 - A11 cyclic progressive-release timing and four-stage instrumentation.
 
 With `ALLOC_BENCH_RUN_STATS=1`, duration runs sample smaps_rollup at the midpoint of each second. `memory.measure_rss_kb_mean` is the arithmetic mean of the periodic samples. A value of -1 indicates no successful sample.
+
+### Fixed measurement windows
+
+Run `alloc_bench --window LOAD SECONDS TRIM` in a fresh process. Loads are
+`idle` and `tick` (three-second valleys), `w2`, `sparse`, `w3` (four
+workers), `w4` (mixed sizes), and `observer`. Use a multiple of three
+seconds for valleys. Set TRIM to 1 for a lifecycle trim at each valley,
+otherwise use 0. A zero return from `malloc_trim` is a valid observation.
+The runner clears threshold overrides and records each trial's exit status.
+
+Worker barriers exclude the three-second churn warmup and pool cleanup from
+window CPU, fault, and operation counts. Whole-process counters include
+setup and cleanup through the final measurement. Free latency samples use the
+existing histogram on every 64th churn operation and every valley free.
+The last bucket saturates at 10 ms. RSS samples are taken at half-second
+intervals during churn and at elapsed valley times of 0.5, 1.5 and 3 seconds.
+The observer uses the same process RSS reader and no allocation loop.

@@ -46,11 +46,13 @@ The supplied source review places preloads after exec in native candidates and b
 
 For each type and image, subtract the largest per-process dirty footprint from the sum over assigned processes. Keep one instance of each image per type. For an unobserved mixed assignment, the all-hardware scenario bounds the combined saving within this recovered graph because the hardware closure contains the common closure. Additional hydra parent resources, changed load order, libraries outside the closure, allocations on the heap, stacks, shared pages already counted, and future COW writes generate no credit. Confirm native loader identity and take a matched Pss measurement before budgeting a saving.
 
-| Conditional assignment | Common (KiB) | Hardware (KiB) | Combined upper bound (KiB) | After measured sharing fraction (KiB) |
-| --- | --- | --- | --- | --- |
-| Confirmed native applications only | 0 | 0 | 0 | 0 |
-| All 14 common | 9336 | 0 | 9336 | 9336 |
-| All 14 hardware | 0 | 11016 | 11016 | 11016 |
+| Assignment | RELRO only (KiB) | Assuming RELRO sharing transfers to RW (KiB) | After parent RSS, RELRO / combined (KiB) |
+| --- | ---: | ---: | --- |
+| Confirmed native applications in Task 4 | 0 | 0 | 0 / 0 (no new parent) |
+| All 14 common | 8,204 | 9,336 | -13,372 / -12,240 |
+| All 14 hw | 9,744 | 11,016 | -11,832 / -10,560 |
+
+The parent charge uses the full 21,576 KiB observed RSS of P196 as a proxy for one additional parent. RSS includes shared pages. The native parent's incremental physical cost is unknown. Negative values are scenario costs. An existing parent would change the charge. [Scenario calculation](../task9/evidence/model.py) · [Device identity check](../task9/product_checks.md)
 
 A zero in the confirmed row means no qualifying pair was identified. The two 14-process scenarios use the same processes and cannot be added. Allowing every measured image as a possible preload dependency gives a looser 17,416 KiB upper bound across the 14 candidates. This covers the missing dependency edges within the matched memory, even if some residual libraries turn out to be preload dependencies.
 

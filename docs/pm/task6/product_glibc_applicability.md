@@ -1,7 +1,13 @@
 # Product glibc applicability
 
-Inspection of the archived TV loader and C library found markers consistent with the reviewed eager page release, prelink support, initialization timing and sampling error detector, and found matching compiler tags in both binaries.
+These observations apply to the archived Task 4 loader and C library. The private receipt ties both files to the core capture by SHA-256. Binary offsets and product-specific control spellings are in the private receipt. [Task 9 product checks](../task9/product_checks.md)
 
-The supplied product source review found that ordinary `dlopen` and `dlclose` follow upstream glibc 2.40 lifetime rules. No product-specific per-cycle retention was identified. The earlier conditional upstream cases still require their triggering workload, and the one-pass TV snapshot provides no per-cycle observation. Public Tizen dlconf items D1–D4 are outside the product implementation. [Track R mechanisms](../task1/track_r_table_review.md#L7-L21) · [Track M evidence](../task1/track_m_glibc_retention.md#L5-L23) · [Public-reference scope](../task1/dlconf_support.md#L3)
+| Feature | Evidence in the archived ELF | Supported conclusion |
+| --- | --- | --- |
+| The product’s eager page release | The loader contains the allocator tunable name and its environment alias, two distinct strings (private marker receipt, loader lines 12–13). | The loader carries the interface names from the supplied source review. The stock image denied the fixture launch, so the per-workload effect remains unmeasured. |
+| Prelink support | Loader option and seven prelink failure-message strings (loader lines 2–3 and 5–11). | A prelink diagnostic path is present. These strings cannot identify DSOs that used it. |
+| Initialization timing | Loader timing selector string (loader line 4). | The option is present. Startup time requires a separate measurement. |
+| Sampling memory-error detector | Defined private dynamic object symbol for the detector control (loader symbol receipt, line 1). | The binary contains the control. A mapping shape alone cannot establish activation. |
+| Compiler identification | Both ELF files carry the matching compiler identification string in the comment section (identity receipts, lines 4–5). | The archived files share a compiler tag. |
 
-The allocator differs through eager release of whole pages when freed chunks coalesce and a sampling memory-error detector. The footprint of the detector is a separate measurement from the CPU and memory impact of eager release. The saved snapshot bounds the detector footprint, and eager-release CPU timing requires a controlled comparison. [Detector snapshot](sampling_detector_cost.md) · [Optimization points](optimization_points.md)
+The archived binary evidence does not establish a thread-stack limit, per-cycle loader retention behavior, or a detector sampling rate. [Archived snapshot measurements](sampling_detector_cost.md)

@@ -1,0 +1,10 @@
+[
+ {
+  "order": 1,
+  "load": "idle",
+  "group": "default",
+  "rep": 1,
+  "exit": 126,
+  "status": "failed"
+ }
+]

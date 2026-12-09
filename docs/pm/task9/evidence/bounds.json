@@ -1,0 +1,52 @@
+{
+ "service": {
+  "all_relro": 57072,
+  "group": [
+   "P182",
+   "P185",
+   "P187",
+   "P243",
+   "P251"
+  ],
+  "group_relro": 6184,
+  "group_combined": 7144
+ },
+ "layout_caps_pages": {
+  "L1253": 8,
+  "L1252": 6,
+  "L2118": 1,
+  "L1530": 2,
+  "L02": 0
+ },
+ "union_ceiling_kib": 14368,
+ "individual_kib": {
+  "layout": 4060,
+  "migration": 4156,
+  "service": 7144,
+  "lazy": 1128
+ },
+ "population": 99,
+ "parent_proxy_rss_kib": 21576,
+ "hydra": {
+  "common": {
+   "gross_kib": [
+    8204,
+    9336
+   ],
+   "net_kib": [
+    -13372,
+    -12240
+   ]
+  },
+  "hw": {
+   "gross_kib": [
+    9744,
+    11016
+   ],
+   "net_kib": [
+    -11832,
+    -10560
+   ]
+  }
+ }
+}

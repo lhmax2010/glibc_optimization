@@ -1,0 +1,220 @@
+{
+ "image_id": "TV-A",
+ "build_id_same": true,
+ "artifacts": {
+  "loader": "same",
+  "libc": "same",
+  "L1253": "same",
+  "L1252": "same",
+  "L185": "same",
+  "L2951": "same",
+  "L2118": "same",
+  "L1633": "same",
+  "L2504": "same",
+  "L1629": "same",
+  "L1530": "same",
+  "L973": "same",
+  "L1408": "same",
+  "L983": "same",
+  "L1054": "same",
+  "L2113": "same",
+  "L1489": "same",
+  "L2420": "same",
+  "L01": "same",
+  "L02": "same",
+  "L2112": "same",
+  "L1271": "same"
+ },
+ "distinct_files": 20,
+ "sample": [
+  {
+   "sample": 1,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 2,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 3,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 4,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 5,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 6,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 7,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 8,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 9,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 10,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 11,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 12,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 13,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 14,
+   "read": true,
+   "reservations": 0
+  },
+  {
+   "sample": 15,
+   "read": true,
+   "reservations": 0
+  }
+ ],
+ "children": [
+  {
+   "child": 1,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 2,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 3,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 4,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 5,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 6,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 7,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 8,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 9,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 10,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 11,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 12,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 13,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 14,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 15,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 16,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 17,
+   "type": "other",
+   "archived_name_match": true
+  },
+  {
+   "child": 18,
+   "type": "other",
+   "archived_name_match": false
+  },
+  {
+   "child": 19,
+   "type": "other",
+   "archived_name_match": true
+  }
+ ],
+ "parents": 1,
+ "parent_candidates": 2,
+ "inferred_gross_kib": [
+  0,
+  0
+ ],
+ "archives_used": {
+  "common": 0,
+  "hw": 0
+ },
+ "session_s": 46,
+ "cleanup": true,
+ "stock_execution": {
+  "completed_trials": 0,
+  "normal_launch_denied": true,
+  "scratch_mount_noexec": false
+ }
+}
