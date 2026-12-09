@@ -1,0 +1,184 @@
+diff --git a/elf/dl-tunables.list b/elf/dl-tunables.list
+index 40ac5b3776..e31716e014 100644
+--- a/elf/dl-tunables.list
++++ b/elf/dl-tunables.list
+@@ -46,6 +46,12 @@ glibc {
+       type: SIZE_T
+       env_alias: MALLOC_MMAP_THRESHOLD_
+     }
++    eager_release {
++      type: INT_32
++      minval: 0
++      maxval: 4
++      default: 0
++    }
+     trim_threshold {
+       type: SIZE_T
+       env_alias: MALLOC_TRIM_THRESHOLD_
+diff --git a/malloc/arena.c b/malloc/arena.c
+index cfb1ff8854..0ccd046609 100644
+--- a/malloc/arena.c
++++ b/malloc/arena.c
+@@ -297,6 +297,7 @@ ptmalloc_init (void)
+ 
+   malloc_init_state (&main_arena);
+ 
++  mp_.eager_release = TUNABLE_GET (eager_release, int32_t, NULL);
+   TUNABLE_GET (top_pad, size_t, TUNABLE_CALLBACK (set_top_pad));
+   TUNABLE_GET (perturb, int32_t, TUNABLE_CALLBACK (set_perturb_byte));
+   TUNABLE_GET (mmap_threshold, size_t, TUNABLE_CALLBACK (set_mmap_threshold));
+diff --git a/malloc/malloc.c b/malloc/malloc.c
+index e39354595e..eb11f37eeb 100644
+--- a/malloc/malloc.c
++++ b/malloc/malloc.c
+@@ -1861,6 +1861,7 @@ struct malloc_par
+   INTERNAL_SIZE_T mmap_threshold;
+   INTERNAL_SIZE_T arena_test;
+   INTERNAL_SIZE_T arena_max;
++  int eager_release;
+ 
+   /* Transparent Large Page support.  */
+   INTERNAL_SIZE_T thp_pagesize;
+@@ -4657,6 +4658,96 @@ _int_free (mstate av, mchunkptr p, int have_lock)
+   }
+ }
+ 
++/* ARM32 experiment. Each word covers 32 consecutive 4 KiB addresses.
++   Mark only successful releases. Clear the newly freed extent (including
++   touched boundary metadata) before consulting the history of its neighbors. */
++#if __WORDSIZE == 32
++static unsigned int advised_pages[1U << 15];
++#endif
++static unsigned int eager_calls, eager_pages;
++
++static void
++eager_advise (uintptr_t lo, uintptr_t hi, size_t page, int advice)
++{
++  __atomic_fetch_add (&eager_calls, 1, __ATOMIC_RELAXED);
++  __atomic_fetch_add (&eager_pages, (hi - lo) / page, __ATOMIC_RELAXED);
++  int rc = __madvise ((void *) lo, hi - lo, advice);
++#if __WORDSIZE == 32
++  if (rc == 0 && mp_.eager_release == 4)
++    for (; lo < hi; lo += page)
++      {
++        unsigned int n = lo >> 12;
++        __atomic_fetch_or (&advised_pages[n >> 5], 1U << (n & 31),
++                           __ATOMIC_RELAXED);
++      }
++#else
++  (void) rc;
++#endif
++}
++
++static inline void
++eager_free_pages (mchunkptr merged, INTERNAL_SIZE_T size, mchunkptr released,
++                  mchunkptr following)
++{
++  int mode = mp_.eager_release;
++  if (__glibc_likely (mode == 0))
++    return;
++  size_t page = GLRO (dl_pagesize);
++  uintptr_t lo = ALIGN_UP ((uintptr_t) merged + sizeof (struct malloc_chunk), page);
++  uintptr_t hi = ALIGN_DOWN ((uintptr_t) merged + size, page);
++#if __WORDSIZE == 32
++  if (mode == 4)
++    {
++      for (uintptr_t a = ALIGN_DOWN ((uintptr_t) released, page);
++           a <= (uintptr_t) following + sizeof (struct malloc_chunk) - 1;
++           a += page)
++        {
++          unsigned int n = a >> 12;
++          __atomic_fetch_and (&advised_pages[n >> 5], ~(1U << (n & 31)),
++                              __ATOMIC_RELAXED);
++        }
++    }
++#endif
++  if (hi <= lo || (mode == 3 && hi - lo < 16 * page))
++    return;
++  int saved_errno = errno;
++#if __WORDSIZE == 32
++  if (mode == 4)
++    {
++      uintptr_t run = lo;
++      for (uintptr_t a = lo; a < hi; a += page)
++        {
++          unsigned int n = a >> 12;
++          if (__atomic_load_n (&advised_pages[n >> 5], __ATOMIC_RELAXED)
++              & (1U << (n & 31)))
++            {
++              if (run < a)
++                eager_advise (run, a, page, MADV_DONTNEED);
++              run = a + page;
++            }
++        }
++      if (run < hi)
++        eager_advise (run, hi, page, MADV_DONTNEED);
++    }
++  else
++#endif
++    eager_advise (lo, hi, page, mode == 2 ? MADV_FREE : MADV_DONTNEED);
++  __set_errno (saved_errno);
++}
++
++#if IS_IN (libc)
++void __malloc_eager_report (void) attribute_hidden;
++void
++__malloc_eager_report (void)
++{
++  if (__libc_secure_getenv ("EAGER_RELEASE_STATS") != NULL)
++    __dprintf (2, "EAGER calls=%u bytes=%llu\n",
++               __atomic_load_n (&eager_calls, __ATOMIC_RELAXED),
++               (unsigned long long) __atomic_load_n (&eager_pages, __ATOMIC_RELAXED)
++               * GLRO (dl_pagesize));
++}
++#endif
++
+ /* Try to merge chunk P of SIZE bytes with its neighbors.  Put the
+    resulting chunk on the appropriate bin list.  P must not be on a
+    bin list yet, and it can be in use.  */
+@@ -4683,6 +4774,7 @@ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+       || __builtin_expect (nextsize >= av->system_mem, 0))
+     malloc_printerr ("free(): invalid next size (normal)");
+ 
++  mchunkptr released = p;
+   free_perturb (chunk2mem(p), size - CHUNK_HDR_SZ);
+ 
+   /* Consolidate backward.  */
+@@ -4698,6 +4790,7 @@ _int_free_merge_chunk (mstate av, mchunkptr p, INTERNAL_SIZE_T size)
+ 
+   /* Write the chunk header, maybe after merging with the following chunk.  */
+   size = _int_free_create_chunk (av, p, size, nextchunk, nextsize);
++  eager_free_pages (p, size, released, nextchunk);
+   _int_free_maybe_consolidate (av, size);
+ }
+ 
+@@ -4855,6 +4948,7 @@ static void malloc_consolidate(mstate av)
+ 	nextp = REVEAL_PTR (p->fd);
+ 
+ 	/* Slightly streamlined version of consolidation code in free() */
++	mchunkptr released = p;
+ 	size = chunksize (p);
+ 	nextchunk = chunk_at_offset(p, size);
+ 	nextsize = chunksize(nextchunk);
+@@ -4898,6 +4992,7 @@ static void malloc_consolidate(mstate av)
+ 	  av->top = p;
+ 	}
+ 
++        eager_free_pages (p, size, released, nextchunk);
+       } while ( (p = nextp) != 0);
+ 
+     }
+diff --git a/stdlib/exit.c b/stdlib/exit.c
+index 5166c78044..8021440f99 100644
+--- a/stdlib/exit.c
++++ b/stdlib/exit.c
+@@ -128,6 +128,9 @@ __run_exit_handlers (int status, struct exit_function_list **listp,
+   if (run_list_atexit)
+     call_function_static_weak (_IO_cleanup);
+ 
++  extern void __malloc_eager_report (void) attribute_hidden;
++  if (run_list_atexit)
++    __malloc_eager_report ();
+   _exit (status);
+ }
+ 

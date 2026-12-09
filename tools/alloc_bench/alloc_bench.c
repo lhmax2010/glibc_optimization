@@ -11,6 +11,7 @@
 #include <stdlib.h>
 #include <string.h>
 #include <sys/mman.h>
+#include <sys/resource.h>
 #include <sys/stat.h>
 #include <sys/time.h>
 #include <sys/types.h>
@@ -1453,6 +1454,23 @@ static int read_smaps_rollup(struct mem_sample *sample)
     return sample->rss_kb >= 0 && sample->pss_kb >= 0 ? 0 : -1;
 }
 
+/* Opt-in whole-run counters include setup and teardown. */
+static uint64_t report_start_ns;
+
+static void report_run_counters(void)
+{
+    struct rusage usage;
+    struct mem_sample sample;
+    uint64_t elapsed = now_ns() - report_start_ns;
+    if (getrusage(RUSAGE_SELF, &usage) || read_smaps_rollup(&sample))
+        return;
+    uint64_t cpu_us = ((uint64_t) usage.ru_utime.tv_sec + usage.ru_stime.tv_sec)
+                      * 1000000 + usage.ru_utime.tv_usec + usage.ru_stime.tv_usec;
+    fprintf(stderr, "BENCH elapsed_ns=%" PRIu64 " cpu_us=%" PRIu64
+            " minflt=%ld rss=%ld pd=%ld lazy=%ld\n", elapsed, cpu_us,
+            usage.ru_minflt, sample.rss_kb, sample.private_dirty_kb, sample.lazy_free_kb);
+}
+
 static int mapping_is_anonymous(const char *name)
 {
     size_t len = strlen(name);
@@ -1965,9 +1983,14 @@ static int cycle_trim_now(const struct config *cfg, int cycle,
 {
     if (read_heap_sample(&result->trim_pre_heap) != 0)
         return -1;
+    struct mem_sample before, after;
+    int sample_trim = report_start_ns && read_smaps_rollup(&before) == 0;
     uint64_t start = now_ns();
     result->trim_return = malloc_trim(0);
     result->trim_elapsed_ns = now_ns() - start;
+    if (sample_trim && read_smaps_rollup(&after) == 0)
+        fprintf(stderr, "TRIM cycle=%d rss_drop=%ld elapsed_ns=%" PRIu64 "\n",
+                cycle + 1, before.rss_kb - after.rss_kb, result->trim_elapsed_ns);
     if (read_heap_sample(&result->trim_post_heap) != 0)
         return -1;
     return cycle_dump_mi(cfg, cycle, "posttrim", result->posttrim_mi_path,
@@ -2835,6 +2858,11 @@ static void print_json(const struct config *cfg, const struct slot *slots,
 
 int main(int argc, char **argv)
 {
+    if (getenv("ALLOC_BENCH_RUN_STATS")) {
+        report_start_ns = now_ns();
+        if (atexit(report_run_counters))
+            return 1;
+    }
     struct config cfg;
     if (parse_args(argc, argv, &cfg) != 0) {
         usage(stderr);
