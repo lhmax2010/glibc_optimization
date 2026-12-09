@@ -184,6 +184,7 @@ struct extended_samples {
 
 struct rss_series {
     long rss_kb[MAX_RSS_SAMPLES];
+    uint64_t sum_kb;
     size_t count;
     uint64_t skipped;
 };
@@ -1041,6 +1042,17 @@ static int set_profile(struct config *cfg, const char *name)
         add_bucket(cfg, 64, 1);
         add_bucket(cfg, 128, 1);
         add_bucket(cfg, 256, 1);
+    } else if (strcmp(name, "mixed-small-churn") == 0) {
+        cfg->profile_kind = PROFILE_SMALL_CHURN;
+        if (!cfg->live_set_overridden)
+            cfg->live_set = 2124;
+        /* 64 buckets of weight 9 and 16 of weight 4 give a 90:10 mix. */
+        for (size_t size = 16; size <= 1024; size += 16)
+            if (add_bucket(cfg, size, 9) != 0)
+                return -1;
+        for (size_t size = 4096; size <= 65536; size += 4096)
+            if (add_bucket(cfg, size, 4) != 0)
+                return -1;
     } else if (strcmp(name, "mixed") == 0 ||
                strcmp(name, "large-transient") == 0 ||
                strcmp(name, "thread-churn") == 0) {
@@ -1110,7 +1122,7 @@ static void usage(FILE *out)
 {
     fprintf(out,
             "usage: alloc_bench [options]\n"
-            "  --profile NAME              small-churn|mixed|medium-only|large-transient|thread-churn|burst-free-small|unsorted-drain|external:FILE\n"
+            "  --profile NAME              small-churn|mixed-small-churn|mixed|medium-only|large-transient|thread-churn|burst-free-small|unsorted-drain|external:FILE\n"
             "  --threads N                 worker threads (default: online CPUs)\n"
             "  --seed N                    global seed (default: 1)\n"
             "  --warmup S                  warmup seconds (default: 5)\n"
@@ -1633,6 +1645,7 @@ static void rss_series_add(struct rss_series *series)
         return;
     }
     series->rss_kb[series->count++] = sample.rss_kb;
+    series->sum_kb += sample.rss_kb;
 }
 
 static long rss_series_percentile(const struct rss_series *series, double pct)
@@ -2310,7 +2323,8 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
 
     uint64_t measure_start = now_ns();
     atomic_store_int(&g_phase, PHASE_MEASURE);
-    uint64_t next_rss_sample = measure_start + 2000000000ULL;
+    uint64_t sample_interval = report_start_ns ? 1000000000ULL : 2000000000ULL;
+    uint64_t next_rss_sample = measure_start + (report_start_ns ? sample_interval / 2 : sample_interval);
     if (cfg->use_ops_mode) {
         int all_done = 0;
         while (!all_done) {
@@ -2319,7 +2333,9 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
             uint64_t tnow = now_ns();
             if (tnow >= next_rss_sample) {
                 rss_series_add(periodic_rss);
-                next_rss_sample = tnow + 2000000000ULL;
+                next_rss_sample += sample_interval;
+                if (next_rss_sample <= tnow)
+                    next_rss_sample = tnow + sample_interval;
             }
             all_done = 1;
             for (int i = 0; i < cfg->threads; i++) {
@@ -2345,7 +2361,9 @@ static int run_benchmark(const struct config *cfg, struct slot **slots_out,
             uint64_t tnow = now_ns();
             if (tnow >= next_rss_sample) {
                 rss_series_add(periodic_rss);
-                next_rss_sample = tnow + 2000000000ULL;
+                next_rss_sample += sample_interval;
+                if (next_rss_sample <= tnow)
+                    next_rss_sample = tnow + sample_interval;
             }
             usleep(1000);
         }
@@ -2765,6 +2783,7 @@ static void print_json(const struct config *cfg, const struct slot *slots,
             "\"measure_rss_kb_p50\":%ld,"
             "\"measure_rss_kb_p95\":%ld,"
             "\"measure_rss_kb_max\":%ld,"
+            "\"measure_rss_kb_mean\":%.3f,"
             "\"measure_rss_kb_n_samples\":%zu,"
             "\"measure_rss_kb_sample_failures\":%" PRIu64 ","
             "\"idle_release_pct\":%d,"
@@ -2786,7 +2805,9 @@ static void print_json(const struct config *cfg, const struct slot *slots,
             rss_median, pss_median,
             rss_series_percentile(periodic_rss, 50.0),
             rss_series_percentile(periodic_rss, 95.0),
-            rss_series_max(periodic_rss), periodic_rss->count,
+            rss_series_max(periodic_rss),
+            periodic_rss->count ? (double) periodic_rss->sum_kb / periodic_rss->count : -1.0,
+            periodic_rss->count,
             periodic_rss->skipped, cfg->idle_release_pct,
             idle_after_release_sample->rss_kb,
             idle_after_release_sample->pss_kb,

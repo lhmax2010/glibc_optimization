@@ -75,6 +75,7 @@ Stdout is one JSON object. `malloc_info()` XML files are written under
 | profile | size distribution | weights | live-set/thread | extra behavior |
 |---|---|---|---:|---|
 | `small-churn` | 16, 32, 64, 128, 256 B | uniform 1:1:1:1:1 | 256 | tight random replacement in live pool |
+| `mixed-small-churn` | 16–1,024 B in 16 B steps and 4–64 KiB in 4 KiB steps | 90% small, 10% large, uniform within each range | 2124 | random replacement, expected full-set payload 8 MiB per worker |
 | `mixed` | 16 B, 64 B, 256 B, 1 KiB, 4 KiB, 16 KiB, 32 KiB, 64 KiB | 8, 12, 18, 24, 18, 12, 6, 2 | 4096 | random replacement in live pool |
 | `medium-only` | 1, 2, 4, 8, 16 KiB | uniform 1:1:1:1:1 | 4096 | random replacement in live pool; intended for medium-allocation sensitivity checks |
 | `large-transient` | same base distribution as `mixed`; every 100th op uses 256 KiB, 512 KiB, 1 MiB, or 2 MiB uniformly | base weights as `mixed`; large sizes uniform when triggered | 4096 | each large allocation is held for 100 ops before replacement |
@@ -176,3 +177,5 @@ The self-test runs:
 - A9 old-field compatibility checks for the v1 four profiles.
 - A10 all four release orders and the applicability-scan JSON/XML fields.
 - A11 cyclic progressive-release timing and four-stage instrumentation.
+
+With `ALLOC_BENCH_RUN_STATS=1`, duration runs sample smaps_rollup at the midpoint of each second. `memory.measure_rss_kb_mean` is the arithmetic mean of the periodic samples. A value of -1 indicates no successful sample.
