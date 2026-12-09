@@ -1,0 +1,58 @@
+{
+ "L1252": {
+  "adjacent": 3872,
+  "adjacent_pages": 21,
+  "all_local_const_targets": 7992,
+  "current": 0,
+  "ir_mapped": 5,
+  "plausible_slots": 3872,
+  "relro": 90112,
+  "source_catalog": true,
+  "source_ir_aarch64_relative": false,
+  "source_ir_slots": 5,
+  "source_sha256": "a926f46d67fbe57747a3dfc5ac8aa01c52a196e8359db44be88dd391f1b0c045"
+ },
+ "L1253": {
+  "adjacent": 4628,
+  "adjacent_pages": 28,
+  "all_local_const_targets": 10748,
+  "current": 0,
+  "ir_mapped": 6,
+  "plausible_slots": 4487,
+  "relro": 176128,
+  "source_catalog": true,
+  "source_ir_aarch64_relative": false,
+  "source_ir_slots": 6,
+  "source_sha256": "bc8c846512f49c7a4799d38f97d429bd97b30185b8e860299eda7dc55cc9e9b6"
+ },
+ "L2951": {
+  "adjacent": 39628,
+  "adjacent_pages": 163,
+  "all_local_const_targets": 72776,
+  "current": 0,
+  "ir_mapped": 0,
+  "plausible_slots": 30108,
+  "relro": 2377408,
+  "source_catalog": true
+ },
+ "L2952": {
+  "adjacent": 11267,
+  "adjacent_pages": 20,
+  "all_local_const_targets": 12671,
+  "current": 0,
+  "ir_mapped": 0,
+  "plausible_slots": 11267,
+  "relro": 113968,
+  "source_catalog": true
+ },
+ "L2953": {
+  "adjacent": 3962,
+  "adjacent_pages": 12,
+  "all_local_const_targets": 8128,
+  "current": 0,
+  "ir_mapped": 0,
+  "plausible_slots": 2090,
+  "relro": 164400,
+  "source_catalog": true
+ }
+}

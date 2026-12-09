@@ -1,0 +1,30 @@
+{
+ "archive": 1250,
+ "clients": {
+  "L1299": {
+   "abi_names": [],
+   "c_imports": 0,
+   "cpp_imports": 0,
+   "inheritance_edges": 0
+  },
+  "L1302": {
+   "abi_names": [],
+   "c_imports": 0,
+   "cpp_imports": 0,
+   "inheritance_edges": 0
+  },
+  "L1303": {
+   "abi_names": [],
+   "c_imports": 0,
+   "cpp_imports": 80,
+   "inheritance_edges": 0
+  },
+  "L1477": {
+   "abi_names": [],
+   "c_imports": 66,
+   "cpp_imports": 0,
+   "inheritance_edges": 0
+  }
+ },
+ "image": "L2168"
+}

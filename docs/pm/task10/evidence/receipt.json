@@ -1,0 +1,78 @@
+{
+ "build_output": {
+  "c0": "438c77be6f0c3555df8fe943ad132de0075cd0faef18fff87f7543bd22a4a9fb",
+  "c1": "a3d4dcee9771e0748721d8b9b6eea7e12d82e780569b7ad64c4845d375552104",
+  "c2": "9257caad9dba7c9b9db0de890fa956c40a76aafc29c7ebda03c9275e921ffc9a",
+  "c3": "f00b94678f2b950ed59b868a0e5a32d75f0083e5471be41bbf1d88053c5a393b",
+  "g0": "4b63c8f1ebfb8d98a9e12e52794ec63e600658c5414c9bacca422a9a42b68db6"
+ },
+ "catalogs": {
+  "Tizen-10.0-Base.gz": "77bb03881ceec1c929dc539a27378a00768b04a057ec570100e63fbce8fc86a9",
+  "Tizen-10.0-Unified.gz": "935450b164ce1ab1c86b16add009070ec3c3811cecdc0c44791ad8ed5bbd51cc",
+  "Tizen-9.0-Base.gz": "d6eaf1e18d4bf5479ed4f8c6c9312e13804688f19d4b7ba094d8f7b9f9ad5a61",
+  "Tizen-9.0-Unified.gz": "e82e146a4443cb7d7974ba82941008049f503f4dbcae42236c25b1a4b8360def",
+  "Tizen-Base.gz": "2c38e19745db6f6457e0335ed94ea2424db578f87cb11adf41d7d8549ddee33c",
+  "Tizen-Unified.gz": "adfb142d81f0ec02feb21e9da72da57be1a59fea2a63a19b348e4b67982fd0eb"
+ },
+ "clang": "clang version 22.1.8",
+ "gcc": "14.2.0",
+ "gcc_relative_vtable_flag": "rejected as unrecognized",
+ "gnu_ld": "2.43",
+ "lld": "LLD 22.1.8 (compatible with GNU linkers)",
+ "meson": "1.12.1",
+ "ninja": "1.13.2.git.kitware.jobserver-pipe-1",
+ "pixels": {
+  "c0": 256,
+  "c3": 256
+ },
+ "probes": [
+  {
+   "IR_operations": [
+    "%4 = getelementptr inbounds nuw ptr, ptr @switch.table.lookup, i32 %0",
+    "%5 = load ptr, ptr %4, align 4"
+   ],
+   "all_relocations": 5,
+   "arch": "armv7l",
+   "case": "SWITCH",
+   "relative_IR_calls": 0,
+   "relative_relocations": 5
+  },
+  {
+   "IR_operations": [
+    "%3 = getelementptr inbounds nuw ptr, ptr @colors, i32 %2",
+    "%4 = load ptr, ptr %3, align 4, !tbaa !8"
+   ],
+   "all_relocations": 6,
+   "arch": "armv7l",
+   "case": "ARRAY",
+   "relative_IR_calls": 0,
+   "relative_relocations": 6
+  },
+  {
+   "IR_operations": [
+    "%6 = call ptr @llvm.load.relative.i64(ptr @switch.table.lookup.rel, i64 %5)"
+   ],
+   "all_relocations": 0,
+   "arch": "aarch64",
+   "case": "SWITCH",
+   "relative_IR_calls": 1,
+   "relative_relocations": 0
+  },
+  {
+   "IR_operations": [
+    "%5 = call ptr @llvm.load.relative.i64(ptr @colors.rel, i64 %4)"
+   ],
+   "all_relocations": 0,
+   "arch": "aarch64",
+   "case": "ARRAY",
+   "relative_IR_calls": 1,
+   "relative_relocations": 0
+  }
+ ],
+ "pyelftools": "0.32",
+ "python": "3.12.3",
+ "qemu": "qemu-arm version 5.2.0",
+ "readelf": "GNU readelf (GNU Binutils for Ubuntu) 2.42",
+ "source_rpm": "7737f0fc9d20d37d80f2ab991daf73ec493988e51a29881075c59473a66f263e",
+ "source_tar": "6a88716a14b41b68f4ae81b141a4e98b9c2ec597333ef104da63e6557fcd1ca8"
+}

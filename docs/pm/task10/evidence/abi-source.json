@@ -1,0 +1,56 @@
+{
+ "c0": [
+  8544,
+  5824,
+  1187
+ ],
+ "c0_b0_vtables": 0,
+ "clients": {
+  "L1299": null,
+  "L1302": null,
+  "L1303": {
+   "files": 39,
+   "possible_subclasses": [
+    [
+     "5d07ca04705f28ef",
+     44
+    ],
+    [
+     "80e02b4a39116af5",
+     44
+    ]
+   ],
+   "possible_type_calls": [],
+   "source_rpm_sha256": "92deae919767f4467a830aa73d0752e47db810ad7490bf3cb12a5f96e45a04f6"
+  },
+  "L1477": {
+   "files": 1,
+   "possible_subclasses": [],
+   "possible_type_calls": [],
+   "source_rpm_sha256": "159c5b4f6376645b6dc857f8a0c5889981e2e1e114c031573ce92399a9481603"
+  }
+ },
+ "exports": [
+  "_ZTVN3tvg14LinearGradientE",
+  "_ZTVN3tvg14RadialGradientE",
+  "_ZTVN3tvg15LottieAnimationE",
+  "_ZTVN3tvg4FillE",
+  "_ZTVN3tvg4TextE",
+  "_ZTVN3tvg5PaintE",
+  "_ZTVN3tvg5SceneE",
+  "_ZTVN3tvg5ShapeE",
+  "_ZTVN3tvg6CanvasE",
+  "_ZTVN3tvg7PictureE",
+  "_ZTVN3tvg8AccessorE",
+  "_ZTVN3tvg8GlCanvasE",
+  "_ZTVN3tvg8SwCanvasE",
+  "_ZTVN3tvg8WgCanvasE",
+  "_ZTVN3tvg9AnimationE"
+ ],
+ "tv": [
+  8192,
+  5744,
+  1064
+ ],
+ "tv_identified_pure": 0
+}

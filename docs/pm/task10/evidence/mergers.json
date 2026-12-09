@@ -1,0 +1,466 @@
+[
+ {
+  "cpp_members": 0,
+  "external_consumers": 1237,
+  "got_slots": 40,
+  "got_touched": 2,
+  "group": [
+   "L01",
+   "L02",
+   "L03"
+  ],
+  "internal": 41,
+  "jaccard": 1,
+  "known_source_families": 2,
+  "member_external_needed": {
+   "L01": 950,
+   "L02": 1224,
+   "L03": 1149
+  },
+  "n": 113,
+  "only_internal_pages": 0,
+  "packing_cap": 1184,
+  "packing_raw": 1356,
+  "padding_pages": 3,
+  "pair": [
+   "L01",
+   "L02"
+  ],
+  "pair_kib": 1192,
+  "payload": [
+   [
+    4780,
+    2608
+   ],
+   [
+    6136,
+    20684
+   ],
+   [
+    0,
+    560
+   ]
+  ],
+  "unknown_families": 0
+ },
+ {
+  "cpp_members": 1,
+  "external_consumers": 752,
+  "got_slots": 23,
+  "got_touched": 2,
+  "group": [
+   "L2118",
+   "L1711"
+  ],
+  "internal": 23,
+  "jaccard": 1,
+  "known_source_families": 2,
+  "member_external_needed": {
+   "L1711": 188,
+   "L2118": 682
+  },
+  "n": 105,
+  "only_internal_pages": 0,
+  "packing_cap": 136,
+  "packing_raw": 420,
+  "padding_pages": 1,
+  "pair": [
+   "L2118",
+   "L1711"
+  ],
+  "pair_kib": 468,
+  "payload": [
+   [
+    20184,
+    17756
+   ],
+   [
+    420,
+    16
+   ]
+  ],
+  "unknown_families": 0
+ },
+ {
+  "cpp_members": 3,
+  "external_consumers": 119,
+  "got_slots": 61,
+  "got_touched": 4,
+  "group": [
+   "L1271",
+   "L1056",
+   "L1159",
+   "L1160",
+   "L1269",
+   "L1270"
+  ],
+  "internal": 61,
+  "jaccard": 1,
+  "known_source_families": 2,
+  "member_external_needed": {
+   "L1056": 35,
+   "L1159": 0,
+   "L1160": 55,
+   "L1269": 1,
+   "L1270": 32,
+   "L1271": 23
+  },
+  "n": 102,
+  "only_internal_pages": 0,
+  "packing_cap": 2096,
+  "packing_raw": 3672,
+  "padding_pages": 9,
+  "pair": [
+   "L1271",
+   "L1270"
+  ],
+  "pair_kib": 536,
+  "payload": [
+   [
+    6184,
+    684
+   ],
+   [
+    336,
+    308
+   ],
+   [
+    300,
+    144
+   ],
+   [
+    264,
+    92
+   ],
+   [
+    664,
+    8
+   ],
+   [
+    996,
+    8
+   ]
+  ],
+  "unknown_families": 2
+ },
+ {
+  "cpp_members": 0,
+  "external_consumers": 5,
+  "got_slots": 12,
+  "got_touched": 1,
+  "group": [
+   "L983",
+   "L1783"
+  ],
+  "internal": 12,
+  "jaccard": 1,
+  "known_source_families": 1,
+  "member_external_needed": {
+   "L1783": 5,
+   "L983": 2
+  },
+  "n": 99,
+  "only_internal_pages": 0,
+  "packing_cap": 68,
+  "packing_raw": 396,
+  "padding_pages": 1,
+  "pair": [
+   "L983",
+   "L1783"
+  ],
+  "pair_kib": 448,
+  "payload": [
+   [
+    10860,
+    988
+   ],
+   [
+    2564,
+    9544
+   ]
+  ],
+  "unknown_families": 0
+ },
+ {
+  "cpp_members": 1,
+  "external_consumers": 391,
+  "got_slots": 26,
+  "got_touched": 2,
+  "group": [
+   "L1054",
+   "L1533",
+   "L1917",
+   "L2216"
+  ],
+  "internal": 26,
+  "jaccard": 1,
+  "known_source_families": 4,
+  "member_external_needed": {
+   "L1054": 70,
+   "L1533": 370,
+   "L1917": 0,
+   "L2216": 27
+  },
+  "n": 97,
+  "only_internal_pages": 0,
+  "packing_cap": 1512,
+  "packing_raw": 1940,
+  "padding_pages": 5,
+  "pair": [
+   "L1054",
+   "L1533"
+  ],
+  "pair_kib": 668,
+  "payload": [
+   [
+    8356,
+    72
+   ],
+   [
+    1080,
+    3740
+   ],
+   [
+    620,
+    276
+   ],
+   [
+    276,
+    152
+   ]
+  ],
+  "unknown_families": 0
+ },
+ {
+  "cpp_members": 1,
+  "external_consumers": 199,
+  "got_slots": 200,
+  "got_touched": 4,
+  "group": [
+   "L1530",
+   "L1487",
+   "L1539",
+   "L1332",
+   "L1501",
+   "L1538"
+  ],
+  "internal": 200,
+  "jaccard": 1,
+  "known_source_families": 4,
+  "member_external_needed": {
+   "L1332": 1,
+   "L1487": 6,
+   "L1501": 2,
+   "L1530": 137,
+   "L1538": 4,
+   "L1539": 170
+  },
+  "n": 96,
+  "only_internal_pages": 0,
+  "packing_cap": 2560,
+  "packing_raw": 3072,
+  "padding_pages": 8,
+  "pair": [
+   "L1530",
+   "L1539"
+  ],
+  "pair_kib": 1024,
+  "payload": [
+   [
+    12412,
+    9356
+   ],
+   [
+    6776,
+    152
+   ],
+   [
+    5076,
+    2736
+   ],
+   [
+    756,
+    1488
+   ],
+   [
+    416,
+    936
+   ],
+   [
+    288,
+    244
+   ]
+  ],
+  "unknown_families": 0
+ },
+ {
+  "cpp_members": 1,
+  "external_consumers": 352,
+  "got_slots": 42,
+  "got_touched": 1,
+  "group": [
+   "L1019",
+   "L2068",
+   "L2385"
+  ],
+  "internal": 42,
+  "jaccard": 1,
+  "known_source_families": 2,
+  "member_external_needed": {
+   "L1019": 9,
+   "L2068": 6,
+   "L2385": 347
+  },
+  "n": 95,
+  "only_internal_pages": 0,
+  "packing_cap": 1216,
+  "packing_raw": 1520,
+  "padding_pages": 4,
+  "pair": [
+   "L1019",
+   "L2385"
+  ],
+  "pair_kib": 592,
+  "payload": [
+   [
+    296,
+    444
+   ],
+   [
+    320,
+    508
+   ],
+   [
+    332,
+    840
+   ]
+  ],
+  "unknown_families": 0
+ },
+ {
+  "cpp_members": 0,
+  "external_consumers": 58,
+  "got_slots": 0,
+  "got_touched": 0,
+  "group": [
+   "L2504",
+   "L1655"
+  ],
+  "internal": 0,
+  "jaccard": 1,
+  "known_source_families": 1,
+  "member_external_needed": {
+   "L1655": 34,
+   "L2504": 31
+  },
+  "n": 88,
+  "only_internal_pages": 0,
+  "packing_cap": 400,
+  "packing_raw": 704,
+  "padding_pages": 2,
+  "pair": [
+   "L2504",
+   "L1655"
+  ],
+  "pair_kib": 400,
+  "payload": [
+   [
+    17928,
+    7540
+   ],
+   [
+    1820,
+    224
+   ]
+  ],
+  "unknown_families": 1
+ },
+ {
+  "cpp_members": 3,
+  "external_consumers": 149,
+  "got_slots": 36,
+  "got_touched": 1,
+  "group": [
+   "L1018",
+   "L1745",
+   "L1912",
+   "L1932"
+  ],
+  "internal": 36,
+  "jaccard": 1,
+  "known_source_families": 3,
+  "member_external_needed": {
+   "L1018": 124,
+   "L1745": 7,
+   "L1912": 15,
+   "L1932": 60
+  },
+  "n": 87,
+  "only_internal_pages": 0,
+  "packing_cap": 936,
+  "packing_raw": 1740,
+  "padding_pages": 5,
+  "pair": [
+   "L1018",
+   "L1912"
+  ],
+  "pair_kib": 408,
+  "payload": [
+   [
+    556,
+    572
+   ],
+   [
+    492,
+    12
+   ],
+   [
+    296,
+    268
+   ],
+   [
+    3796,
+    3044
+   ]
+  ],
+  "unknown_families": 0
+ },
+ {
+  "cpp_members": 0,
+  "external_consumers": 10,
+  "got_slots": 0,
+  "got_touched": 0,
+  "group": [
+   "L1864",
+   "L1966"
+  ],
+  "internal": 0,
+  "jaccard": 1,
+  "known_source_families": 0,
+  "member_external_needed": {
+   "L1864": 9,
+   "L1966": 1
+  },
+  "n": 86,
+  "only_internal_pages": 0,
+  "packing_cap": 404,
+  "packing_raw": 688,
+  "padding_pages": 2,
+  "pair": [
+   "L1864",
+   "L1966"
+  ],
+  "pair_kib": 396,
+  "payload": [
+   [
+    256,
+    72
+   ],
+   [
+    256,
+    76
+   ]
+  ],
+  "unknown_families": 2
+ }
+]
