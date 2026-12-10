@@ -1,0 +1,45 @@
+[
+  {
+    "old_cleanup": "old_removed",
+    "scratch_cleanup": "verified",
+    "started": true,
+    "architecture": "armv7l",
+    "system_glibc": "glibc 2.40",
+    "campaign": "ERROR 001",
+    "elapsed_s": 504.37,
+    "connection_opened": true,
+    "description": "Initial transport restored. Previous scratch removed. Dynamic opening of the scratch fixture was denied.",
+    "trials_completed": 0,
+    "seconds_to_first_cleanup_receipt": 424.79
+  },
+  {
+    "old_cleanup": "old_absent",
+    "scratch_cleanup": "verified",
+    "started": true,
+    "architecture": "armv7l",
+    "system_glibc": "glibc 2.40",
+    "campaign": "ERROR 003",
+    "elapsed_s": 76.03,
+    "connection_opened": true,
+    "description": "Link-time fixture control succeeded. The installed reference ELF lacked a native build-ID note.",
+    "trials_completed": 2
+  },
+  {
+    "description": "Read-only retrieval of the installed reference ELF to check program headers and identity.",
+    "elapsed_s": 2,
+    "scratch_cleanup": "not-created"
+  },
+  {
+    "old_cleanup": "old_absent",
+    "scratch_cleanup": "verified",
+    "started": true,
+    "architecture": "armv7l",
+    "system_glibc": "glibc 2.40",
+    "campaign": "COMPLETE",
+    "reference_record_sha256": "1f2737302cfa56646c0339ac0ea14386eada26e1539e97084ee624ca142f987a",
+    "elapsed_s": 911.61,
+    "connection_opened": true,
+    "description": "Final rotated measurement campaign",
+    "trials_completed": 45
+  }
+]

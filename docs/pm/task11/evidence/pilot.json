@@ -1,0 +1,60 @@
+{
+  "loader_build_id": "dc4404be134097d38229d589814b501ebc3a5a12",
+  "included_in_main_analysis": false,
+  "trials": [
+    {
+      "sequence": 1,
+      "workload": "fixture",
+      "enabled": 0,
+      "count": 1,
+      "replicate": 1,
+      "kind": "main",
+      "target_build_id": "2fb417a390220714d0f1175ea95a02385fafaf96",
+      "workers": [
+        {
+          "index": 0,
+          "startup_ns": 5110092,
+          "target_pages": 51,
+          "private_dirty_kib": 204,
+          "shared_clean_kib": 0,
+          "shared_dirty_kib": 0,
+          "target_pss_kib": 204,
+          "process_pss_kib": 1157,
+          "shared": 0,
+          "private": 0,
+          "hints": 0,
+          "hits": 0,
+          "reason": "off",
+          "correct": true
+        }
+      ]
+    },
+    {
+      "sequence": 2,
+      "workload": "fixture",
+      "enabled": 1,
+      "count": 1,
+      "replicate": 1,
+      "kind": "main",
+      "target_build_id": "2fb417a390220714d0f1175ea95a02385fafaf96",
+      "workers": [
+        {
+          "index": 0,
+          "startup_ns": 11328260,
+          "target_pages": 51,
+          "private_dirty_kib": 204,
+          "shared_clean_kib": 0,
+          "shared_dirty_kib": 0,
+          "target_pss_kib": 204,
+          "process_pss_kib": 1157,
+          "shared": 51,
+          "private": 0,
+          "hints": 0,
+          "hits": 0,
+          "reason": "producer",
+          "correct": true
+        }
+      ]
+    }
+  ]
+}

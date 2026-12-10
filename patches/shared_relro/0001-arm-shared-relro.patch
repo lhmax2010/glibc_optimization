@@ -1,0 +1,589 @@
+diff --git a/elf/Makefile b/elf/Makefile
+index d5f4c166dd..2a1975adbf 100644
+--- a/elf/Makefile
++++ b/elf/Makefile
+@@ -140,6 +140,7 @@ rtld-routines = \
+   dl-hwcaps-subdirs \
+   dl-hwcaps_split \
+   dl-libc_freeres \
++  dl-shared-relro \
+   dl-minimal \
+   dl-mutex \
+   dl-profile \
+diff --git a/elf/dl-fini.c b/elf/dl-fini.c
+index db996270de..784e8556bd 100644
+--- a/elf/dl-fini.c
++++ b/elf/dl-fini.c
+@@ -19,6 +19,7 @@
+ #include <assert.h>
+ #include <string.h>
+ #include <ldsodefs.h>
++#include "dl-shared-relro.h"
+ #include <elf-initfini.h>
+ 
+ void
+@@ -135,6 +136,9 @@ _dl_fini (void)
+       goto again;
+     }
+ 
++#ifdef HAVE_SHARED_RELRO_POC
++  _dl_sr_report ();
++#endif
+   if (__glibc_unlikely (GLRO(dl_debug_mask) & DL_DEBUG_STATISTICS))
+     _dl_debug_printf ("\nruntime linker statistics:\n"
+ 		      "           final number of relocations: %lu\n"
+diff --git a/elf/dl-load.c b/elf/dl-load.c
+index 6bdda82598..e7c54a6d7d 100644
+--- a/elf/dl-load.c
++++ b/elf/dl-load.c
+@@ -69,6 +69,7 @@ struct filebuf
+ 
+ #include <dl-dst.h>
+ #include <dl-load.h>
++#include "dl-shared-relro.h"
+ #include <dl-map-segments.h>
+ #include <dl-unmap-segments.h>
+ #include <dl-machine-reject-phdr.h>
+@@ -1245,6 +1246,10 @@ _dl_map_object_from_fd (const char *name, const char *origname, int fd,
+        This is responsible for filling in:
+        l_map_start, l_map_end, l_addr, l_contiguous, l_phdr
+      */
++#ifdef HAVE_SHARED_RELRO_POC
++    if (type == ET_DYN)
++      _dl_sr_prepare (l, fd, phdr);
++#endif
+     errstring = _dl_map_segments (l, fd, header, type, loadcmds, nloadcmds,
+ 				  maplength, has_holes, loader);
+     if (__glibc_unlikely (errstring != NULL))
+diff --git a/elf/dl-map-segments.h b/elf/dl-map-segments.h
+index 30977cf800..778566013d 100644
+--- a/elf/dl-map-segments.h
++++ b/elf/dl-map-segments.h
+@@ -97,6 +97,10 @@ _dl_map_segments (struct link_map *l, int fd,
+         = (ELF_PREFERRED_ADDRESS (loader, maplength, c->mapstart)
+            - MAP_BASE_ADDR (l));
+ 
++#ifdef HAVE_SHARED_RELRO_POC
++      if (l->l_sr_hint)
++        mappref = l->l_sr_hint;
++#endif
+       /* Remember which part of the address space this object uses.  */
+       l->l_map_start = _dl_map_segment (c, mappref, maplength, fd);
+       if (__glibc_unlikely ((void *) l->l_map_start == MAP_FAILED))
+diff --git a/elf/dl-reloc.c b/elf/dl-reloc.c
+index 4bf7aec88b..1e69fbab77 100644
+--- a/elf/dl-reloc.c
++++ b/elf/dl-reloc.c
+@@ -22,6 +22,7 @@
+ #include <stdlib.h>
+ #include <unistd.h>
+ #include <ldsodefs.h>
++#include "dl-shared-relro.h"
+ #include <sys/mman.h>
+ #include <sys/param.h>
+ #include <sys/types.h>
+@@ -360,6 +361,9 @@ _dl_protect_relro (struct link_map *l)
+ 			       + l->l_relro_addr
+ 			       + l->l_relro_size),
+ 			      GLRO(dl_pagesize));
++#ifdef HAVE_SHARED_RELRO_POC
++  _dl_sr_finish (l, start, end);
++#endif
+   if (start != end
+       && __mprotect ((void *) start, end - start, PROT_READ) < 0)
+     {
+diff --git a/elf/dl-shared-relro.c b/elf/dl-shared-relro.c
+new file mode 100644
+index 0000000000..532e2c7464
+--- /dev/null
++++ b/elf/dl-shared-relro.c
+@@ -0,0 +1,361 @@
++/* Opt-in armv7 Linux research loader.  Cache contents are trusted only
++   within one cooperating uid and private directory.  No privileged use.  */
++#include <ldsodefs.h>
++#include "dl-shared-relro.h"
++#ifdef HAVE_SHARED_RELRO_POC
++#include <dl-tunables.h>
++#include <not-cancel.h>
++#include <sysdep.h>
++#include <fcntl.h>
++#include <sys/mman.h>
++#include <sys/stat.h>
++#include <sys/param.h>
++#include <string.h>
++#include <stdint.h>
++#include <errno.h>
++
++/* A marker created last commits a complete image. Fields deliberately have
++   fixed widths so the fault-injection fixture can change the boot field. */
++struct record
++{
++  char boot[36];
++  uint32_t version, base, object_size, pagesize, image_size, digest;
++  unsigned char id_size, id[65];
++};
++enum status { OFF, FIRST, HINT, MISSING_DIR, BAD_FILE, BAD_BOOT, BAD_ID,
++              BAD_LENGTH, MISS, CHANGED, IO, PUBLISHED, SHARED_OK, BUSY };
++static const char *const reasons[] =
++  { "off", "first", "hint", "directory", "record", "boot", "identity",
++    "length", "hint-miss", "image-checksum", "io", "producer", "consumer", "busy" };
++static unsigned int shared_pages, private_pages, hints, hits;
++static enum status last_status;
++
++static bool
++selected (const char *name)
++{
++  size_t n = strlen (name);
++  if (n == 0 || n > 160 || name[0] == '.') return false;
++  for (size_t i = 0; i < n; ++i)
++    if (!(name[i] >= 'a' && name[i] <= 'z') && !(name[i] >= 'A' && name[i] <= 'Z')
++        && !(name[i] >= '0' && name[i] <= '9') && name[i] != '.' && name[i] != '-'
++        && name[i] != '_') return false;
++  const struct tunable_str_t *t = TUNABLE_GET_FULL (glibc, rtld, shared_relro_list,
++                                              const struct tunable_str_t *, NULL);
++  for (size_t i = 0; i < t->len;)
++    {
++      size_t j = i;
++      while (j < t->len && t->str[j] != ',') ++j;
++      if (j-i == n && memcmp (name, t->str+i, n) == 0) return true;
++      i = j + 1;
++    }
++  return false;
++}
++
++static int
++directory (void)
++{
++  const struct tunable_str_t *t = TUNABLE_GET_FULL (glibc, rtld, shared_relro_dir,
++                                              const struct tunable_str_t *, NULL);
++  char path[4096];
++  if (!t->len || t->len >= sizeof path || t->str[0] != '/') return -1;
++  memcpy (path, t->str, t->len);
++  path[t->len] = 0;
++  int fd = __open_nocancel (path, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
++  struct __stat64_t64 st;
++  if (fd >= 0 && (__fstat64_time64 (fd, &st) || (st.st_mode & 0777) != 0700
++                  || st.st_uid != INTERNAL_SYSCALL_CALL (getuid32)))
++    { __close_nocancel (fd); return -1; }
++  return fd;
++}
++
++static bool
++read_at (int fd, void *dst, size_t len, uint64_t pos)
++{
++  return __pread64_nocancel (fd, dst, len, pos) == (ssize_t)len;
++}
++
++#include "dl-sr-sha256.h"
++
++static bool
++boot_id (char *id)
++{
++  int fd = __open_nocancel ("/proc/sys/kernel/random/boot_id", O_RDONLY|O_CLOEXEC);
++  if (fd < 0) return false;
++  bool ok = __read_nocancel (fd, id, 36) == 36;
++  __close_nocancel (fd);
++  return ok;
++}
++
++static int
++open_item (int dir, const char *key, const char *suffix, int flags)
++{
++  char name[192];
++  strcpy (__stpcpy (name, key), suffix);
++  return INTERNAL_SYSCALL_CALL (openat, dir, name, flags|O_NOFOLLOW|O_CLOEXEC|O_NONBLOCK, 0400);
++}
++
++static void
++drop (int dir, const char *key, const char *suffix)
++{
++  char name[192];
++  strcpy (__stpcpy (name, key), suffix);
++  INTERNAL_SYSCALL_CALL (unlinkat, dir, name, 0);
++}
++
++static bool
++publish (int dir, const char *key, const char *from, const char *to)
++{
++  char a[192], b[192];
++  strcpy (__stpcpy (a, key), from);
++  strcpy (__stpcpy (b, key), to);
++  return INTERNAL_SYSCALL_CALL (renameat, dir, a, dir, b) == 0;
++}
++
++static bool
++safe_file (int fd, uint32_t length)
++{
++  struct __stat64_t64 st;
++  return !__fstat64_time64 (fd, &st) && S_ISREG (st.st_mode)
++    && st.st_uid == INTERNAL_SYSCALL_CALL (getuid32)
++    && (st.st_mode & 0222) == 0 && st.st_size == length;
++}
++
++/* Inspect the selected file, before any hint is passed to mmap. */
++static bool
++identify (int fd, const ElfW(Phdr) *ph, size_t count, char *name, struct record *r)
++{
++  uint32_t strtab = 0, soname = 0, strsz = 0;
++  for (size_t i = 0; i < count; ++i)
++    if (ph[i].p_type == PT_DYNAMIC)
++      {
++        for (size_t j = 0; j < ph[i].p_filesz/sizeof (ElfW(Dyn)); ++j)
++          {
++            ElfW(Dyn) d;
++            if (!read_at (fd, &d, sizeof d, (uint64_t)ph[i].p_offset+j*sizeof d)) return false;
++            if (d.d_tag == DT_NULL) break;
++            if (d.d_tag == DT_STRTAB) strtab = d.d_un.d_ptr;
++            if (d.d_tag == DT_SONAME) soname = d.d_un.d_val;
++            if (d.d_tag == DT_STRSZ) strsz = d.d_un.d_val;
++          }
++      }
++  if (!soname || soname >= strsz) return false;
++  uint64_t addr = (uint64_t)strtab + soname;
++  bool found = false;
++  for (size_t i = 0; i < count; ++i)
++    if (ph[i].p_type == PT_LOAD && addr >= ph[i].p_vaddr
++        && addr < (uint64_t)ph[i].p_vaddr + ph[i].p_filesz)
++      {
++        size_t n = MIN ((uint64_t)161, (uint64_t)ph[i].p_vaddr + ph[i].p_filesz - addr);
++        n = MIN (n, strsz-soname);
++        if (!read_at (fd, name, n, ph[i].p_offset+addr-ph[i].p_vaddr)
++            || !memchr (name, 0, n) || !selected (name)) return false;
++        found = true;
++        break;
++      }
++  if (!found) return false;
++  for (size_t i = 0; i < count; ++i)
++    if (ph[i].p_type == PT_NOTE)
++      for (uint64_t p = ph[i].p_offset, end = p + ph[i].p_filesz; p+12 <= end;)
++        {
++          ElfW(Nhdr) h;
++          if (!read_at (fd, &h, sizeof h, p)) return false;
++          uint64_t desc = p+12+(((uint64_t)h.n_namesz+3)&~3ULL);
++          uint64_t next = desc+(((uint64_t)h.n_descsz+3)&~3ULL);
++          if (next > end) return false;
++          if (h.n_type == NT_GNU_BUILD_ID && h.n_namesz == 4 && h.n_descsz
++              && h.n_descsz < sizeof r->id)
++            {
++              char vendor[4];
++              if (read_at (fd, vendor, 4, p+12) && !memcmp (vendor,"GNU",4)
++                  && read_at (fd, r->id+1, h.n_descsz, desc))
++                { r->id[0] = 1; r->id_size = h.n_descsz+1; return true; }
++            }
++          p = next;
++        }
++  struct __stat64_t64 st;
++  if (__fstat64_time64 (fd, &st) || !S_ISREG (st.st_mode)
++      || st.st_size <= 0 || st.st_size > UINT32_MAX) return false;
++  r->id[0] = 2;  /* Distinguish whole-file SHA-256 from a native note.  */
++  r->id_size = 33;
++  return sr_file_sha256 (fd, st.st_size, r->id+1);
++}
++
++static enum status
++record_for (int dir, const char *key, const struct record *identity, struct record *rec)
++{
++  int fd = open_item (dir, key, ".record", O_RDONLY);
++  if (fd < 0) return fd == -ENOENT ? FIRST : BAD_FILE;
++  bool ok = safe_file (fd, sizeof *rec) && read_at (fd, rec, sizeof *rec, 0);
++  __close_nocancel (fd);
++  if (!ok || rec->version != 2 || !rec->base || rec->base % GLRO(dl_pagesize)) return BAD_FILE;
++  if (memcmp (rec->boot, identity->boot, 36)) return BAD_BOOT;
++  if (rec->id_size != identity->id_size || memcmp (rec->id, identity->id, identity->id_size)
++      || rec->object_size != identity->object_size) return BAD_ID;
++  return HINT;
++}
++
++void
++_dl_sr_prepare (struct link_map *l, int fd, const ElfW(Phdr) *ph)
++{
++  if (__libc_enable_secure || !TUNABLE_GET_FULL (glibc, rtld, shared_relro, int32_t, NULL))
++    return;
++  struct record r = {0}, rec;
++  char name[161];
++  if (!identify (fd, ph, l->l_phnum, name, &r)) return;
++  l->l_sr_status = IO;
++  struct __stat64_t64 st;
++  if (__fstat64_time64 (fd, &st) || !S_ISREG (st.st_mode) || st.st_size <= 0 || st.st_size > UINT32_MAX || !boot_id (r.boot)) return;
++  r.object_size = st.st_size;
++  /* Retain the identity of the open ELF, independent of later path changes. */
++  memcpy (l->l_sr_id, r.id, r.id_size);
++  l->l_sr_idsize = r.id_size;
++  l->l_sr_filesz = r.object_size;
++  int dir = directory ();
++  if (dir < 0) { l->l_sr_status = MISSING_DIR; return; }
++  l->l_sr_status = record_for (dir, name, &r, &rec);
++  __close_nocancel (dir);
++  if (l->l_sr_status == HINT) { ++hints; l->l_sr_hint = rec.base; }
++}
++
++static uint32_t
++checksum (const unsigned char *p, size_t n)
++{
++  uint32_t h = 2166136261U;
++  while (n--) h = (h ^ *p++) * 16777619U;
++  return h;
++}
++
++static enum status
++create_image (int dir, const char *key, struct record *r, const void *data)
++{
++  int marker = open_item (dir, key, ".pending", O_WRONLY|O_CREAT|O_EXCL);
++  if (marker < 0) return BUSY;
++  struct record other;
++  enum status status = record_for (dir,key,r,&other);
++  if (status == FIRST)
++    {
++      status = IO;
++      int fd = open_item (dir,key,".image.tmp",O_WRONLY|O_CREAT|O_EXCL);
++      if (fd >= 0)
++        {
++          bool ok = __write_nocancel (fd,data,r->image_size) == r->image_size;
++          ok &= __close_nocancel (fd) == 0;
++          if (ok && __write_nocancel (marker,r,sizeof *r) == sizeof *r
++              && publish (dir,key,".image.tmp",".image")
++              && publish (dir,key,".pending",".record")) status = PUBLISHED;
++          if (status != PUBLISHED) drop (dir,key,".image.tmp");
++        }
++    }
++  __close_nocancel (marker);
++  if (status != PUBLISHED) drop (dir,key,".pending");
++  return status == HINT ? BUSY : status;
++}
++
++void
++_dl_sr_finish (struct link_map *l, uintptr_t start, uintptr_t end)
++{
++  enum status st = l->l_sr_status;
++  if (st == OFF || start == end) return;
++  const size_t page = GLRO(dl_pagesize), len = end-start;
++  private_pages += len/page;
++  if (st == HINT)
++    {
++      if (l->l_sr_hint != l->l_map_start) { last_status = MISS; return; }
++      ++hits;
++    }
++  else if (st != FIRST) { last_status = st; return; }
++  if (l->l_info[DT_SONAME] == NULL || l->l_info[DT_STRTAB] == NULL)
++    { last_status = BAD_ID; return; }
++  const char *key = (const char *)D_PTR (l,l_info[DT_STRTAB]) + l->l_info[DT_SONAME]->d_un.d_val;
++  if (!selected (key)) { last_status = BAD_ID; return; }
++  struct record r = {0}, rec;
++  if (!boot_id (r.boot)) { last_status = IO; return; }
++  r.version = 2; r.base = l->l_map_start; r.object_size = l->l_sr_filesz;
++  r.pagesize = page; r.image_size = len; r.id_size = l->l_sr_idsize;
++  memcpy (r.id,l->l_sr_id,r.id_size);
++  int dir = directory ();
++  if (dir < 0) { last_status = MISSING_DIR; return; }
++  bool producer = st == FIRST;
++  if (producer)
++    {
++      r.digest = checksum ((const void *)start,len);
++      st = create_image (dir,key,&r,(const void *)start);
++      if (st != PUBLISHED) goto done;
++    }
++  st = record_for (dir,key,&r,&rec);
++  if (st != HINT) goto done;
++  if (rec.base != r.base) { st = MISS; goto done; }
++  if (rec.pagesize != page || rec.image_size != len) { st = BAD_LENGTH; goto done; }
++  int fd = open_item (dir,key,".image",O_RDONLY);
++  st = IO;
++  if (fd >= 0)
++    {
++      if (!safe_file (fd,len)) st = BAD_LENGTH;
++      else
++        {
++          const void *view = __mmap (NULL,len,PROT_READ,MAP_PRIVATE,fd,0);
++          if (view != MAP_FAILED)
++            {
++              if (checksum (view,len) != rec.digest) st = CHANGED;
++              else
++                {
++                  /* Reserve a private copy before changing a VMA. On a
++                     replacement failure roll back the entire object, including
++                     pages that were successfully shared earlier in the loop. */
++                  void *backup = __mmap (NULL, len, PROT_READ | PROT_WRITE,
++                                         MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
++                  if (backup == MAP_FAILED)
++                    st = IO;
++                  else
++                    {
++                      memcpy (backup, (const void *) start, len);
++                      unsigned int count = 0;
++                      st = producer ? PUBLISHED : SHARED_OK;
++                      for (size_t i = 0; i < len; i += page)
++                        if (memcmp (backup+i, view+i, page) == 0)
++                          {
++                            if (__mmap ((void *)(start+i), page, PROT_READ,
++                                       MAP_PRIVATE | MAP_FIXED, fd, i) == MAP_FAILED)
++                              {
++                                st = IO;
++                                long restored = INTERNAL_SYSCALL_CALL (mremap, backup, len, len,
++                                                   MREMAP_MAYMOVE | MREMAP_FIXED, start);
++                                if (!INTERNAL_SYSCALL_ERROR_P (restored))
++                                  backup = MAP_FAILED;
++                                else
++                                  {
++                                    void *p = __mmap ((void *)start, len, PROT_READ | PROT_WRITE,
++                                                MAP_ANONYMOUS | MAP_PRIVATE | MAP_FIXED, -1, 0);
++                                    if (p == MAP_FAILED)
++                                      _dl_fatal_printf ("cannot restore original RELRO mapping\n");
++                                    memcpy (p, backup, len);
++                                  }
++                                count = 0;
++                                break;
++                              }
++                            ++count;
++                          }
++                      shared_pages += count;
++                      private_pages -= count;
++                      if (backup != MAP_FAILED)
++                        __munmap (backup, len);
++                    }
++                }
++              __munmap ((void *)view,len);
++            }
++        }
++      __close_nocancel (fd);
++    }
++done:
++  __close_nocancel (dir);
++  last_status = st;
++}
++
++void
++_dl_sr_report (void)
++{
++  if (GLRO(dl_debug_mask) & DL_DEBUG_STATISTICS)
++    _dl_debug_printf ("SR11 shared=%u private=%u hints=%u hits=%u reason=%s\n",
++                      shared_pages,private_pages,hints,hits,reasons[last_status]);
++}
++#endif
+diff --git a/elf/dl-shared-relro.h b/elf/dl-shared-relro.h
+new file mode 100644
+index 0000000000..365b1f4150
+--- /dev/null
++++ b/elf/dl-shared-relro.h
+@@ -0,0 +1,9 @@
++/* Internal interface for the opt-in ARM Linux measurement loader.  */
++#if defined SHARED && defined __arm__ && defined __linux__
++# define HAVE_SHARED_RELRO_POC 1
++extern void _dl_sr_prepare (struct link_map *, int, const ElfW(Phdr) *)
++  attribute_hidden;
++extern void _dl_sr_finish (struct link_map *, uintptr_t, uintptr_t)
++  attribute_hidden;
++extern void _dl_sr_report (void) attribute_hidden;
++#endif
+diff --git a/elf/dl-sr-sha256.h b/elf/dl-sr-sha256.h
+new file mode 100644
+index 0000000000..a8afc8e33b
+--- /dev/null
++++ b/elf/dl-sr-sha256.h
+@@ -0,0 +1,68 @@
++/* SHA-256 of the already-open ELF for images without a GNU build-ID note.
++   File offsets refer to the same descriptor used for the ordinary mapping.  */
++static inline uint32_t
++sr_rotr (uint32_t x, unsigned int n)
++{
++  return (x >> n) | (x << (32 - n));
++}
++
++static void
++sr_sha_block (uint32_t state[8], const unsigned char block[64])
++{
++  static const uint32_t k[64] = {
++    0x428a2f98,0x71374491,0xb5c0fbcf,0xe9b5dba5,0x3956c25b,0x59f111f1,0x923f82a4,0xab1c5ed5,
++    0xd807aa98,0x12835b01,0x243185be,0x550c7dc3,0x72be5d74,0x80deb1fe,0x9bdc06a7,0xc19bf174,
++    0xe49b69c1,0xefbe4786,0x0fc19dc6,0x240ca1cc,0x2de92c6f,0x4a7484aa,0x5cb0a9dc,0x76f988da,
++    0x983e5152,0xa831c66d,0xb00327c8,0xbf597fc7,0xc6e00bf3,0xd5a79147,0x06ca6351,0x14292967,
++    0x27b70a85,0x2e1b2138,0x4d2c6dfc,0x53380d13,0x650a7354,0x766a0abb,0x81c2c92e,0x92722c85,
++    0xa2bfe8a1,0xa81a664b,0xc24b8b70,0xc76c51a3,0xd192e819,0xd6990624,0xf40e3585,0x106aa070,
++    0x19a4c116,0x1e376c08,0x2748774c,0x34b0bcb5,0x391c0cb3,0x4ed8aa4a,0x5b9cca4f,0x682e6ff3,
++    0x748f82ee,0x78a5636f,0x84c87814,0x8cc70208,0x90befffa,0xa4506ceb,0xbef9a3f7,0xc67178f2
++  };
++  uint32_t w[64];
++  for (unsigned i = 0; i < 16; ++i)
++    w[i] = (uint32_t) block[4*i] << 24 | (uint32_t) block[4*i+1] << 16
++           | (uint32_t) block[4*i+2] << 8 | block[4*i+3];
++  for (unsigned i = 16; i < 64; ++i)
++    {
++      uint32_t x = w[i-15], y = w[i-2];
++      w[i] = w[i-16] + (sr_rotr (x,7) ^ sr_rotr (x,18) ^ (x >> 3)) + w[i-7]
++             + (sr_rotr (y,17) ^ sr_rotr (y,19) ^ (y >> 10));
++    }
++  uint32_t a=state[0], b=state[1], c=state[2], d=state[3];
++  uint32_t e=state[4], f=state[5], g=state[6], h=state[7];
++  for (unsigned i = 0; i < 64; ++i)
++    {
++      uint32_t t = h + (sr_rotr (e,6) ^ sr_rotr (e,11) ^ sr_rotr (e,25))
++                   + ((e & f) ^ (~e & g)) + k[i] + w[i];
++      uint32_t u = (sr_rotr (a,2) ^ sr_rotr (a,13) ^ sr_rotr (a,22))
++                   + ((a & b) ^ (a & c) ^ (b & c));
++      h=g; g=f; f=e; e=d+t; d=c; c=b; b=a; a=t+u;
++    }
++  state[0]+=a; state[1]+=b; state[2]+=c; state[3]+=d;
++  state[4]+=e; state[5]+=f; state[6]+=g; state[7]+=h;
++}
++
++static bool
++sr_file_sha256 (int fd, uint32_t length, unsigned char out[32])
++{
++  uint32_t state[] = {0x6a09e667,0xbb67ae85,0x3c6ef372,0xa54ff53a,
++                      0x510e527f,0x9b05688c,0x1f83d9ab,0x5be0cd19};
++  unsigned char buf[4096];
++  uint64_t off = 0;
++  while (length - off >= 64)
++    {
++      size_t n = MIN (sizeof buf, (length - off) & ~UINT64_C(63));
++      if (!read_at (fd, buf, n, off)) return false;
++      for (size_t i = 0; i < n; i += 64) sr_sha_block (state, buf+i);
++      off += n;
++    }
++  size_t rem = length-off, n = rem >= 56 ? 128 : 64;
++  memset (buf, 0, n);
++  if (rem && !read_at (fd, buf, rem, off)) return false;
++  buf[rem] = 0x80;
++  for (unsigned i = 0; i < 8; ++i) buf[n-1-i] = ((uint64_t) length*8) >> (i*8);
++  for (size_t i = 0; i < n; i += 64) sr_sha_block (state, buf+i);
++  for (unsigned i = 0; i < 32; ++i) out[i] = state[i/4] >> (24-8*(i%4));
++  return true;
++}
+diff --git a/elf/dl-tunables.list b/elf/dl-tunables.list
+index 40ac5b3776..e086a44aca 100644
+--- a/elf/dl-tunables.list
++++ b/elf/dl-tunables.list
+@@ -118,6 +118,18 @@ glibc {
+   }
+ 
+   rtld {
++    shared_relro {
++      type: INT_32
++      minval: 0
++      maxval: 1
++      default: 0
++    }
++    shared_relro_dir {
++      type: STRING
++    }
++    shared_relro_list {
++      type: STRING
++    }
+     nns {
+       type: SIZE_T
+       minval: 1
+diff --git a/include/link.h b/include/link.h
+index 813102696b..a14a32dee1 100644
+--- a/include/link.h
++++ b/include/link.h
+@@ -356,6 +356,11 @@ struct link_map
+        done.  */
+     ElfW(Addr) l_relro_addr;
+     size_t l_relro_size;
++#if defined __arm__ && defined __linux__
++    ElfW(Addr) l_sr_hint;
++    uint32_t l_sr_filesz;
++    unsigned char l_sr_status, l_sr_idsize, l_sr_id[65];
++#endif
+ 
+     unsigned long long int l_serial;
+   };

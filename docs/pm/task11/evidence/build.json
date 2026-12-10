@@ -1,0 +1,96 @@
+{
+  "base_revision": "d560c22199256bfa7e581e28534aaafa9ec5cddf",
+  "target": "armv7l",
+  "gbs": "2.1.1",
+  "fixtures": {
+    "loader": {
+      "sha256": "62384a6e8cf5a66bea132a1e0180576aebc5e503703e43bd1f8909ca78fbbafc",
+      "build_id": "13aa1f596119ba82bd90b3521af17ebf1381fe3f"
+    },
+    "libc": {
+      "sha256": "51abf8bc7917a4a32e31a2e7f4ecf71c4d9a41d0833f20429539b60b95ec235d",
+      "build_id": "286fd964809ac6e4f2d573773cc69b37739b6a88"
+    },
+    "fixture": {
+      "sha256": "8903e0e263a8a264b38fedf2006ada773afd29ad4ab67fbdae20094de84c9f65",
+      "build_id": "2fb417a390220714d0f1175ea95a02385fafaf96",
+      "protected_pages": 51,
+      "written": 51,
+      "self_pages": 50,
+      "relative": 51203
+    },
+    "measure": {
+      "sha256": "beaaca3220f794e73e7482661aab339e2a65815e43813b3aa32d60ea02412de7",
+      "build_id": "ef21ecf23e2371b78b20013e76d6b7fc28101d0f"
+    },
+    "fixture_client": {
+      "sha256": "8325676edceb81d09fbddde9b633c27c4d5d624753913c60317021b11f504bcf",
+      "build_id": "8a04dd18728723e590dee5578b938ad4c53a37f2"
+    },
+    "patch": {
+      "sha256": "afff899039b061c617bcf1177b36c8c4624f2c4e7fe84dac54ddf6b1bbb4e260"
+    }
+  },
+  "reference": {
+    "gnu_build_id": null,
+    "sha256": "1f2737302cfa56646c0339ac0ea14386eada26e1539e97084ee624ca142f987a",
+    "size_bytes": 2591616,
+    "qemu_digest_and_function_verified": true
+  },
+  "qemu": [
+    {
+      "case": "off",
+      "shared": 0,
+      "private": 0,
+      "hints": 0,
+      "hits": 0,
+      "reason": "off",
+      "correct": true
+    },
+    {
+      "case": "leader",
+      "shared": 51,
+      "private": 0,
+      "hints": 0,
+      "hits": 0,
+      "reason": "producer",
+      "correct": true
+    },
+    {
+      "case": "follower",
+      "shared": 51,
+      "private": 0,
+      "hints": 1,
+      "hits": 1,
+      "reason": "consumer",
+      "correct": true
+    },
+    {
+      "case": "absent",
+      "shared": 0,
+      "private": 51,
+      "hints": 0,
+      "hits": 0,
+      "reason": "directory",
+      "correct": true
+    },
+    {
+      "case": "changed-image",
+      "shared": 0,
+      "private": 51,
+      "hints": 1,
+      "hits": 1,
+      "reason": "image-checksum",
+      "correct": true
+    },
+    {
+      "case": "changed-record",
+      "shared": 0,
+      "private": 51,
+      "hints": 0,
+      "hits": 0,
+      "reason": "boot",
+      "correct": true
+    }
+  ]
+}

@@ -1,0 +1,420 @@
+{
+  "rows": [
+    {
+      "workload": "fixture",
+      "count": 1,
+      "off": {
+        "process_pss_kib": 1161,
+        "target_pss_kib": 204,
+        "private_dirty_kib": 204,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 0,
+        "private": 0,
+        "target_pages": 51,
+        "startup_ms": 4.54,
+        "leader_ms": 4.54,
+        "reason_counts": {
+          "off": 3
+        },
+        "pages_per_worker_range": [
+          0,
+          0
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "on": {
+        "process_pss_kib": 1165,
+        "target_pss_kib": 204,
+        "private_dirty_kib": 204,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 51,
+        "private": 0,
+        "target_pages": 51,
+        "startup_ms": 11.335,
+        "leader_ms": 11.335,
+        "reason_counts": {
+          "producer": 3
+        },
+        "pages_per_worker_range": [
+          51,
+          51
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "saved_process_pss_kib": -4,
+      "saved_target_pss_kib": 0,
+      "target_pss_saved_kib_by_replicate": [
+        0,
+        0,
+        0
+      ],
+      "startup_delta_ms": 6.795
+    },
+    {
+      "workload": "fixture",
+      "count": 10,
+      "off": {
+        "process_pss_kib": 3770,
+        "target_pss_kib": 2040,
+        "private_dirty_kib": 2040,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 0,
+        "private": 0,
+        "target_pages": 510,
+        "startup_ms": 7.504,
+        "leader_ms": 5.862,
+        "reason_counts": {
+          "off": 30
+        },
+        "pages_per_worker_range": [
+          0,
+          0
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "on": {
+        "process_pss_kib": 2738.67,
+        "target_pss_kib": 968.67,
+        "private_dirty_kib": 773.33,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 1266.67,
+        "shared": 317.67,
+        "private": 192.33,
+        "target_pages": 510,
+        "startup_ms": 12.059,
+        "leader_ms": 12.172,
+        "reason_counts": {
+          "consumer": 16,
+          "hint-miss": 11,
+          "producer": 3
+        },
+        "pages_per_worker_range": [
+          0,
+          51
+        ],
+        "hints": 27,
+        "hits": 16
+      },
+      "saved_process_pss_kib": 1031.33,
+      "saved_target_pss_kib": 1071.33,
+      "target_pss_saved_kib_by_replicate": [
+        200,
+        1810,
+        1204
+      ],
+      "startup_delta_ms": 4.555
+    },
+    {
+      "workload": "fixture",
+      "count": 30,
+      "off": {
+        "process_pss_kib": 9570,
+        "target_pss_kib": 6120,
+        "private_dirty_kib": 6120,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 0,
+        "private": 0,
+        "target_pages": 1530,
+        "startup_ms": 10.111,
+        "leader_ms": 5.716,
+        "reason_counts": {
+          "off": 90
+        },
+        "pages_per_worker_range": [
+          0,
+          0
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "on": {
+        "process_pss_kib": 5679.33,
+        "target_pss_kib": 2109.33,
+        "private_dirty_kib": 1920,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 4200,
+        "shared": 1051,
+        "private": 479,
+        "target_pages": 1530,
+        "startup_ms": 25.697,
+        "leader_ms": 11.44,
+        "reason_counts": {
+          "consumer": 60,
+          "hint-miss": 27,
+          "producer": 3
+        },
+        "pages_per_worker_range": [
+          0,
+          51
+        ],
+        "hints": 87,
+        "hits": 60
+      },
+      "saved_process_pss_kib": 3890.67,
+      "saved_target_pss_kib": 4010.67,
+      "target_pss_saved_kib_by_replicate": [
+        4416,
+        5211,
+        2405
+      ],
+      "startup_delta_ms": 15.586
+    },
+    {
+      "workload": "reference",
+      "count": 1,
+      "off": {
+        "process_pss_kib": 1196,
+        "target_pss_kib": 220,
+        "private_dirty_kib": 220,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 0,
+        "private": 0,
+        "target_pages": 55,
+        "startup_ms": 11.904,
+        "leader_ms": 11.904,
+        "reason_counts": {
+          "off": 3
+        },
+        "pages_per_worker_range": [
+          0,
+          0
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "on": {
+        "process_pss_kib": 1076,
+        "target_pss_kib": 100,
+        "private_dirty_kib": 100,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 55,
+        "private": 0,
+        "target_pages": 55,
+        "startup_ms": 61.994,
+        "leader_ms": 61.994,
+        "reason_counts": {
+          "producer": 3
+        },
+        "pages_per_worker_range": [
+          55,
+          55
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "saved_process_pss_kib": 120,
+      "saved_target_pss_kib": 120,
+      "target_pss_saved_kib_by_replicate": [
+        120,
+        120,
+        120
+      ],
+      "startup_delta_ms": 50.09
+    },
+    {
+      "workload": "reference",
+      "count": 10,
+      "off": {
+        "process_pss_kib": 5910,
+        "target_pss_kib": 2200,
+        "private_dirty_kib": 2200,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 0,
+        "private": 0,
+        "target_pages": 550,
+        "startup_ms": 12.044,
+        "leader_ms": 12.626,
+        "reason_counts": {
+          "off": 30
+        },
+        "pages_per_worker_range": [
+          0,
+          0
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "on": {
+        "process_pss_kib": 4391,
+        "target_pss_kib": 681,
+        "private_dirty_kib": 586.67,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 733.33,
+        "shared": 403.33,
+        "private": 146.67,
+        "target_pages": 550,
+        "startup_ms": 107.246,
+        "leader_ms": 62.099,
+        "reason_counts": {
+          "consumer": 19,
+          "hint-miss": 8,
+          "producer": 3
+        },
+        "pages_per_worker_range": [
+          0,
+          55
+        ],
+        "hints": 27,
+        "hits": 19
+      },
+      "saved_process_pss_kib": 1519,
+      "saved_target_pss_kib": 1519,
+      "target_pss_saved_kib_by_replicate": [
+        1442,
+        1005,
+        2110
+      ],
+      "startup_delta_ms": 95.202
+    },
+    {
+      "workload": "reference",
+      "count": 30,
+      "off": {
+        "process_pss_kib": 15600,
+        "target_pss_kib": 6600,
+        "private_dirty_kib": 6600,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 0,
+        "shared": 0,
+        "private": 0,
+        "target_pages": 1650,
+        "startup_ms": 43.26,
+        "leader_ms": 12.746,
+        "reason_counts": {
+          "off": 90
+        },
+        "pages_per_worker_range": [
+          0,
+          0
+        ],
+        "hints": 0,
+        "hits": 0
+      },
+      "on": {
+        "process_pss_kib": 11513.67,
+        "target_pss_kib": 2513.67,
+        "private_dirty_kib": 2420,
+        "shared_clean_kib": 0,
+        "shared_dirty_kib": 1900,
+        "shared": 1045,
+        "private": 605,
+        "target_pages": 1650,
+        "startup_ms": 323.831,
+        "leader_ms": 61.727,
+        "reason_counts": {
+          "consumer": 54,
+          "hint-miss": 33,
+          "producer": 3
+        },
+        "pages_per_worker_range": [
+          0,
+          55
+        ],
+        "hints": 87,
+        "hits": 54
+      },
+      "saved_process_pss_kib": 4086.33,
+      "saved_target_pss_kib": 4086.33,
+      "target_pss_saved_kib_by_replicate": [
+        6510,
+        4085,
+        1664
+      ],
+      "startup_delta_ms": 280.571
+    }
+  ],
+  "faults": [
+    {
+      "kind": "missing-dir",
+      "expected": "directory",
+      "exercised": true,
+      "reason": "directory",
+      "correct": true,
+      "shared": 0,
+      "private": 51
+    },
+    {
+      "kind": "seed-image",
+      "expected": "producer",
+      "exercised": true,
+      "reason": "producer",
+      "correct": true,
+      "shared": 51,
+      "private": 0
+    },
+    {
+      "kind": "changed-image",
+      "expected": "image-checksum",
+      "exercised": false,
+      "reason": "hint-miss",
+      "correct": true,
+      "shared": 0,
+      "private": 51
+    },
+    {
+      "kind": "changed-image-retry",
+      "expected": "image-checksum",
+      "exercised": false,
+      "reason": "hint-miss",
+      "correct": true,
+      "shared": 0,
+      "private": 51
+    },
+    {
+      "kind": "changed-image-retry",
+      "expected": "image-checksum",
+      "exercised": false,
+      "reason": "hint-miss",
+      "correct": true,
+      "shared": 0,
+      "private": 51
+    },
+    {
+      "kind": "changed-image-retry",
+      "expected": "image-checksum",
+      "exercised": false,
+      "reason": "hint-miss",
+      "correct": true,
+      "shared": 0,
+      "private": 51
+    },
+    {
+      "kind": "changed-image-retry",
+      "expected": "image-checksum",
+      "exercised": true,
+      "reason": "image-checksum",
+      "correct": true,
+      "shared": 0,
+      "private": 51
+    },
+    {
+      "kind": "seed-record",
+      "expected": "producer",
+      "exercised": true,
+      "reason": "producer",
+      "correct": true,
+      "shared": 51,
+      "private": 0
+    },
+    {
+      "kind": "changed-record",
+      "expected": "boot",
+      "exercised": true,
+      "reason": "boot",
+      "correct": true,
+      "shared": 0,
+      "private": 51
+    }
+  ],
+  "completed_trials": 45
+}
