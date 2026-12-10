@@ -1,0 +1,8 @@
+{
+  "stock_package": true,
+  "all_sha256": true,
+  "absent_set_verified": true,
+  "guard_removed": true,
+  "critical_services_active": true,
+  "failed_units": 0
+}

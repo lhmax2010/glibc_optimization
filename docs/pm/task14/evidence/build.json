@@ -1,0 +1,19 @@
+{
+  "glibc_base": "d560c22199256bfa7e581e28534aaafa9ec5cddf",
+  "architecture": "armv7l",
+  "reference_build": "Task 12 GBS 2.1.1",
+  "compiler": "GCC 14.2.0",
+  "qemu": "qemu-arm version 5.2.0",
+  "elf_build_ids": {
+    "profile": {
+      "lib/ld-linux.so.3": "31c02eb170a77fdcca3766135a93b03b045bcf92",
+      "lib/libc.so.6": "f4efc7c149cc783af1cdca16c6b0fe6c2015b36b",
+      "measure": "6170a35ccf6a1674ad21ee7953f7c7e086320025"
+    },
+    "optimized": {
+      "lib/ld-linux.so.3": "4b3d151e246c4909899eb8342117c828dd866230",
+      "lib/libc.so.6": "f4efc7c149cc783af1cdca16c6b0fe6c2015b36b",
+      "measure": "6170a35ccf6a1674ad21ee7953f7c7e086320025"
+    }
+  }
+}

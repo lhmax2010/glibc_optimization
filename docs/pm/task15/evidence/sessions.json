@@ -1,0 +1,92 @@
+[
+  {
+    "sequence": 1,
+    "seconds": 7.76,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 2,
+    "seconds": 140.15,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 3,
+    "seconds": 7.43,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 4,
+    "seconds": 9.51,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 5,
+    "seconds": 7.58,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 6,
+    "seconds": 15.15,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 7,
+    "seconds": 19.21,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 8,
+    "seconds": 29.01,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 9,
+    "seconds": 9.38,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 10,
+    "seconds": 7.46,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 11,
+    "seconds": 288.42,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 12,
+    "seconds": 11.12,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 13,
+    "seconds": 426.94,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 14,
+    "seconds": 11.19,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  },
+  {
+    "sequence": 15,
+    "seconds": 24.2,
+    "ordinary_uid_verified": true,
+    "targeted_disconnect_verified": true
+  }
+]

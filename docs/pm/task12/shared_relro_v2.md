@@ -67,3 +67,54 @@ Each cell reports three rotated cohorts. Pss is the mean of the three cohort sum
 | Per-process address-space limit | 81 trials after seeding. In 7 the extra image view could not be mapped. In 23 the load failed. The other 51 completed as consumers. | All 58 successful loads returned the expected digest. All 23 failed loads returned an error and the target was absent on a subsequent loaded-object check. |
 
 The seven image-view failures occurred before target-page replacement. None of the 23 load errors reported failed anonymous reconstruction. The separate host test modeled loss of destination bytes and checked both reconstruction and propagation of a loader error when recovery also failed. The native sweep leaves that last branch unverified on hardware. [Native faults](evidence/board-summary.json) · [Address-limit trials](evidence/board-limits.json) · [Client checks](evidence/limited_dlopen.c) · [Host unit result](evidence/recovery-unit.json) · [Unit test](evidence/test_recovery.py)
+
+## Startup cost
+
+The instrumented v2 build reports cumulative monotonic wall time per worker for record I/O, file identity, image-view mapping, image verification and page comparison, replacement mappings, producer ELF SHA-256 and the image payload write. Timing requires both `LD_DEBUG=statistics` and `SR_PHASE_CLOCK=1`. A second optimized series leaves the clock disabled for comparison with historical v2 startup. The off condition still runs the benchmark diagnostic reporter. The fields exclude ordinary relocation, scheduling outside the timed intervals, and publication metadata work. The sum therefore covers only part of exec-to-call latency. [Timing patch](../../../patches/shared_relro/0004-arm-startup-timing.patch)
+
+The optimized build installs each contiguous run of identical pages with one mapping. Readers retain the independently validated source view until the last replacement. The producer pins a read-only descriptor to the inode it wrote, verifies the inode against the writer, and uses that descriptor directly. This removes the producer's extra image mapping and second checksum. The process holding the exclusive publication marker performs the whole-file SHA-256 and payload write once. Readers still compare the relocated bytes. On a failed replacement, the loader reconstructs the affected run from the independent view or the pinned producer descriptor before publishing the library. [Run coalescing and producer changes](../../../patches/shared_relro/0005-arm-coalesce-relro-runs.patch)
+
+The regular cohorts wait for one worker before launching followers. The simultaneous control releases 30 sharing-disabled workers from a common pipe gate. Each worker starts its clock immediately before exec. The comparison with the sharing-disabled single-worker case measures startup under concurrent launch, including scheduler and filesystem effects. [Launcher](../task11/evidence/measure.c) · [Native run order](../task14/evidence/cohorts.sh)
+
+Both candidate loaders completed the 76-run QEMU control suite, including the startup-loaded fixture and the reference library opened with dlopen. Both candidates rejected a changed image, a mismatched boot identifier and a missing directory while returning the expected workload result. A host mapping-backend test executed the optimized replacement loop with two separated two-page runs and with one five-page producer run. It checked preservation of intervening bytes, anonymous reconstruction, read-back failure and propagation of the load error when reconstruction failed. [QEMU trials](../task14/evidence/host.json) · [Recovery test](../task14/evidence/recovery.py)
+
+Per-stage cells give median / nearest-rank p90 microseconds per worker, pooled across three cohorts of each size. The producer percentile has only three observations. A zero can also represent an accumulated time below one microsecond.
+
+| Variant | Processes | Sharing | Workers | Record | Identity | View | Compare | Replace | Hash | Write |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| profile | 1 | off | 3 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| profile | 1 | producer | 3 | 37 / 38 | 6 / 7 | 30 / 38 | 1928 / 2147 | 1171 / 1306 | 45143 / 48962 | 455 / 560 |
+| profile | 10 | off | 30 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| profile | 10 | consumer | 27 | 24 / 28 | 6 / 10 | 14 / 18 | 1284 / 1360 | 1449 / 11706 | 0 / 0 | 0 / 0 |
+| profile | 10 | producer | 3 | 39 / 39 | 6 / 6 | 29 / 30 | 1981 / 2016 | 1173 / 1370 | 46304 / 47650 | 448 / 482 |
+| profile | 30 | off | 90 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| profile | 30 | consumer | 87 | 25 / 29 | 6 / 8 | 15 / 20 | 1307 / 1659 | 1469 / 52012 | 0 / 0 | 0 / 0 |
+| profile | 30 | producer | 3 | 39 / 42 | 6 / 7 | 30 / 31 | 1937 / 2100 | 1152 / 1177 | 45713 / 46603 | 479 / 679 |
+| optimized | 1 | off | 3 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| optimized | 1 | producer | 3 | 40 / 45 | 6 / 6 | 0 / 0 | 604 / 604 | 102 / 102 | 45380 / 47294 | 405 / 408 |
+| optimized | 10 | off | 30 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| optimized | 10 | consumer | 27 | 25 / 29 | 6 / 8 | 15 / 20 | 1257 / 7862 | 109 / 134 | 0 / 0 | 0 / 0 |
+| optimized | 10 | producer | 3 | 40 / 47 | 6 / 7 | 0 / 0 | 603 / 605 | 102 / 110 | 45740 / 46072 | 450 / 488 |
+| optimized | 30 | off | 90 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 |
+| optimized | 30 | consumer | 87 | 25 / 29 | 6 / 8 | 16 / 23 | 1276 / 12218 | 112 / 136 | 0 / 0 | 0 / 0 |
+| optimized | 30 | producer | 3 | 42 / 45 | 6 / 6 | 0 / 0 | 605 / 607 | 102 / 114 | 44771 / 46120 | 407 / 460 |
+
+| Variant | Processes | Off median (ms) | On median (ms) | Difference (ms) | Mapping calls, on median |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| profile | 1 | 12.872 | 61.228 | +48.356 | 55 |
+| profile | 10 | 13.906 | 29.340 | +15.434 | 55 |
+| profile | 30 | 37.008 | 75.247 | +38.239 | 55 |
+| optimized | 1 | 12.770 | 59.920 | +47.150 | 1 |
+| optimized | 10 | 21.953 | 26.668 | +4.715 | 1 |
+| optimized | 30 | 45.477 | 55.567 | +10.090 | 1 |
+| optimized, phase clock off | 1 | 12.922 | 59.430 | +46.508 | 1 |
+| optimized, phase clock off | 10 | 20.949 | 26.745 | +5.795 | 1 |
+| optimized, phase clock off | 30 | 47.553 | 58.169 | +10.616 | 1 |
+
+Across 90 sharing-disabled barrier workers, startup was 65.391 ms at the median and 88.896 ms at p90. The staggered 30-worker control median was 47.553 ms and the single-worker control median was 12.922 ms.
+
+With the phase clock disabled, the optimized deltas for 1, 10 and 30 workers were +46.508, +5.795 and +10.616 ms. The corresponding historical v2 deltas were +48.510, +10.507 and +34.895 ms. All optimized workers in the sharing-enabled timing cohorts installed 55 pages in one call. The producer retained roughly 45 ms of full-file hashing. At 30 workers, the consumer replacement p90 fell from 52,012 to 136 µs in the instrumented trials. The separate off cohorts show substantial concurrent-launch variation, so the difference in end-to-end medians cannot be assigned entirely to the replacement syscalls. The clock-disabled deltas still exceed 5 ms. [Native worker records](../task14/evidence/cohorts.json) · [Table generator](../task14/evidence/report.py)
+
+In the optimized terminal reconstruction-error path the loader raises a load error, but its debug status does not distinguish that error from the preceding replacement state. The three routine fallback controls below do not exercise a terminal error. [Replacement loop](../../../patches/shared_relro/0005-arm-coalesce-relro-runs.patch) · [Host error-propagation test](../task14/evidence/recovery.py)
+
+The native optimized missing-directory, changed-image-byte and changed-boot-ID controls returned the expected digest. Each retained all 55 target pages and reported the corresponding directory, image-checksum or boot reason. [Control records](../task14/evidence/cohorts.json) · [Session and cleanup](../task14/evidence/session.json)

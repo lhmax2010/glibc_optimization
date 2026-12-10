@@ -1,0 +1,148 @@
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -13,6 +13,7 @@
+ #include <string.h>
+ #include <stdint.h>
+ #include <errno.h>
++#include <linux/capability.h>
+ 
+ /* A marker created last commits a complete image. Fields deliberately have
+    fixed widths so the fault-injection fixture can change the boot field. */
+@@ -67,6 +68,32 @@
+   ({ uint64_t sr_begin = stamp (); __auto_type sr_value = (expr);         \
+      account (which, sr_begin); sr_value; })
+ 
++/* System trial: the administrator selects SONAMEs. A missing or invalid
++   file leaves every link map on glibc's ordinary relocation path. */
++static char allowlist[4096];
++static bool config_checked, configured;
++
++static bool
++system_config (void)
++{
++  if (config_checked)
++    return configured;
++  config_checked = true;
++  int fd = __open_nocancel ("/etc/glibc-shared-relro.conf",
++                            O_RDONLY | O_NONBLOCK | O_NOFOLLOW | O_CLOEXEC);
++  if (fd < 0)
++    return false;
++  struct __stat64_t64 st;
++  if (__fstat64_time64 (fd, &st) == 0 && S_ISREG (st.st_mode)
++      && st.st_uid == 0 && !(st.st_mode & 022)
++      && st.st_size > 0 && st.st_size < sizeof allowlist
++      && __read_nocancel (fd, allowlist, st.st_size) == st.st_size
++      && !memchr (allowlist, 0, st.st_size))
++    configured = true;
++  __close_nocancel (fd);
++  return configured;
++}
++
+ static bool
+ selected (const char *name)
+ {
+@@ -76,14 +103,14 @@
+     if (!(name[i] >= 'a' && name[i] <= 'z') && !(name[i] >= 'A' && name[i] <= 'Z')
+         && !(name[i] >= '0' && name[i] <= '9') && name[i] != '.' && name[i] != '-'
+         && name[i] != '_') return false;
+-  const struct tunable_str_t *t = TUNABLE_GET_FULL (glibc, rtld, shared_relro_list,
+-                                              const struct tunable_str_t *, NULL);
+-  for (size_t i = 0; i < t->len;)
+-    {
+-      size_t j = i;
+-      while (j < t->len && t->str[j] != ',') ++j;
+-      if (j-i == n && memcmp (name, t->str+i, n) == 0) return true;
+-      i = j + 1;
++  const char *line = allowlist;
++  while (*line)
++    {
++      size_t length = 0;
++      while (line[length] && line[length] != '\n') ++length;
++      if (length == n && memcmp (line, name, n) == 0) return true;
++      line += length;
++      if (*line) ++line;
+     }
+   return false;
+ }
+@@ -91,16 +118,63 @@
+ static int
+ directory (void)
+ {
+-  const struct tunable_str_t *t = TUNABLE_GET_FULL (glibc, rtld, shared_relro_dir,
+-                                              const struct tunable_str_t *, NULL);
+-  char path[4096];
+-  if (!t->len || t->len >= sizeof path || t->str[0] != '/') return -1;
+-  memcpy (path, t->str, t->len);
+-  path[t->len] = 0;
+-  int fd = __open_nocancel (path, O_RDONLY|O_DIRECTORY|O_NOFOLLOW|O_CLOEXEC);
++  /* Preserve the experiment's owner-private trust boundary. Exclude root,
++     credential transitions and capable programs. Never consume a cache
++     from another uid, gid or mandatory access-control label. */
++  unsigned int uid[3], gid[3];
++  struct __user_cap_header_struct header = { _LINUX_CAPABILITY_VERSION_3, 0 };
++  struct __user_cap_data_struct caps[2];
++  if (INTERNAL_SYSCALL_CALL (getresuid32, uid, uid+1, uid+2)
++      || INTERNAL_SYSCALL_CALL (getresgid32, gid, gid+1, gid+2)
++      || !uid[0] || uid[0] != uid[1] || uid[0] != uid[2]
++      || gid[0] != gid[1] || gid[0] != gid[2]
++      || INTERNAL_SYSCALL_CALL (capget, &header, caps)
++      || caps[0].permitted || caps[1].permitted
++      || caps[0].effective || caps[1].effective
++      || caps[0].inheritable || caps[1].inheritable)
++    return -1;
++  char label[96];
++  int attr = __open_nocancel ("/proc/self/attr/current", O_RDONLY | O_CLOEXEC);
++  if (attr < 0) return -1;
++  ssize_t n = __read_nocancel (attr, label, sizeof label);
++  __close_nocancel (attr);
++  if (n <= 0 || n == sizeof label) return -1;
++  while (n > 0 && (label[n-1] == 0 || label[n-1] == '\n')) --n;
++  if (!n) return -1;
++  char key[18 + 2 * sizeof label];
++  const char *digits = "0123456789abcdef";
++  for (unsigned i = 0; i < 8; ++i)
++    {
++      key[i] = digits[(uid[0] >> (28-4*i)) & 15];
++      key[8+i] = digits[(gid[0] >> (28-4*i)) & 15];
++    }
++  key[16] = '-';
++  for (ssize_t i = 0; i < n; ++i)
++    {
++      unsigned char c = label[i];
++      key[17+2*i] = digits[c >> 4];
++      key[18+2*i] = digits[c & 15];
++    }
++  key[17+2*n] = 0;
++  int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
++  int root = __open_nocancel ("/run/shared-relro", flags);
++  if (root < 0) return -1;
++  int fd = -1;
+   struct __stat64_t64 st;
+-  if (fd >= 0 && (__fstat64_time64 (fd, &st) || (st.st_mode & 0777) != 0700
+-                  || st.st_uid != INTERNAL_SYSCALL_CALL (getuid32)))
++  if (__fstat64_time64 (root, &st) == 0 && st.st_uid == 0
++      && (st.st_mode & 07777) == 01777)
++    {
++      long rc = INTERNAL_SYSCALL_CALL (mkdirat, root, key, 0700);
++      if (!rc || rc == -EEXIST)
++        fd = INTERNAL_SYSCALL_CALL (openat, root, key, flags, 0);
++    }
++  __close_nocancel (root);
++  if (fd < 0) return -1;
++  char actual[sizeof label];
++  long got = INTERNAL_SYSCALL_CALL (fgetxattr, fd, "security.SMACK64", actual,
++                                    sizeof actual);
++  if (__fstat64_time64 (fd, &st) || st.st_uid != uid[0]
++      || (st.st_mode & 07777) != 0700 || got != n || memcmp (label, actual, n))
+     { __close_nocancel (fd); return -1; }
+   return fd;
+ }
+@@ -221,7 +295,7 @@
+ void
+ _dl_sr_prepare (struct link_map *l, int fd, const ElfW(Phdr) *ph)
+ {
+-  if (__libc_enable_secure || !TUNABLE_GET_FULL (glibc, rtld, shared_relro, int32_t, NULL))
++  if (__libc_enable_secure || !system_config ())
+     return;
+   if (!checked_clock)
+     {

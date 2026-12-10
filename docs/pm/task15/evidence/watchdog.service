@@ -1,0 +1,11 @@
+[Unit]
+Description=Restore the stock runtime after an unconfirmed trial boot
+ConditionPathExists=/var/lib/glibc-trial/armed
+ConditionPathExists=!/var/lib/glibc-trial/confirmed
+SuccessAction=reboot-force
+
+[Service]
+Type=oneshot
+ExecStartPre=/var/lib/glibc-trial/prepare-restore
+ExecStart=/var/lib/glibc-trial/restore
+ExecStartPost=/bin/rm -f /var/lib/glibc-trial/armed

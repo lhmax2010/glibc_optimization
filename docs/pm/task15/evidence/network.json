@@ -1,0 +1,12 @@
+{
+  "stock_before": true,
+  "stock_reboot": true,
+  "same_mac": true,
+  "same_endpoint": true,
+  "manual_ip_already_persistent": true,
+  "failed_units_stable": true,
+  "initial_failed": 1,
+  "link_file_reported": true,
+  "network_guard_removed": true,
+  "root_mount_restored_read_only": true
+}

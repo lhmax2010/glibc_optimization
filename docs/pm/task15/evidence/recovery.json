@@ -1,0 +1,10 @@
+{
+  "architecture": "armv7l",
+  "static": true,
+  "inventory_files": 45,
+  "regular_file_restored": true,
+  "symlink_restored": true,
+  "interrupted_retry": true,
+  "unexpected_inode_rejected": true,
+  "static_mount_preparation": true
+}

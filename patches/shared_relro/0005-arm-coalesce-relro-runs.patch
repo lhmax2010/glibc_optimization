@@ -1,0 +1,134 @@
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -392,17 +392,30 @@
+   if (status == FIRST && !hash_producer (l, r)) status = BAD_ID;
+   if (status == FIRST)
+     {
++      r->digest = TIMED (COMPARE, checksum (data, r->image_size));
+       status = IO;
+       int fd = open_item (dir,key,".image.tmp",O_WRONLY|O_CREAT|O_EXCL);
+       if (fd >= 0)
+         {
+           ++image_writes;
+           bool ok = TIMED (WRITE, __write_nocancel (fd, data, r->image_size)) == r->image_size;
++          int reader = ok ? open_item (dir, key, ".image.tmp", O_RDONLY) : -1;
++          struct __stat64_t64 written, pinned;
++          ok = reader >= 0 && safe_file (reader, r->image_size)
++            && __fstat64_time64 (fd, &written) == 0
++            && __fstat64_time64 (reader, &pinned) == 0
++            && written.st_ino == pinned.st_ino && written.st_dev == pinned.st_dev;
+           ok &= __close_nocancel (fd) == 0;
+           if (ok && __write_nocancel (marker,r,sizeof *r) == sizeof *r
+               && publish (dir,key,".image.tmp",".image")
+               && publish (dir,key,".pending",".record")) status = PUBLISHED;
+-          if (status != PUBLISHED) drop (dir,key,".image.tmp");
++          if (status == PUBLISHED)
++            l->l_sr_image_fd = reader;
++          else
++            {
++              if (reader >= 0) __close_nocancel (reader);
++              drop (dir,key,".image.tmp");
++            }
+         }
+     }
+   __close_nocancel (marker);
+@@ -506,54 +519,59 @@
+       r.pagesize = page; r.image_size = len;
+       r.dev = l->l_sr_dev; r.ino = l->l_sr_ino;
+       r.mtime = l->l_sr_mtime; r.nsec = l->l_sr_nsec;
+-      r.digest = TIMED (COMPARE, checksum ((const void *) start, len));
++      /* Only the elected writer computes the image checksum. */
+       int dir = directory ();
+       if (dir < 0)
+         { last_status = MISSING_DIR; return; }
+       st = create_image (l, dir, key, &r, (const void *) start);
+-      if (st == PUBLISHED)
+-        {
+-          l->l_sr_extent = len;
+-          l->l_sr_digest = r.digest;
+-          st = stage_image (l, dir, key);
+-          if (st == HINT)
+-            st = PUBLISHED;
+-        }
+       __close_nocancel (dir);
+     }
+-  if (l->l_sr_view == NULL)
++  bool producer = st == PUBLISHED;
++  if (!producer && l->l_sr_view == NULL)
+     { last_status = st; return; }
+ 
+-  last_status = st == PUBLISHED ? PUBLISHED : SHARED_OK;
+-  for (size_t offset = 0; offset < len; offset += page)
+-    {
+-      void *target = (void *) (start + offset);
+-      const void *source = (const char *) l->l_sr_view + offset;
+-      if (TIMED (COMPARE, memcmp (target, source, page)) != 0)
+-        continue;
+-      ++equal_pages;
+-      ++map_calls;
+-      if (TIMED (REPLACE, __mmap (target, page, PROT_READ, MAP_PRIVATE | MAP_FIXED,
+-                                  l->l_sr_image_fd, offset)) != MAP_FAILED)
+-        {
+-          ++shared_pages;
+-          --private_pages;
+-          continue;
+-        }
+-      /* The kernel may already have removed the old mapping. Reconstruct
+-         it from the still-live comparison source, before exposing the DSO. */
+-      if (__mmap (target, page, PROT_READ | PROT_WRITE,
+-                  MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED)
+-        {
+-          int saved_errno = errno;
+-          last_status = RESTORE_FAILED;
+-          _dl_sr_release (l);
+-          _dl_signal_error (saved_errno, l->l_name, NULL,
+-                            "cannot restore shared RELRO mapping");
+-        }
+-      memcpy (target, source, page);
+-      last_status = RESTORED;
+-    }
++  last_status = producer ? PUBLISHED : SHARED_OK;
++  size_t run = 0;
++  /* A mismatch ends a run. The artificial end event flushes the final run. */
++  for (size_t offset = 0; ; offset += page)
++    {
++      const char *view = l->l_sr_view;
++      if (offset < len && (producer || TIMED (COMPARE,
++          memcmp ((void *) (start + offset), view + offset, page)) == 0))
++        { run += page; ++equal_pages; continue; }
++      if (run != 0)
++        {
++          size_t first = offset - run;
++          void *target = (void *) (start + first);
++          ++map_calls;
++          if (TIMED (REPLACE, __mmap (target, run, PROT_READ,
++                     MAP_PRIVATE | MAP_FIXED, l->l_sr_image_fd, first)) != MAP_FAILED)
++            {
++              shared_pages += run / page;
++              private_pages -= run / page;
++            }
++          else
++            {
++              bool restored = __mmap (target, run, PROT_READ | PROT_WRITE,
++                    MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) != MAP_FAILED;
++              if (restored && producer)
++                restored = read_at (l->l_sr_image_fd, target, run, first);
++              else if (restored)
++                memcpy (target, view + first, run);
++              if (!restored)
++                {
++                  if (producer) __close_nocancel (l->l_sr_image_fd);
++                  _dl_sr_release (l);
++                  _dl_signal_error (ENOMEM, l->l_name, NULL,
++                                    "cannot restore shared RELRO mapping");
++                }
++              last_status = RESTORED;
++            }
++          run = 0;
++        }
++      if (offset == len) break;
++    }
++  if (producer) __close_nocancel (l->l_sr_image_fd);
+   _dl_sr_release (l);
+ }
+ 

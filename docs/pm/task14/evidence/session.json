@@ -1,0 +1,14 @@
+{
+  "connected": true,
+  "cleaned": true,
+  "ordinary_uid": true,
+  "healthy": true,
+  "initial_failed_units": 1,
+  "initial_package": "2.40-1.14",
+  "cohorts_complete": true,
+  "final_failed_units": 1,
+  "final_package": "2.40-1.14",
+  "disconnected": true,
+  "seconds": 161.54,
+  "retry": false
+}

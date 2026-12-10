@@ -137,7 +137,7 @@ static int observe(struct child *c)
     ok &= !ferror(f) && (!inside || fields==15) && covered==c->ready.hi-c->ready.lo && c->sample.total>0;
     fclose(f);return ok;
 }
-static int launch(struct child *c, char **arg, int index)
+static int launch(struct child *c, char **arg, int index, const int gate[2])
 {
     int pipefd[2]; if (pipe(pipefd)) return 0;
     c->pid=fork();
@@ -151,6 +151,12 @@ static int launch(struct child *c, char **arg, int index)
         if (snprintf(tunables,sizeof tunables,"glibc.rtld.shared_relro=%s:glibc.rtld.shared_relro_dir=%s:glibc.rtld.shared_relro_list=%s",arg[2],arg[3],arg[1])>=(int)sizeof tunables) _exit(21);
         if (setenv("GLIBC_TUNABLES",tunables,1) || setenv("LD_DEBUG","statistics",1)) _exit(22);
         snprintf(fd,sizeof fd,"%d",pipefd[1]);
+        if (gate) {
+            char unused;
+            close(gate[1]);
+            if (read(gate[0], &unused, 1) != 0) _exit(24);
+            close(gate[0]);
+        }
         snprintf(timebuf,sizeof timebuf,"%"PRIu64,now());
         execl("./lib/ld-linux.so.3","ld-linux.so.3","--library-path","./lib:.",
               (!strcmp(arg[0],"fixture")?"./fixture-client":"./measure"),"worker",arg[0],arg[1],fd,timebuf,arg[5],(char*)0);
@@ -186,12 +192,16 @@ static int batch(char **args)
 {
     int n=atoi(args[4]),started=0,ok=1;
     if (n<1 || n>30 || atoi(args[5])<1 || atoi(args[5])>20) return 30;
+    int simultaneous = getenv("SR_COHORT_BARRIER") != NULL;
+    int gate[2];
+    if (simultaneous && (strcmp(args[2], "0") || pipe(gate))) return 30;
     struct child c[30]={0};
     for (int i=0;i<n && ok;i++) {
-        ok=launch(c+i,args,i);
-        if (ok) {started++; if (i==0) ok=wait_ready(c);}
+        ok=launch(c+i,args,i,simultaneous ? gate : NULL);
+        if (ok) {started++; if (i==0 && !simultaneous) ok=wait_ready(c);}
     }
-    for (int i=1;i<started && ok;i++) ok=wait_ready(c+i);
+    if (simultaneous) { close(gate[1]); close(gate[0]); }
+    for (int i=simultaneous ? 0 : 1;i<started && ok;i++) ok=wait_ready(c+i);
     for (int i=0;i<started && ok;i++) ok=!strcmp(c[i].ready.build_id,c[0].ready.build_id) && observe(c+i);
     if (!ok) for (int i=0;i<started;i++) kill(c[i].pid,SIGTERM);
     for (int i=0;i<started;i++) {

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check whether the experimental boot was confirmed
+
+[Timer]
+OnBootSec=10min
+AccuracySec=1s
+Unit=glibc-trial-watchdog.service
+
+[Install]
+WantedBy=timers.target

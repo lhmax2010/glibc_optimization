@@ -1,0 +1,51 @@
+{
+  "installed": true,
+  "stock_verified": true,
+  "trial_configured": true,
+  "initial_processes": 49,
+  "initial_failed": 0,
+  "backed_up": true,
+  "watchdog_exec_probed": true,
+  "watchdog_mount_probed": true,
+  "stock_application_probed": true,
+  "new_shells": 3,
+  "rpm_query": true,
+  "service_query": true,
+  "application": true,
+  "disabled_processes": 51,
+  "states": [
+    {
+      "label": "disabled",
+      "processes": 51,
+      "failed": 0,
+      "cache_kib": 0,
+      "started_unix": 1796924283.0139778,
+      "boot_seconds": null
+    },
+    {
+      "label": "restored",
+      "started_unix": 1796924597.9387255,
+      "processes": 50,
+      "failed": 1,
+      "cache_kib": 0,
+      "stock_package": true,
+      "root_read_only": true,
+      "critical_services_active": true,
+      "trial_paths_absent": true,
+      "approved_network_pin_present": true,
+      "boot_seconds": null
+    }
+  ],
+  "failed_count_observed": 1,
+  "failed_count_expected": 0,
+  "failure": "failed-unit set differs from stock control",
+  "cleanup": true,
+  "stock_verification": {
+    "stock_package": true,
+    "all_sha256": true,
+    "absent_set_verified": true,
+    "guard_removed": true,
+    "critical_services_active": true,
+    "failed_units": 1
+  }
+}

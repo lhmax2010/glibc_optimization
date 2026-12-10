@@ -1,0 +1,18 @@
+{
+  "before_manifest_sha256": "18e9ed47bea741e453195c416c9a9c34d2b7cbc737b9db01d57b73271630c9ba",
+  "after_stock_reboot_manifest_sha256": "18e9ed47bea741e453195c416c9a9c34d2b7cbc737b9db01d57b73271630c9ba",
+  "manifest_entries": 48,
+  "regular_files": 42,
+  "links": 3,
+  "directories": 3,
+  "initially_absent_and_finally_absent": 17,
+  "stock_rpm_verified": true,
+  "system_services_active": true,
+  "root_mount_read_only": true,
+  "final_failed_units": 1,
+  "startup_guard_removed": true,
+  "trial_files_removed": true,
+  "network_pin_retained": true,
+  "ordinary_uid_verified": true,
+  "targeted_disconnect_verified": true
+}

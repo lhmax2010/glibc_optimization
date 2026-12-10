@@ -1,0 +1,4709 @@
+[
+ {
+  "sequence": "disabled",
+  "attempted": 214,
+  "read": 213,
+  "system_pss_kib": 113340,
+  "totals": {
+   "RELRO_Private_Dirty": 18092,
+   "RELRO_Pss": 19218,
+   "processes": 2908
+  },
+  "coverage": {
+   "readable_nonempty_smaps": 51,
+   "matched_path_vmas": 10704,
+   "attributed_RELRO_vmas": 2842,
+   "attributed_RW_vmas": 3284,
+   "merged_bss_continuations": 203,
+   "empty_smaps": 162
+  },
+  "libraries": {
+   "B0076": {
+    "RELRO_Private_Dirty": 52,
+    "RELRO_Pss": 59,
+    "processes": 19
+   },
+   "B0437": {
+    "RELRO_Private_Dirty": 152,
+    "RELRO_Pss": 159,
+    "processes": 44
+   },
+   "B0438": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0254": {
+    "RELRO_Private_Dirty": 168,
+    "RELRO_Pss": 175,
+    "processes": 48
+   },
+   "B0253": {
+    "RELRO_Private_Dirty": 152,
+    "RELRO_Pss": 159,
+    "processes": 44
+   },
+   "B0083": {
+    "RELRO_Private_Dirty": 444,
+    "RELRO_Pss": 465,
+    "processes": 43
+   },
+   "B0061": {
+    "RELRO_Private_Dirty": 52,
+    "RELRO_Pss": 59,
+    "processes": 19
+   },
+   "B0089": {
+    "RELRO_Private_Dirty": 344,
+    "RELRO_Pss": 374,
+    "processes": 51
+   },
+   "B0314": {
+    "RELRO_Private_Dirty": 160,
+    "RELRO_Pss": 167,
+    "processes": 46
+   },
+   "B0212": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 51
+   },
+   "B0242": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0291": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0090": {
+    "RELRO_Private_Dirty": 56,
+    "RELRO_Pss": 63,
+    "processes": 20
+   },
+   "B0275": {
+    "RELRO_Private_Dirty": 148,
+    "RELRO_Pss": 155,
+    "processes": 43
+   },
+   "B0481": {
+    "RELRO_Private_Dirty": 144,
+    "RELRO_Pss": 144,
+    "processes": 4
+   },
+   "B0054": {
+    "RELRO_Private_Dirty": 344,
+    "RELRO_Pss": 374,
+    "processes": 51
+   },
+   "B0268": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0260": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 4
+   },
+   "B0267": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0266": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 3
+   },
+   "B0269": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0106": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0430": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0428": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0365": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0383": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0100": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0082": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0003": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0391": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0005": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 32,
+    "processes": 2
+   },
+   "B0390": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0004": {
+    "RELRO_Private_Dirty": 520,
+    "RELRO_Pss": 520,
+    "processes": 2
+   },
+   "B0394": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0002": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0015": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0249": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0413": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0001": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 80,
+    "processes": 2
+   },
+   "B0356": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0311": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0379": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0384": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0290": {
+    "RELRO_Private_Dirty": 108,
+    "RELRO_Pss": 108,
+    "processes": 27
+   },
+   "B0147": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0056": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 3
+   },
+   "B0057": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0058": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0148": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0027": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0092": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 10
+   },
+   "B0344": {
+    "RELRO_Private_Dirty": 140,
+    "RELRO_Pss": 140,
+    "processes": 7
+   },
+   "B0181": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0093": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 10
+   },
+   "B0040": {
+    "RELRO_Private_Dirty": 88,
+    "RELRO_Pss": 88,
+    "processes": 23
+   },
+   "B0174": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0194": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0188": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0395": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 10
+   },
+   "B0287": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0070": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0132": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0127": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0337": {
+    "RELRO_Private_Dirty": 28,
+    "RELRO_Pss": 28,
+    "processes": 7
+   },
+   "B0366": {
+    "RELRO_Private_Dirty": 52,
+    "RELRO_Pss": 52,
+    "processes": 13
+   },
+   "B0300": {
+    "RELRO_Private_Dirty": 144,
+    "RELRO_Pss": 144,
+    "processes": 6
+   },
+   "B0166": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0046": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0377": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0329": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0187": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 3
+   },
+   "B0137": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0309": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0417": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0307": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0315": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0426": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0421": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0423": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0419": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0375": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0412": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0408": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0411": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0176": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0185": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0190": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0196": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0186": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0098": {
+    "RELRO_Private_Dirty": 28,
+    "RELRO_Pss": 28,
+    "processes": 7
+   },
+   "B0062": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0373": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0066": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0064": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 10
+   },
+   "B0129": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0336": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0301": {
+    "RELRO_Private_Dirty": 44,
+    "RELRO_Pss": 44,
+    "processes": 11
+   },
+   "B0094": {
+    "RELRO_Private_Dirty": 28,
+    "RELRO_Pss": 28,
+    "processes": 7
+   },
+   "B0339": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0407": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 80,
+    "processes": 10
+   },
+   "B0370": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 32,
+    "processes": 4
+   },
+   "B0355": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0431": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0232": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0409": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0410": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0330": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0172": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 3
+   },
+   "B0182": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0209": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0179": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0177": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0120": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0067": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0091": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0189": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0227": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0235": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0388": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0225": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0203": {
+    "RELRO_Private_Dirty": 144,
+    "RELRO_Pss": 144,
+    "processes": 3
+   },
+   "B0119": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0387": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0414": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0306": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0361": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0207": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0208": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 2
+   },
+   "B0152": {
+    "RELRO_Private_Dirty": 96,
+    "RELRO_Pss": 96,
+    "processes": 2
+   },
+   "B0149": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 2
+   },
+   "B0150": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 2
+   },
+   "B0151": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0214": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0415": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0114": {
+    "RELRO_Private_Dirty": 92,
+    "RELRO_Pss": 95,
+    "processes": 26
+   },
+   "B0229": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 105,
+    "processes": 5
+   },
+   "B0230": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 159,
+    "processes": 6
+   },
+   "B0499": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0500": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 15,
+    "processes": 3
+   },
+   "B0228": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 15,
+    "processes": 6
+   },
+   "B0501": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 99,
+    "processes": 3
+   },
+   "B0160": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 15,
+    "processes": 6
+   },
+   "B0439": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 30,
+    "processes": 6
+   },
+   "B0288": {
+    "RELRO_Private_Dirty": 132,
+    "RELRO_Pss": 143,
+    "processes": 41
+   },
+   "B0146": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 94,
+    "processes": 16
+   },
+   "B0133": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 47,
+    "processes": 16
+   },
+   "B0335": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 43,
+    "processes": 15
+   },
+   "B0139": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 43,
+    "processes": 15
+   },
+   "B0342": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 142,
+    "processes": 22
+   },
+   "B0338": {
+    "RELRO_Private_Dirty": 60,
+    "RELRO_Pss": 67,
+    "processes": 21
+   },
+   "B0143": {
+    "RELRO_Private_Dirty": 132,
+    "RELRO_Pss": 139,
+    "processes": 39
+   },
+   "B0204": {
+    "RELRO_Private_Dirty": 264,
+    "RELRO_Pss": 278,
+    "processes": 39
+   },
+   "B0135": {
+    "RELRO_Private_Dirty": 1760,
+    "RELRO_Pss": 1979,
+    "processes": 11
+   },
+   "B0321": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 83,
+    "processes": 23
+   },
+   "B0304": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 43,
+    "processes": 13
+   },
+   "B0259": {
+    "RELRO_Private_Dirty": 116,
+    "RELRO_Pss": 123,
+    "processes": 35
+   },
+   "B0432": {
+    "RELRO_Private_Dirty": 512,
+    "RELRO_Pss": 543,
+    "processes": 38
+   },
+   "B0154": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 19,
+    "processes": 9
+   },
+   "B0241": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0334": {
+    "RELRO_Private_Dirty": 108,
+    "RELRO_Pss": 129,
+    "processes": 15
+   },
+   "B0155": {
+    "RELRO_Private_Dirty": 132,
+    "RELRO_Pss": 139,
+    "processes": 39
+   },
+   "B0218": {
+    "RELRO_Private_Dirty": 132,
+    "RELRO_Pss": 139,
+    "processes": 39
+   },
+   "B0144": {
+    "RELRO_Private_Dirty": 420,
+    "RELRO_Pss": 441,
+    "processes": 41
+   },
+   "B0085": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 15
+   },
+   "B0436": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0340": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 87,
+    "processes": 26
+   },
+   "B0305": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 27,
+    "processes": 9
+   },
+   "B0399": {
+    "RELRO_Private_Dirty": 124,
+    "RELRO_Pss": 131,
+    "processes": 37
+   },
+   "B0398": {
+    "RELRO_Private_Dirty": 112,
+    "RELRO_Pss": 115,
+    "processes": 32
+   },
+   "B0303": {
+    "RELRO_Private_Dirty": 232,
+    "RELRO_Pss": 246,
+    "processes": 35
+   },
+   "B0244": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0354": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0386": {
+    "RELRO_Private_Dirty": 112,
+    "RELRO_Pss": 119,
+    "processes": 34
+   },
+   "B0333": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 39,
+    "processes": 14
+   },
+   "B0088": {
+    "RELRO_Private_Dirty": 124,
+    "RELRO_Pss": 131,
+    "processes": 37
+   },
+   "B0206": {
+    "RELRO_Private_Dirty": 132,
+    "RELRO_Pss": 139,
+    "processes": 39
+   },
+   "B0216": {
+    "RELRO_Private_Dirty": 660,
+    "RELRO_Pss": 698,
+    "processes": 39
+   },
+   "B0295": {
+    "RELRO_Private_Dirty": 132,
+    "RELRO_Pss": 139,
+    "processes": 39
+   },
+   "B0231": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 55,
+    "processes": 18
+   },
+   "B0162": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0142": {
+    "RELRO_Private_Dirty": 132,
+    "RELRO_Pss": 139,
+    "processes": 39
+   },
+   "B0117": {
+    "RELRO_Private_Dirty": 280,
+    "RELRO_Pss": 294,
+    "processes": 41
+   },
+   "B0165": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0389": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 127,
+    "processes": 36
+   },
+   "B0078": {
+    "RELRO_Private_Dirty": 224,
+    "RELRO_Pss": 230,
+    "processes": 32
+   },
+   "B0246": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0219": {
+    "RELRO_Private_Dirty": 264,
+    "RELRO_Pss": 278,
+    "processes": 39
+   },
+   "B0237": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 127,
+    "processes": 36
+   },
+   "B0217": {
+    "RELRO_Private_Dirty": 264,
+    "RELRO_Pss": 278,
+    "processes": 39
+   },
+   "B0101": {
+    "RELRO_Private_Dirty": 360,
+    "RELRO_Pss": 381,
+    "processes": 36
+   },
+   "B0293": {
+    "RELRO_Private_Dirty": 116,
+    "RELRO_Pss": 123,
+    "processes": 35
+   },
+   "B0243": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 14,
+    "processes": 5
+   },
+   "B0353": {
+    "RELRO_Private_Dirty": 408,
+    "RELRO_Pss": 429,
+    "processes": 40
+   },
+   "B0345": {
+    "RELRO_Private_Dirty": 740,
+    "RELRO_Pss": 778,
+    "processes": 43
+   },
+   "B0164": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0087": {
+    "RELRO_Private_Dirty": 116,
+    "RELRO_Pss": 123,
+    "processes": 35
+   },
+   "B0161": {
+    "RELRO_Private_Dirty": 140,
+    "RELRO_Pss": 151,
+    "processes": 41
+   },
+   "B0245": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0322": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 35,
+    "processes": 12
+   },
+   "B0116": {
+    "RELRO_Private_Dirty": 140,
+    "RELRO_Pss": 147,
+    "processes": 41
+   },
+   "B0382": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0272": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0348": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0215": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0080": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 128,
+    "processes": 2
+   },
+   "B0079": {
+    "RELRO_Private_Dirty": 176,
+    "RELRO_Pss": 176,
+    "processes": 2
+   },
+   "B0261": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0251": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0273": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0271": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0270": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0226": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0059": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0236": {
+    "RELRO_Private_Dirty": 64,
+    "RELRO_Pss": 64,
+    "processes": 16
+   },
+   "B0264": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0256": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0274": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0220": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0351": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 120,
+    "processes": 15
+   },
+   "B0257": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0255": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0263": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0213": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 1
+   },
+   "B0060": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0346": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0104": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0102": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0023": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0332": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0072": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0022": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0041": {
+    "RELRO_Private_Dirty": 44,
+    "RELRO_Pss": 44,
+    "processes": 11
+   },
+   "B0385": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 9
+   },
+   "B0113": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 9
+   },
+   "B0008": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0115": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0052": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0050": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0049": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0053": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0051": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0009": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0302": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0202": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 32,
+    "processes": 8
+   },
+   "B0097": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0497": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0493": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0488": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0487": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0362": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 1
+   },
+   "B0363": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0494": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0496": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0486": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0323": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0491": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0483": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0485": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0484": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0495": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0498": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0490": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0492": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0489": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0367": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0294": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0435": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0434": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0433": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0296": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0123": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0077": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0063": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0141": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0021": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0014": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0240": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0044": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0071": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0341": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0505": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0285": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0284": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0286": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0506": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0504": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0502": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0401": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0404": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0111": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0405": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0084": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0109": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0163": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0402": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0403": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0400": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0406": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0124": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0503": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0507": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0396": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0197": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0453": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0248": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0451": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0450": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0454": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0452": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0456": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0455": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0222": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0224": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0223": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0350": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0319": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0472": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0045": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0103": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0112": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0118": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0238": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0131": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0128": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0130": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0126": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0145": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0024": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0025": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0480": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0011": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0010": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0479": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0125": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0201": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0276": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0156": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0397": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0210": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0234": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0368": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0349": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0007": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0140": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0006": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0476": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0473": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0039": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0448": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0298": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0440": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0445": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0444": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0442": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0441": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0443": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0449": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0446": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0474": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0475": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0447": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0297": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0299": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0081": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0134": {
+    "RELRO_Private_Dirty": 176,
+    "RELRO_Pss": 176,
+    "processes": 2
+   },
+   "B0343": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 1
+   },
+   "B0313": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0281": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0122": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0280": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0239": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0136": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0110": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0170": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0171": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0159": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0086": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0048": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0282": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0283": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0033": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0037": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0038": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0036": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0034": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0359": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0035": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0482": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0016": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0381": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0032": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0376": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0250": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0418": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0416": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0422": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0324": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0233": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0360": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0372": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0047": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0138": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0425": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0310": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0168": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0167": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0169": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0211": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0427": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0308": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0316": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0424": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0420": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0312": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0369": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0380": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0374": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0371": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0331": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0378": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0429": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0392": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0357": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0317": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0318": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 1
+   },
+   "B0478": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0158": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0477": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0068": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0017": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0462": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0461": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0460": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0457": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0289": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0326": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 1
+   },
+   "B0325": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0221": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 1
+   },
+   "B0278": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0279": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0004": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0011": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0006": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0005": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0009": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0010": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0008": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0002": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0014": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0013": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0012": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0001": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0015": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0003": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0107": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0007": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0016": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0012": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0157": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0042": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0247": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0043": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0013": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0069": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0352": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0258": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0099": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   }
+  }
+ },
+ {
+  "sequence": "restored",
+  "attempted": 216,
+  "read": 215,
+  "system_pss_kib": 114510,
+  "totals": {
+   "RELRO_Private_Dirty": 17800,
+   "RELRO_Pss": 18922,
+   "processes": 2862
+  },
+  "coverage": {
+   "readable_nonempty_smaps": 50,
+   "matched_path_vmas": 10539,
+   "attributed_RELRO_vmas": 2797,
+   "attributed_RW_vmas": 3187,
+   "merged_bss_continuations": 193,
+   "empty_smaps": 165
+  },
+  "libraries": {
+   "B0076": {
+    "RELRO_Private_Dirty": 52,
+    "RELRO_Pss": 59,
+    "processes": 19
+   },
+   "B0437": {
+    "RELRO_Private_Dirty": 148,
+    "RELRO_Pss": 155,
+    "processes": 43
+   },
+   "B0438": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0254": {
+    "RELRO_Private_Dirty": 164,
+    "RELRO_Pss": 171,
+    "processes": 47
+   },
+   "B0253": {
+    "RELRO_Private_Dirty": 148,
+    "RELRO_Pss": 155,
+    "processes": 43
+   },
+   "B0083": {
+    "RELRO_Private_Dirty": 432,
+    "RELRO_Pss": 453,
+    "processes": 42
+   },
+   "B0061": {
+    "RELRO_Private_Dirty": 52,
+    "RELRO_Pss": 59,
+    "processes": 19
+   },
+   "B0089": {
+    "RELRO_Private_Dirty": 336,
+    "RELRO_Pss": 366,
+    "processes": 50
+   },
+   "B0314": {
+    "RELRO_Private_Dirty": 156,
+    "RELRO_Pss": 163,
+    "processes": 45
+   },
+   "B0212": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 50
+   },
+   "B0242": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0291": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0090": {
+    "RELRO_Private_Dirty": 56,
+    "RELRO_Pss": 63,
+    "processes": 20
+   },
+   "B0275": {
+    "RELRO_Private_Dirty": 144,
+    "RELRO_Pss": 151,
+    "processes": 42
+   },
+   "B0481": {
+    "RELRO_Private_Dirty": 144,
+    "RELRO_Pss": 144,
+    "processes": 4
+   },
+   "B0054": {
+    "RELRO_Private_Dirty": 336,
+    "RELRO_Pss": 362,
+    "processes": 50
+   },
+   "B0290": {
+    "RELRO_Private_Dirty": 104,
+    "RELRO_Pss": 104,
+    "processes": 26
+   },
+   "B0288": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 139,
+    "processes": 40
+   },
+   "B0432": {
+    "RELRO_Private_Dirty": 496,
+    "RELRO_Pss": 527,
+    "processes": 37
+   },
+   "B0353": {
+    "RELRO_Private_Dirty": 396,
+    "RELRO_Pss": 417,
+    "processes": 39
+   },
+   "B0366": {
+    "RELRO_Private_Dirty": 52,
+    "RELRO_Pss": 52,
+    "processes": 13
+   },
+   "B0321": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 83,
+    "processes": 23
+   },
+   "B0259": {
+    "RELRO_Private_Dirty": 112,
+    "RELRO_Pss": 119,
+    "processes": 34
+   },
+   "B0304": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 43,
+    "processes": 13
+   },
+   "B0144": {
+    "RELRO_Private_Dirty": 408,
+    "RELRO_Pss": 429,
+    "processes": 40
+   },
+   "B0237": {
+    "RELRO_Private_Dirty": 116,
+    "RELRO_Pss": 123,
+    "processes": 35
+   },
+   "B0338": {
+    "RELRO_Private_Dirty": 60,
+    "RELRO_Pss": 67,
+    "processes": 21
+   },
+   "B0204": {
+    "RELRO_Private_Dirty": 256,
+    "RELRO_Pss": 270,
+    "processes": 38
+   },
+   "B0398": {
+    "RELRO_Private_Dirty": 108,
+    "RELRO_Pss": 111,
+    "processes": 31
+   },
+   "B0386": {
+    "RELRO_Private_Dirty": 108,
+    "RELRO_Pss": 115,
+    "processes": 33
+   },
+   "B0293": {
+    "RELRO_Private_Dirty": 112,
+    "RELRO_Pss": 119,
+    "processes": 34
+   },
+   "B0389": {
+    "RELRO_Private_Dirty": 116,
+    "RELRO_Pss": 123,
+    "processes": 35
+   },
+   "B0117": {
+    "RELRO_Private_Dirty": 272,
+    "RELRO_Pss": 286,
+    "processes": 40
+   },
+   "B0088": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 127,
+    "processes": 36
+   },
+   "B0303": {
+    "RELRO_Private_Dirty": 224,
+    "RELRO_Pss": 238,
+    "processes": 34
+   },
+   "B0301": {
+    "RELRO_Private_Dirty": 44,
+    "RELRO_Pss": 44,
+    "processes": 11
+   },
+   "B0142": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 135,
+    "processes": 38
+   },
+   "B0143": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 135,
+    "processes": 38
+   },
+   "B0345": {
+    "RELRO_Private_Dirty": 720,
+    "RELRO_Pss": 758,
+    "processes": 42
+   },
+   "B0092": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 10
+   },
+   "B0101": {
+    "RELRO_Private_Dirty": 348,
+    "RELRO_Pss": 369,
+    "processes": 35
+   },
+   "B0087": {
+    "RELRO_Private_Dirty": 112,
+    "RELRO_Pss": 119,
+    "processes": 34
+   },
+   "B0064": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 10
+   },
+   "B0295": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 135,
+    "processes": 38
+   },
+   "B0206": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 135,
+    "processes": 38
+   },
+   "B0155": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 135,
+    "processes": 38
+   },
+   "B0218": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 135,
+    "processes": 38
+   },
+   "B0078": {
+    "RELRO_Private_Dirty": 216,
+    "RELRO_Pss": 222,
+    "processes": 31
+   },
+   "B0161": {
+    "RELRO_Private_Dirty": 136,
+    "RELRO_Pss": 147,
+    "processes": 40
+   },
+   "B0399": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 127,
+    "processes": 36
+   },
+   "B0094": {
+    "RELRO_Private_Dirty": 28,
+    "RELRO_Pss": 28,
+    "processes": 7
+   },
+   "B0093": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 10
+   },
+   "B0217": {
+    "RELRO_Private_Dirty": 256,
+    "RELRO_Pss": 270,
+    "processes": 38
+   },
+   "B0219": {
+    "RELRO_Private_Dirty": 256,
+    "RELRO_Pss": 270,
+    "processes": 38
+   },
+   "B0216": {
+    "RELRO_Private_Dirty": 640,
+    "RELRO_Pss": 678,
+    "processes": 38
+   },
+   "B0116": {
+    "RELRO_Private_Dirty": 136,
+    "RELRO_Pss": 143,
+    "processes": 40
+   },
+   "B0342": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 142,
+    "processes": 22
+   },
+   "B0383": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0382": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0056": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 3
+   },
+   "B0057": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0058": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0148": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0027": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0344": {
+    "RELRO_Private_Dirty": 140,
+    "RELRO_Pss": 140,
+    "processes": 7
+   },
+   "B0181": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0040": {
+    "RELRO_Private_Dirty": 84,
+    "RELRO_Pss": 84,
+    "processes": 22
+   },
+   "B0174": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0194": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0188": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0395": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 10
+   },
+   "B0287": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0070": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0132": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0127": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0337": {
+    "RELRO_Private_Dirty": 28,
+    "RELRO_Pss": 28,
+    "processes": 7
+   },
+   "B0300": {
+    "RELRO_Private_Dirty": 144,
+    "RELRO_Pss": 144,
+    "processes": 6
+   },
+   "B0166": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0046": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0377": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0329": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0187": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 3
+   },
+   "B0137": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0309": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0417": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0307": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0315": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0426": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0421": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0423": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0419": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0375": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0412": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0408": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0411": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0176": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0185": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0190": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0196": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0186": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0098": {
+    "RELRO_Private_Dirty": 28,
+    "RELRO_Pss": 28,
+    "processes": 7
+   },
+   "B0062": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0373": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0066": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0129": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0336": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0339": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0407": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 80,
+    "processes": 10
+   },
+   "B0370": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 32,
+    "processes": 4
+   },
+   "B0355": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0431": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 48,
+    "processes": 6
+   },
+   "B0232": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0409": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0330": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0172": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 3
+   },
+   "B0182": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0209": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0179": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0177": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0120": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0067": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0091": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0189": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0227": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0235": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0388": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0214": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0225": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0203": {
+    "RELRO_Private_Dirty": 144,
+    "RELRO_Pss": 144,
+    "processes": 3
+   },
+   "B0119": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0387": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0414": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0306": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0361": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0207": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0208": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 40,
+    "processes": 2
+   },
+   "B0152": {
+    "RELRO_Private_Dirty": 96,
+    "RELRO_Pss": 96,
+    "processes": 2
+   },
+   "B0149": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 2
+   },
+   "B0150": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 2
+   },
+   "B0151": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0410": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0415": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0114": {
+    "RELRO_Private_Dirty": 88,
+    "RELRO_Pss": 91,
+    "processes": 25
+   },
+   "B0229": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 105,
+    "processes": 5
+   },
+   "B0230": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 159,
+    "processes": 6
+   },
+   "B0499": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0500": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 15,
+    "processes": 3
+   },
+   "B0228": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 15,
+    "processes": 6
+   },
+   "B0501": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 99,
+    "processes": 3
+   },
+   "B0160": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 15,
+    "processes": 6
+   },
+   "B0439": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 30,
+    "processes": 6
+   },
+   "B0146": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 94,
+    "processes": 16
+   },
+   "B0133": {
+    "RELRO_Private_Dirty": 40,
+    "RELRO_Pss": 47,
+    "processes": 16
+   },
+   "B0335": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 43,
+    "processes": 15
+   },
+   "B0139": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 43,
+    "processes": 15
+   },
+   "B0135": {
+    "RELRO_Private_Dirty": 1760,
+    "RELRO_Pss": 1979,
+    "processes": 11
+   },
+   "B0154": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 19,
+    "processes": 9
+   },
+   "B0241": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0334": {
+    "RELRO_Private_Dirty": 108,
+    "RELRO_Pss": 129,
+    "processes": 15
+   },
+   "B0085": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 15
+   },
+   "B0436": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0340": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 87,
+    "processes": 26
+   },
+   "B0305": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 27,
+    "processes": 9
+   },
+   "B0244": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0354": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0333": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 39,
+    "processes": 14
+   },
+   "B0231": {
+    "RELRO_Private_Dirty": 48,
+    "RELRO_Pss": 55,
+    "processes": 18
+   },
+   "B0162": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 7,
+    "processes": 5
+   },
+   "B0165": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0246": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0243": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 14,
+    "processes": 5
+   },
+   "B0164": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0245": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 3,
+    "processes": 3
+   },
+   "B0322": {
+    "RELRO_Private_Dirty": 28,
+    "RELRO_Pss": 31,
+    "processes": 11
+   },
+   "B0272": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0215": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0348": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0080": {
+    "RELRO_Private_Dirty": 128,
+    "RELRO_Pss": 128,
+    "processes": 2
+   },
+   "B0079": {
+    "RELRO_Private_Dirty": 176,
+    "RELRO_Pss": 176,
+    "processes": 2
+   },
+   "B0261": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0251": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0273": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0271": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0270": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0226": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0059": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0236": {
+    "RELRO_Private_Dirty": 64,
+    "RELRO_Pss": 64,
+    "processes": 16
+   },
+   "B0264": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0256": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0274": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0220": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0351": {
+    "RELRO_Private_Dirty": 120,
+    "RELRO_Pss": 120,
+    "processes": 15
+   },
+   "B0257": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0255": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0263": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0213": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 1
+   },
+   "B0060": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0346": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 5
+   },
+   "B0104": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0102": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0023": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0332": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0072": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0022": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 19
+   },
+   "B0041": {
+    "RELRO_Private_Dirty": 44,
+    "RELRO_Pss": 44,
+    "processes": 11
+   },
+   "B0385": {
+    "RELRO_Private_Dirty": 72,
+    "RELRO_Pss": 72,
+    "processes": 9
+   },
+   "B0113": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 9
+   },
+   "B0008": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0115": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0052": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0050": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0049": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0053": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0051": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0009": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0202": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 32,
+    "processes": 8
+   },
+   "B0097": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0367": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 6
+   },
+   "B0497": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0493": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0488": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0487": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0362": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 1
+   },
+   "B0363": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0494": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0496": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0486": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0323": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0491": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0485": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0484": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0495": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0498": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0490": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0492": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0489": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0294": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0435": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0434": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0433": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0296": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0123": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0077": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0063": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0483": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0141": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0021": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0014": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0240": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 4
+   },
+   "B0044": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0341": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0071": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0505": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0285": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0284": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0286": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0506": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0504": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0502": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0401": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0404": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0111": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0405": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0084": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0109": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0163": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0402": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0403": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0406": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0124": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0503": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0400": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0507": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0396": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0197": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0302": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0453": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0248": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0451": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0450": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0454": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0452": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0456": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0455": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0222": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0224": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0223": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0350": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0319": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0472": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0045": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0103": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0112": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0118": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0238": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0131": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0128": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0130": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0126": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0145": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0024": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0025": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0480": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0011": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0010": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0479": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0007": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0125": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0201": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 2
+   },
+   "B0276": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0156": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0397": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0210": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0234": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 2
+   },
+   "B0368": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0349": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0140": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0006": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0476": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0473": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0039": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0448": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0298": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0266": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 3
+   },
+   "B0260": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 4
+   },
+   "B0440": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0445": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0444": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0442": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0441": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0443": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0449": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0299": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0446": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0474": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0475": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0447": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 0,
+    "processes": 1
+   },
+   "B0297": {
+    "RELRO_Private_Dirty": 0,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0081": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0134": {
+    "RELRO_Private_Dirty": 176,
+    "RELRO_Pss": 176,
+    "processes": 2
+   },
+   "B0343": {
+    "RELRO_Private_Dirty": 20,
+    "RELRO_Pss": 20,
+    "processes": 1
+   },
+   "B0313": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0281": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0122": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0280": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0239": {
+    "RELRO_Private_Dirty": 24,
+    "RELRO_Pss": 24,
+    "processes": 3
+   },
+   "B0136": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0110": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0170": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0171": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0159": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0086": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0033": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0037": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0038": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0359": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0034": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0036": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0003": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0035": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0002": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0249": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0384": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0005": {
+    "RELRO_Private_Dirty": 32,
+    "RELRO_Pss": 32,
+    "processes": 2
+   },
+   "B0311": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0004": {
+    "RELRO_Private_Dirty": 520,
+    "RELRO_Pss": 520,
+    "processes": 2
+   },
+   "B0356": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0001": {
+    "RELRO_Private_Dirty": 80,
+    "RELRO_Pss": 80,
+    "processes": 2
+   },
+   "B0379": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0482": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0016": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0015": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 3
+   },
+   "B0381": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0032": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0376": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0250": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0418": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0416": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0422": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0324": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0233": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0360": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0372": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0047": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0138": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0425": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0310": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0168": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0167": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0169": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0211": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0427": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0308": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0316": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0424": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0420": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0312": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0369": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0380": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0374": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0371": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0331": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0413": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0378": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0429": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0392": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0357": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0048": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0282": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0283": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0317": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0318": {
+    "RELRO_Private_Dirty": 16,
+    "RELRO_Pss": 16,
+    "processes": 1
+   },
+   "B0478": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0158": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0477": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0068": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0462": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0461": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0460": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0457": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0326": {
+    "RELRO_Private_Dirty": 36,
+    "RELRO_Pss": 36,
+    "processes": 1
+   },
+   "B0325": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0289": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0221": {
+    "RELRO_Private_Dirty": 12,
+    "RELRO_Pss": 12,
+    "processes": 1
+   },
+   "B0278": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0279": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0004": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0011": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0006": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0005": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0009": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0010": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0008": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0002": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "X0014": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0013": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0012": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0001": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0015": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0003": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0107": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0007": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "X0016": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0012": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0157": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0042": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0247": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 1
+   },
+   "B0043": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0013": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0430": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0428": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0365": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0069": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0352": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0268": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0267": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0269": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0106": {
+    "RELRO_Private_Dirty": 8,
+    "RELRO_Pss": 8,
+    "processes": 2
+   },
+   "B0258": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0099": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0100": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0082": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0391": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0390": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0394": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   },
+   "B0147": {
+    "RELRO_Private_Dirty": 4,
+    "RELRO_Pss": 4,
+    "processes": 1
+   }
+  }
+ }
+]

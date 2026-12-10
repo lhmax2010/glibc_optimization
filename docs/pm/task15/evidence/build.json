@@ -1,0 +1,15 @@
+{
+  "package_source": "d319f41bce39dbfc2e2c874c55216344dd337b2d",
+  "stock_rpm_sha256": "4aa12c79e93f51d94f84e5e9b805f0ed4e265ec49da7f458fe1a4135f7651f87",
+  "trial_rpm_sha256": "c33a9cbc2f4dfc4522dcd52a63a7815f4cca61ff4b866dadb57eb5ba2740c0e9",
+  "static_restore_sha256": "210a497f45105031fb18c24242bb348826f9f6cb08597bd649fe2cc3a2580383",
+  "static_mount_preparation_sha256": "01f5e63664f51e0ea37473377c7c22af0e76e02c6464dc4a89031ce0a908f978",
+  "architecture": "armv7l",
+  "gbs": "2.1.1",
+  "compiler": "GCC 14.2.0",
+  "stock_version": "2.40-1.14",
+  "trial_version": "2.40-0",
+  "same_rpm_paths": 65,
+  "selected_sonames": 30,
+  "qemu_stock_config_absent_functional": true
+}

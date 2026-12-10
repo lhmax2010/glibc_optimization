@@ -1,0 +1,156 @@
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -34,6 +34,38 @@
+ static enum status last_status;
+ static unsigned int record_reads, elf_hashes, equal_pages;
+ static const char *collision = "none";
++
++/* Elapsed wall time, including preemption. An explicit flag opts in.
++   Convert cumulative nanoseconds at report time so short calls are counted. */
++enum phase { RECORD_IO, IDENTITY, VIEW, COMPARE, REPLACE, HASH, WRITE, PHASES };
++static uint64_t elapsed_ns[PHASES];
++static unsigned int image_writes, map_calls;
++static bool phase_clock, checked_clock;
++extern char **_environ attribute_hidden;
++
++static uint64_t
++stamp (void)
++{
++  struct __timespec64 ts;
++  if (!phase_clock || INTERNAL_SYSCALL_CALL (clock_gettime64, CLOCK_MONOTONIC, &ts) != 0)
++    return 0;
++  return (uint64_t) ts.tv_sec * 1000000000 + ts.tv_nsec;
++}
++
++static void
++account (enum phase which, uint64_t begin)
++{
++  if (begin != 0)
++    {
++      uint64_t end = stamp ();
++      if (end >= begin)
++        elapsed_ns[which] += end - begin;
++    }
++}
++
++#define TIMED(which, expr)                                                \
++  ({ uint64_t sr_begin = stamp (); __auto_type sr_value = (expr);         \
++     account (which, sr_begin); sr_value; })
+ 
+ static bool
+ selected (const char *name)
+@@ -171,14 +203,17 @@
+ static enum status
+ record_for (int dir, const char *key, const char *boot, struct link_map *l, struct record *rec)
+ {
++  uint64_t begin = stamp ();
+   int fd = open_item (dir, key, ".record", O_RDONLY);
+-  if (fd < 0) return fd == -ENOENT ? FIRST : BAD_FILE;
++  if (fd < 0)
++    { account (RECORD_IO, begin); return fd == -ENOENT ? FIRST : BAD_FILE; }
+   ++record_reads;
+   bool ok = safe_file (fd, sizeof *rec) && read_at (fd, rec, sizeof *rec, 0);
+   __close_nocancel (fd);
++  account (RECORD_IO, begin);
+   if (!ok || rec->version != 3 || !rec->base || rec->base % GLRO(dl_pagesize)) return BAD_FILE;
+   if (memcmp (rec->boot, boot, 36)) return BAD_BOOT;
+-  if (!same_object (rec, l)) return BAD_ID;
++  if (!TIMED (IDENTITY, same_object (rec, l))) return BAD_ID;
+   if (rec->pagesize != GLRO(dl_pagesize)) return BAD_LENGTH;
+   return HINT;
+ }
+@@ -188,12 +223,20 @@
+ {
+   if (__libc_enable_secure || !TUNABLE_GET_FULL (glibc, rtld, shared_relro, int32_t, NULL))
+     return;
++  if (!checked_clock)
++    {
++      checked_clock = true;
++      if (GLRO(dl_debug_mask) & DL_DEBUG_STATISTICS)
++        for (char **p = _environ; p && *p; ++p)
++          if (strcmp (*p, "SR_PHASE_CLOCK=1") == 0)
++            { phase_clock = true; break; }
++    }
+   struct record r = {0}, rec;
+   char name[161];
+   if (!identify (fd, ph, l->l_phnum, name)) return;
+   l->l_sr_status = IO;
+   struct __stat64_t64 st;
+-  if (__fstat64_time64 (fd, &st) || !S_ISREG (st.st_mode) || st.st_size <= 0 || st.st_size > UINT32_MAX || !boot_id (r.boot)) return;
++  if (TIMED (IDENTITY, __fstat64_time64 (fd, &st)) || !S_ISREG (st.st_mode) || st.st_size <= 0 || st.st_size > UINT32_MAX || !boot_id (r.boot)) return;
+   l->l_sr_dev = st.st_dev;
+   l->l_sr_ino = st.st_ino;
+   l->l_sr_mtime = st.st_mtim.tv_sec;
+@@ -332,7 +375,7 @@
+       if (ok && i == 0)
+         {
+           ++elf_hashes;
+-          ok = sr_file_sha256 (fd, r->object_size, r->sha256);
++          ok = TIMED (HASH, sr_file_sha256 (fd, r->object_size, r->sha256));
+         }
+     }
+   __close_nocancel (fd);
+@@ -353,7 +396,8 @@
+       int fd = open_item (dir,key,".image.tmp",O_WRONLY|O_CREAT|O_EXCL);
+       if (fd >= 0)
+         {
+-          bool ok = __write_nocancel (fd,data,r->image_size) == r->image_size;
++          ++image_writes;
++          bool ok = TIMED (WRITE, __write_nocancel (fd, data, r->image_size)) == r->image_size;
+           ok &= __close_nocancel (fd) == 0;
+           if (ok && __write_nocancel (marker,r,sizeof *r) == sizeof *r
+               && publish (dir,key,".image.tmp",".image")
+@@ -377,10 +421,10 @@
+   enum status st = BAD_LENGTH;
+   if (safe_file (fd, l->l_sr_extent))
+     {
+-      void *view = __mmap (NULL, l->l_sr_extent, PROT_READ, MAP_PRIVATE, fd, 0);
++      void *view = TIMED (VIEW, __mmap (NULL, l->l_sr_extent, PROT_READ, MAP_PRIVATE, fd, 0));
+       if (view == MAP_FAILED)
+         st = VIEW_FAILED;
+-      else if (checksum (view, l->l_sr_extent) != l->l_sr_digest)
++      else if (TIMED (COMPARE, checksum (view, l->l_sr_extent)) != l->l_sr_digest)
+         {
+           __munmap (view, l->l_sr_extent);
+           st = CHANGED;
+@@ -462,7 +506,7 @@
+       r.pagesize = page; r.image_size = len;
+       r.dev = l->l_sr_dev; r.ino = l->l_sr_ino;
+       r.mtime = l->l_sr_mtime; r.nsec = l->l_sr_nsec;
+-      r.digest = checksum ((const void *) start, len);
++      r.digest = TIMED (COMPARE, checksum ((const void *) start, len));
+       int dir = directory ();
+       if (dir < 0)
+         { last_status = MISSING_DIR; return; }
+@@ -485,11 +529,12 @@
+     {
+       void *target = (void *) (start + offset);
+       const void *source = (const char *) l->l_sr_view + offset;
+-      if (memcmp (target, source, page) != 0)
++      if (TIMED (COMPARE, memcmp (target, source, page)) != 0)
+         continue;
+       ++equal_pages;
+-      if (__mmap (target, page, PROT_READ, MAP_PRIVATE | MAP_FIXED,
+-                  l->l_sr_image_fd, offset) != MAP_FAILED)
++      ++map_calls;
++      if (TIMED (REPLACE, __mmap (target, page, PROT_READ, MAP_PRIVATE | MAP_FIXED,
++                                  l->l_sr_image_fd, offset)) != MAP_FAILED)
+         {
+           ++shared_pages;
+           --private_pages;
+@@ -520,5 +565,15 @@
+                       " records=%u hashes=%u equal=%u collision=%s\n",
+                       shared_pages, private_pages, hints, hits, reasons[last_status],
+                       record_reads, elf_hashes, equal_pages, collision);
++  if (GLRO(dl_debug_mask) & DL_DEBUG_STATISTICS)
++    _dl_debug_printf ("SR14 record_us=%u identity_us=%u view_us=%u compare_us=%u"
++                      " replace_us=%u hash_us=%u write_us=%u maps=%u writes=%u\n",
++                      (unsigned) (elapsed_ns[RECORD_IO] / 1000),
++                      (unsigned) (elapsed_ns[IDENTITY] / 1000),
++                      (unsigned) (elapsed_ns[VIEW] / 1000),
++                      (unsigned) (elapsed_ns[COMPARE] / 1000),
++                      (unsigned) (elapsed_ns[REPLACE] / 1000),
++                      (unsigned) (elapsed_ns[HASH] / 1000),
++                      (unsigned) (elapsed_ns[WRITE] / 1000), map_calls, image_writes);
+ }
+ #endif
