@@ -6,40 +6,58 @@
   "gbs_packages_successful": 1,
   "elf": {
     "loader": {
-      "sha256": "7028eb50a722865c7089345d8bef5bfb9fa31c9ba7d497b8cf701d9cd7c8f34d",
-      "build_id": "c6cf608851710dad9bb8f16cdb39ee45b91962f7"
+      "sha256": "90143504480b09300318d125cd7cc5fdc1b25db8b888257d6a13bcc75510668b",
+      "build_id": "a302d326a916b7b09017464ab5faceec1c36ded6"
     },
     "libc": {
-      "sha256": "d761a705aff2b32459755c29a18358be8f9fd1180ac3f9ac509795a538470d41",
-      "build_id": "cd1a6cee8299b78f365d716271b7c53c8e695ce1"
+      "sha256": "e6db1f1c7e97473f04272ef96d44681b823d2d9f4a10e357c305f0f694ebba14",
+      "build_id": "f4efc7c149cc783af1cdca16c6b0fe6c2015b36b"
     },
     "fixture": {
       "sha256": "8903e0e263a8a264b38fedf2006ada773afd29ad4ab67fbdae20094de84c9f65",
       "build_id": "2fb417a390220714d0f1175ea95a02385fafaf96"
     },
     "fixture_client": {
-      "sha256": "8325676edceb81d09fbddde9b633c27c4d5d624753913c60317021b11f504bcf",
-      "build_id": "8a04dd18728723e590dee5578b938ad4c53a37f2"
+      "sha256": "27d8adf5df09e49ab7e32ba2fe8a2aeab43c78baae04aac769590dbf3c019ddd",
+      "build_id": "b720e60887f8909f0ff4e3384a2b5fdb00cbaad1"
     },
     "reference_client": {
-      "sha256": "beaaca3220f794e73e7482661aab339e2a65815e43813b3aa32d60ea02412de7",
-      "build_id": "ef21ecf23e2371b78b20013e76d6b7fc28101d0f"
+      "sha256": "99f3396565e4383532b4b7ad1e605453d47af2c5f76cee4beb7ea1b92aae72bd",
+      "build_id": "054318ce87efb0107f528db231d339e831c61a34"
     },
     "reference_copy": {
       "sha256": "1f2737302cfa56646c0339ac0ea14386eada26e1539e97084ee624ca142f987a",
       "build_id": null
     },
     "address_limit_control_arm": {
-      "sha256": "f1d1fdece207750bad1b1eb19e932c7d0e92236df1170eea33657a8c004e94a4",
-      "build_id": "eb775a6d4b106846e4ad158d1e9b0aa9071c5509"
+      "sha256": "5404db294a669de038c18c7aabce9ec4dd70fbb7ad1e955ca0787d618672668d",
+      "build_id": "25b967be988b033021549943ad8bef0f35d791a2"
     },
     "address_limit_control_native": {
       "sha256": "c826e0010a565cafc85891024979655bc4c099d4a222a6660fad1e176e18497d",
       "build_id": "914c2b83f4044493166429f21d8296eb6afe9cf4"
+    },
+    "limited_dlopen": {
+      "sha256": "daa8636122143174ac74a1adf6a1c84806cea4cf147244714d1d16af864ebc65",
+      "build_id": "061da39389c070834cbcea355bfc0704d8a3504a"
+    },
+    "product_loader": {
+      "sha256": "221365bf548554796c63a3b3c2e81259be9eb245119044075258362c3b7a3e01",
+      "build_id": "e137e70f5e3405893886626b90334bcba04506da"
+    },
+    "product_libc": {
+      "sha256": "f9dd2f9b8688f0e8b4800cfac553b9cf4178bd53375c55be997677010e6a6244",
+      "build_id": "ee37676862d37864a7c05240b18ceb2b167549aa"
+    },
+    "allocator_bench": {
+      "sha256": "f8a9d4d9259074fa015a8dffbd35e1dd1e3bc70a7095f74ae3ea8bb8087c46d3",
+      "build_id": "048f349b8c5f0aeedbbdcb375a5503dc557c949a"
     }
   },
   "patches": {
     "0001-arm-shared-relro.patch": "afff899039b061c617bcf1177b36c8c4624f2c4e7fe84dac54ddf6b1bbb4e260",
-    "0002-arm-identity-reservation.patch": "1a20dddb7315350aa0b988e6e3ff3c2ca498e4f2c68072cda93c59a228908354"
-  }
+    "0002-arm-identity-reservation.patch": "1a20dddb7315350aa0b988e6e3ff3c2ca498e4f2c68072cda93c59a228908354",
+    "0003-arm-pre-publication-sharing.patch": "1ee2a5b56419138b884a74ab2bebee78ce516b71ff1672bb58967d7517ef9244"
+  },
+  "task4_product_runtime_verified": true
 }

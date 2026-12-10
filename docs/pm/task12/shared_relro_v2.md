@@ -1,6 +1,8 @@
-# ARM shared RELRO v2 host qualification
+# Shared RELRO v2 on the dedicated ARM board
 
-The experimental patch applies after the Task 11 patch on public Tizen glibc (tizen_base `d560c22199256bfa7e581e28534aaafa9ec5cddf`). The current checkpoint exercises identity, address reservation, cache integrity and full-page comparison. The loader keeps the original private pages at the commit point. No sharing result or device startup improvement can be attributed to this checkpoint. [Loader patch](../../../patches/shared_relro/0002-arm-identity-reservation.patch)
+At 30 processes, v2 reduced mean target RELRO Pss from 6,120 to 298.67 KiB for the fixture and from 6,600 to 90 KiB for the reference library. All 228 follower reservations across the multi-process tests succeeded. Every native workload and cohort size exceeded the 5 ms median startup-increment target. [Dedicated-board measurements](evidence/board-summary.json)
+
+The experimental patch applies after the Task 11 patch on public Tizen glibc (tizen_base `d560c22199256bfa7e581e28534aaafa9ec5cddf`). The reader stages a read-only view before relocation. The loader installs byte-identical pages before constructors run and before exposing the new object through normal symbol lookup. The producer creates its image from the completed relocation. [Pre-publication patch](../../../patches/shared_relro/0003-arm-pre-publication-sharing.patch) · [Build identities](evidence/build.json)
 
 ## File identity and address selection
 
@@ -8,20 +10,20 @@ The producer that acquires the publication marker hashes the complete ELF once. 
 
 The initial placement policy samples up to eight aligned candidates in the lower portion of the ARM user address space, away from an expected top-down mmap region. That separation is a placement hypothesis. The reader makes one attempt at the recorded address. Both reserve the whole load span with a non-replacing mapping, check the actual return address and map the first file segment only into a range they already own. The loader handles initial dependencies and dlopen through the same segment mapper. A failed reservation falls back to ordinary placement. The diagnostic reports a coarse mapping class without emitting a virtual address or pathname. [Segment mapper and collision diagnostics](../../../patches/shared_relro/0002-arm-identity-reservation.patch)
 
-## Failure-safety gate
+## Failure handling before publication
 
-Preparing a temporary file mapping lets the loader handle failure of that preparation without touching the destination. The requested second operation, a fixed mremap onto live relocated bytes, has a different failure boundary. In Linux v6.6, mremap_to removes the destination at lines 782–786, may return an error during subsequent address selection at lines 813–817, and can return a failure from move_vma at lines 822–826. For example, move_vma returns ENOMEM when copy_vma fails to allocate the replacement VMA. The kernel source explicitly discusses the unknown mapping state after ENOMEM. The interface supplies no guarantee that a failed fixed move preserves the previous destination. An RLIMIT_AS test of temporary mmap failure exercises only the first operation. [Linux v6.6 source](https://github.com/torvalds/linux/blob/v6.6/mm/mremap.c#L766-L826) · [VMA allocation failure](https://github.com/torvalds/linux/blob/v6.6/mm/mremap.c#L597-L609) · [Linux mremap manual](https://man7.org/linux/man-pages/man2/mremap.2.html)
+In the patched tree, `elf/dl-reloc.c:213` stages the reader's image, and `elf/dl-reloc.c:369–372` performs replacement followed by normal RELRO protection. `elf/dl-shared-relro.c:488–512` compares every byte before replacing a page with a read-only private file mapping. A failed replacement triggers a fresh fixed anonymous mapping at the same address and copies the full page from the independent image view. If that allocation fails too, the loader closes the image view and raises its ordinary mapping error. The diagnostic distinguishes successful reconstruction from failed recovery. `elf/dl-close.c` also releases a staged view when ordinary relocation itself fails. The private cache directory and published read-only inodes have the Task 11 cooperating-owner trust assumption. [Patch](../../../patches/shared_relro/0003-arm-pre-publication-sharing.patch) · [Cache ownership](../task11/shared_relro_poc.md)
 
-An alternative for review is to establish immutable backing before publishing the object, initialize private pages with the original ELF bytes needed by ARM REL relocations, then discard a private copy only if it matches its backing in full. This requires different mapping and lifetime rules. In particular, the backing content must remain immutable while in use. This alternative has no measurement here.
+In public Tizen glibc (tizen_base `d560c22`), `elf/dl-open.c:737–762` relocates objects before updating lookup scopes. The exception handler at `elf/dl-open.c:816–822` precedes the constructor call at line 842. A load error unwinds through `elf/dl-open.c:918–961`, which removes the failed object. Startup errors without a catch go through the loader's fatal mapping-error path at `elf/dl-catch.c:112–135`. Android's `phdr_table_map_gnu_relro` compares a separately mapped image with relocated bytes, replaces matching page runs and returns a loading error on fixed-map failure. The anonymous reconstruction step here adds a recovery attempt before signaling a load error. [Android linker, lines 1496–1559](https://android.googlesource.com/platform/bionic/+/master/linker/linker_phdr.cpp#1496)
 
 ## Host controls
 
 | Workload | Loader | Median off (ms) | Median enabled (ms) | Delta (ms) | Reader record reads | Reader matched / target pages | Pages shared |
 | --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| fixture | v1 | 14.897 | 17.618 | +2.721 | 2 | 51 / 51 | 51 |
-| fixture | v2 | 11.146 | 22.305 | +11.159 | 1 | 51 / 51 | 0 |
-| reference | v1 | 26.257 | 63.063 | +36.806 | 2 | 55 / 55 | 55 |
-| reference | v2 | 21.275 | 27.025 | +5.750 | 1 | 55 / 55 | 0 |
+| fixture | v1 | 11.144 | 14.989 | +3.845 | 2 | 51 / 51 | 51 |
+| fixture | v2 | 13.898 | 15.993 | +2.095 | 1 | 51 / 51 | 51 |
+| reference | v1 | 22.398 | 56.346 | +33.948 | 2 | 55 / 55 | 55 |
+| reference | v2 | 24.259 | 24.705 | +0.446 | 1 | 55 / 55 | 55 |
 
 | Fault or identity control | Workload | Loader outcome | Function correct | Original pages retained |
 | --- | --- | --- | --- | ---: |
@@ -34,23 +36,34 @@ An alternative for review is to establish immutable backing before publishing th
 | corrupt-record | reference | boot | True | 55 |
 | changed-file-identity | reference | identity | True | 55 |
 
-| Address limit control | Read back 1 byte | Temporary mmap errno | Preparation failure verified |
-| --- | --- | ---: | --- |
-| arm-libc | False | 0 | False |
-| arm-syscall | False | 0 | False |
-| host-libc | True | 12 | True |
-
-Both workloads returned the expected result with the feature disabled and enabled. In each v2 producer the ELF hash count was one and the stored digest agreed with an independent host digest. Each traced reader attempted one reservation, obtained the requested address, read one record, and computed zero ELF hashes. The timing rows are emulator references for a partial implementation. They do not establish native hit rates, memory savings or full v2 latency. The two ARM address-limit calls returned success but a subsequent getrlimit did not see a one-byte soft limit. Only the independent native preparation control exercised ENOMEM. The fixed-move failure guarantee remains unfulfilled. [Ordered host trials and resource-limit readback](evidence/host.json) · [Build identities](evidence/build.json)
+The armv7l GBS build succeeded. All 76 ordered QEMU runs completed the payload check. For each workload, the host harness requires a producing and consuming process to remap pages, the reader to perform zero ELF hashes, and each fault to preserve the private pages and report its expected reason. Both v2 producer records matched an independent SHA-256. Each traced v2 reader read one record and computed zero ELF hashes. QEMU timings include emulator startup. The native RLIMIT_AS experiment uses a separate dlopen client on the board. [Ordered host trials](evidence/host.json) · [Checks](evidence/host.py) · [Native control](evidence/limited_dlopen.c)
 
 ## Device comparison
 
-| Workload | Processes | Task 11 target Pss off / on (KiB) | v1 hits / attempts | v1 startup increment (ms) | Dedicated v2 Pss, hit rate and startup |
-| --- | ---: | ---: | ---: | ---: | --- |
-| fixture | 1 | 204 / 204 | 0 / 0 | 6.795 | Unmeasured |
-| fixture | 10 | 2040 / 968.67 | 16 / 27 | 4.555 | Unmeasured |
-| fixture | 30 | 6120 / 2109.33 | 60 / 87 | 15.586 | Unmeasured |
-| reference | 1 | 220 / 100 | 0 / 0 | 50.09 | Unmeasured |
-| reference | 10 | 2200 / 681 | 19 / 27 | 95.202 | Unmeasured |
-| reference | 30 | 6600 / 2513.67 | 54 / 87 | 280.571 | Unmeasured |
+Each cell reports three rotated cohorts. Pss is the mean of the three cohort sums, in KiB. Process Pss covers every mapping of the test workers. Startup is measured from immediately before exec to successful completion of the library call. The increment is the median enabled time minus the median disabled time across workers. Each cohort has one producer, so a single-process run has zero follower reservations. Task 11 ran v1 on the earlier reference board. The dedicated board ran v2 with a different installed reference ELF, as shown by the two digests. Treat the comparison as a result for these board images. [Task 11 measurements](../task11/evidence/summary.json) · [Reference ELF identities](evidence/build.json) · [Dedicated-board measurements](evidence/board-summary.json) · [Board registration](../task13/board_baseline.md)
 
-The v1 measurements use the earlier reference-board image. The dedicated-board image was not queried. Host qualification stopped before device registration, baseline sampling, the 36 main trials, and the product allocator comparison. Device session time for this checkpoint was zero. [Task 11 hit rates and timing](../task11/shared_relro_poc.md#reference-board-results)
+| Workload | Processes | v1 target Pss off/on (KiB) | v1 hits/attempts | v1 delta (ms) | v2 target Pss off/on (KiB) | v2 hits/attempts | v2 delta (ms) | v2 process Pss off/on (KiB) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| fixture | 1 | 204 / 204 | 0/0 (n/a) | +6.795 | 204 / 204 | 0/0 (n/a) | +18.958 | 1176 / 1176 |
+| fixture | 10 | 2040 / 968.67 | 16/27 (59.3%) | +4.555 | 2040 / 230 | 27/27 (100.0%) | +5.168 | 3860 / 2050 |
+| fixture | 30 | 6120 / 2109.33 | 60/87 (69.0%) | +15.586 | 6120 / 298.67 | 87/87 (100.0%) | +9.065 | 9840 / 4018.67 |
+| reference | 1 | 220 / 100 | 0/0 (n/a) | +50.090 | 220 / 100 | 0/0 (n/a) | +48.510 | 1901 / 1781 |
+| reference | 10 | 2200 / 681 | 19/27 (70.4%) | +95.202 | 2200 / 90 | 27/27 (100.0%) | +10.507 | 6360 / 4250 |
+| reference | 30 | 6600 / 2513.67 | 54/87 (62.1%) | +280.571 | 6600 / 90 | 87/87 (100.0%) | +34.895 | 16170 / 9660 |
+
+**Placement.** V2 met the 95% hit-rate target in both multi-process sizes for both workloads (100% in each). No worker reported an address collision. V1 recorded 38 fixture misses and 41 reference misses, all classified as hint misses. V1 did not identify the occupying mapping type. On v2 the reference workers remapped all 55 pages; the multi-process fixture workers remapped 50–51 of 51 pages. Address agreement and full-page content agreement are separate checks. [V1 reason counts](../task11/evidence/summary.json) · [V2 worker diagnostics](evidence/board-trials.json)
+
+**Startup.** The nearest result to the strict 5 ms target was the 10-process fixture at +5.168 ms. The one-process reference increment was +48.510 ms. That run pays producer-side full-ELF hashing and image creation. Readers still relocate, verify the cached image, compare pages and install matching mappings. For the reference, the median increment rose from +10.507 ms at 10 processes to +34.895 ms at 30. The runs timed the entire path and provide no component-level timing for that increase. [Cohort timing and producer medians](evidence/board-summary.json) · [Loader patch](../../../patches/shared_relro/0003-arm-pre-publication-sharing.patch)
+
+**Residency.** With one reference worker, target Pss fell from 220 to 100 KiB even though there was no follower. Remapped pages contribute to a worker's Pss once faulted back in. The per-VMA Pss counters also round to integer KiB. The decrease in worker-accounted Pss therefore includes changes in residency. It does not measure a system-wide decrease in physical memory including the image page cache. [Accounting method](../task11/shared_relro_poc.md) · [Per-worker samples](evidence/board-trials.json)
+
+## Native fallback results
+
+| Condition | Loader observation | Functional result |
+| --- | --- | --- |
+| Missing image directory | `directory`, all 51 fixture pages private | Fixture passed |
+| One changed image byte | `image-checksum`, all 51 fixture pages private | Fixture passed |
+| Mismatched boot identifier | `boot`, all 51 fixture pages private | Fixture passed |
+| Per-process address-space limit | 81 trials after seeding. In 7 the extra image view could not be mapped. In 23 the load failed. The other 51 completed as consumers. | All 58 successful loads returned the expected digest. All 23 failed loads returned an error and the target was absent on a subsequent loaded-object check. |
+
+The seven image-view failures occurred before target-page replacement. None of the 23 load errors reported failed anonymous reconstruction. The separate host test modeled loss of destination bytes and checked both reconstruction and propagation of a loader error when recovery also failed. The native sweep leaves that last branch unverified on hardware. [Native faults](evidence/board-summary.json) · [Address-limit trials](evidence/board-limits.json) · [Client checks](evidence/limited_dlopen.c) · [Host unit result](evidence/recovery-unit.json) · [Unit test](evidence/test_recovery.py)

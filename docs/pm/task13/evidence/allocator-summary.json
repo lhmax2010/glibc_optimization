@@ -1,0 +1,420 @@
+{
+ "idle/default": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 15933,
+  "sys_us": 337351,
+  "minflt": 17673,
+  "ops": 1152,
+  "elapsed_s": 15.338323,
+  "rss_mean_kib": 0.0,
+  "free_ns": [
+   25625,
+   59592,
+   175364
+  ],
+  "valley_kib": [
+   13708.0,
+   13708.0,
+   13708.0
+  ],
+  "minor_per_s": 1152.2120117042782,
+  "paired_deltas": [
+   {
+    "rep": 1,
+    "raw_cpu_us": 224895,
+    "raw_minor": 11521,
+    "signed_raw_us_per_minor": 19.520440933946706,
+    "low_denominator": false
+   },
+   {
+    "rep": 2,
+    "raw_cpu_us": 234664,
+    "raw_minor": 11521,
+    "signed_raw_us_per_minor": 20.368370801145733,
+    "low_denominator": false
+   },
+   {
+    "rep": 3,
+    "raw_cpu_us": 186435,
+    "raw_minor": 11521,
+    "signed_raw_us_per_minor": 16.18218904608975,
+    "low_denominator": false
+   }
+  ],
+  "raw_us_per_extra_minor_valid_pairs": 3,
+  "raw_us_per_extra_minor": 19.520440933946706,
+  "raw_extra_minor_per_s_valid_pairs": 3,
+  "raw_extra_minor_per_s": 745.1301100283209,
+  "work_us_per_extra_minor_valid_pairs": 3,
+  "work_us_per_extra_minor": 19.570945975713784,
+  "extra_minor_per_s_valid_pairs": 3,
+  "extra_minor_per_s": 751.1202304489044,
+  "retained_pct_valid_pairs": 0,
+  "retained_pct": null,
+  "avoided_pct_valid_pairs": 0,
+  "avoided_pct": null
+ },
+ "idle/disabled": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 41796,
+  "sys_us": 105621,
+  "minflt": 6152,
+  "ops": 1152,
+  "elapsed_s": 15.117161,
+  "rss_mean_kib": 0.0,
+  "free_ns": [
+   564,
+   1895,
+   6881
+  ],
+  "valley_kib": [
+   25224.0,
+   25224.0,
+   25224.0
+  ],
+  "minor_per_s": 406.9547185480131,
+  "paired_deltas": [
+   {
+    "rep": 1,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   },
+   {
+    "rep": 2,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   },
+   {
+    "rep": 3,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   }
+  ],
+  "raw_us_per_extra_minor_valid_pairs": 0,
+  "raw_us_per_extra_minor": null,
+  "raw_extra_minor_per_s_valid_pairs": 3,
+  "raw_extra_minor_per_s": 0.0,
+  "work_us_per_extra_minor_valid_pairs": 0,
+  "work_us_per_extra_minor": null,
+  "extra_minor_per_s_valid_pairs": 3,
+  "extra_minor_per_s": 0.0,
+  "retained_pct_valid_pairs": 0,
+  "retained_pct": null,
+  "avoided_pct_valid_pairs": 0,
+  "avoided_pct": null
+ },
+ "w2/default": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 1401588,
+  "sys_us": 13607426,
+  "minflt": 1260777,
+  "ops": 38619,
+  "elapsed_s": 15.000269,
+  "rss_mean_kib": 9331.5,
+  "free_ns": [
+   31036,
+   61883,
+   85397
+  ],
+  "valley_kib": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "minor_per_s": 84049.33455285312,
+  "paired_deltas": [
+   {
+    "rep": 1,
+    "raw_cpu_us": -8780,
+    "raw_minor": 1120526,
+    "signed_raw_us_per_minor": -0.007835605778000689,
+    "low_denominator": false
+   },
+   {
+    "rep": 2,
+    "raw_cpu_us": -5915,
+    "raw_minor": 1116918,
+    "signed_raw_us_per_minor": -0.005295822969994216,
+    "low_denominator": false
+   },
+   {
+    "rep": 3,
+    "raw_cpu_us": 5018,
+    "raw_minor": 1108807,
+    "signed_raw_us_per_minor": 0.0045255847050027645,
+    "low_denominator": false
+   }
+  ],
+  "raw_us_per_extra_minor_valid_pairs": 3,
+  "raw_us_per_extra_minor": -0.005295822969994216,
+  "raw_extra_minor_per_s_valid_pairs": 3,
+  "raw_extra_minor_per_s": 74458.78314498026,
+  "work_us_per_extra_minor_valid_pairs": 3,
+  "work_us_per_extra_minor": 10.351626608423365,
+  "extra_minor_per_s_valid_pairs": 3,
+  "extra_minor_per_s": 82671.27717869973,
+  "retained_pct_valid_pairs": 0,
+  "retained_pct": null,
+  "avoided_pct_valid_pairs": 0,
+  "avoided_pct": null
+ },
+ "w2/disabled": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 13446338,
+  "sys_us": 1562197,
+  "minflt": 143859,
+  "ops": 268817,
+  "elapsed_s": 15.000076,
+  "rss_mean_kib": 11893.2,
+  "free_ns": [
+   368,
+   2365,
+   102227
+  ],
+  "valley_kib": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "minor_per_s": 9590.551407872867,
+  "paired_deltas": [
+   {
+    "rep": 1,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   },
+   {
+    "rep": 2,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   },
+   {
+    "rep": 3,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   }
+  ],
+  "raw_us_per_extra_minor_valid_pairs": 0,
+  "raw_us_per_extra_minor": null,
+  "raw_extra_minor_per_s_valid_pairs": 3,
+  "raw_extra_minor_per_s": 0.0,
+  "work_us_per_extra_minor_valid_pairs": 0,
+  "work_us_per_extra_minor": null,
+  "extra_minor_per_s_valid_pairs": 3,
+  "extra_minor_per_s": 0.0,
+  "retained_pct_valid_pairs": 0,
+  "retained_pct": null,
+  "avoided_pct_valid_pairs": 0,
+  "avoided_pct": null
+ },
+ "sparse/default": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 822942,
+  "sys_us": 14161695,
+  "minflt": 1293089,
+  "ops": 139988,
+  "elapsed_s": 15.00018,
+  "rss_mean_kib": 3327.3,
+  "free_ns": [
+   16147,
+   27159,
+   52460
+  ],
+  "valley_kib": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "minor_per_s": 86204.89887454684,
+  "paired_deltas": [
+   {
+    "rep": 1,
+    "raw_cpu_us": 46663,
+    "raw_minor": 780785,
+    "signed_raw_us_per_minor": 0.059764211658779307,
+    "low_denominator": false
+   },
+   {
+    "rep": 2,
+    "raw_cpu_us": 44589,
+    "raw_minor": 754266,
+    "signed_raw_us_per_minor": 0.05911574961618315,
+    "low_denominator": false
+   },
+   {
+    "rep": 3,
+    "raw_cpu_us": 63842,
+    "raw_minor": 758290,
+    "signed_raw_us_per_minor": 0.08419206372232259,
+    "low_denominator": false
+   }
+  ],
+  "raw_us_per_extra_minor_valid_pairs": 3,
+  "raw_us_per_extra_minor": 0.059764211658779307,
+  "raw_extra_minor_per_s_valid_pairs": 3,
+  "raw_extra_minor_per_s": 50551.83661877044,
+  "work_us_per_extra_minor_valid_pairs": 3,
+  "work_us_per_extra_minor": 11.190695983703725,
+  "extra_minor_per_s_valid_pairs": 3,
+  "extra_minor_per_s": 84111.5826012649,
+  "retained_pct_valid_pairs": 0,
+  "retained_pct": null,
+  "avoided_pct_valid_pairs": 0,
+  "avoided_pct": null
+ },
+ "sparse/disabled": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 8604384,
+  "sys_us": 6333590,
+  "minflt": 530915,
+  "ops": 2367609,
+  "elapsed_s": 15.00008,
+  "rss_mean_kib": 11091.2,
+  "free_ns": [
+   370,
+   1432,
+   60780
+  ],
+  "valley_kib": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "minor_per_s": 35394.144564562324,
+  "paired_deltas": [
+   {
+    "rep": 1,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   },
+   {
+    "rep": 2,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   },
+   {
+    "rep": 3,
+    "raw_cpu_us": 0,
+    "raw_minor": 0,
+    "signed_raw_us_per_minor": null,
+    "low_denominator": true
+   }
+  ],
+  "raw_us_per_extra_minor_valid_pairs": 0,
+  "raw_us_per_extra_minor": null,
+  "raw_extra_minor_per_s_valid_pairs": 3,
+  "raw_extra_minor_per_s": 0.0,
+  "work_us_per_extra_minor_valid_pairs": 0,
+  "work_us_per_extra_minor": null,
+  "extra_minor_per_s_valid_pairs": 3,
+  "extra_minor_per_s": 0.0,
+  "retained_pct_valid_pairs": 0,
+  "retained_pct": null,
+  "avoided_pct_valid_pairs": 0,
+  "avoided_pct": null
+ },
+ "observer/default": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 9090,
+  "sys_us": 0,
+  "minflt": 5,
+  "ops": 0,
+  "elapsed_s": 15.000157,
+  "rss_mean_kib": 636.0,
+  "free_ns": [
+   0,
+   0,
+   0
+  ],
+  "valley_kib": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "minor_per_s": 0.3333298444809611
+ },
+ "observer/disabled": {
+  "status": "ok",
+  "completed": 3,
+  "window_seconds": [
+   15,
+   15,
+   15
+  ],
+  "user_us": 0,
+  "sys_us": 9443,
+  "minflt": 5,
+  "ops": 0,
+  "elapsed_s": 15.000165,
+  "rss_mean_kib": 636.0,
+  "free_ns": [
+   0,
+   0,
+   0
+  ],
+  "valley_kib": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "minor_per_s": 0.33332966670699954
+ }
+}

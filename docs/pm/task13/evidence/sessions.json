@@ -1,0 +1,27 @@
+[
+ {
+  "seconds": 585.9,
+  "scratch": "pending",
+  "product_cleanup": "not-staged",
+  "root_off_verified": true,
+  "disconnect_verified": false,
+  "session": 1,
+  "sample_offsets_seconds": [
+   0.0,
+   126.2,
+   252.44
+  ],
+  "completion": "Baseline captured. The ordinary account could not read the transferred archive. Scratch cleanup verified in session 2."
+ },
+ {
+  "seconds": 1241.13,
+  "scratch": "verified",
+  "product_cleanup": "verified",
+  "root_off_verified": true,
+  "disconnect_verified": true,
+  "previous_scratch_cleanup": "verified",
+  "campaign": "complete",
+  "limits": "complete",
+  "session": 2
+ }
+]

@@ -23,7 +23,7 @@ struct child {
     pid_t pid;
     int fd, status;
     unsigned shared, priv, hints, hits;
-    char reason[40];
+    char reason[40], collision[40];
     struct ready ready;
     struct sample sample;
 };
@@ -172,8 +172,13 @@ static int collect_debug(struct child *c,int i)
     int found=0;
     while(fgets(line,sizeof line,f)) {
         char *p=strstr(line,"SR11 shared=");
-        if (p && sscanf(p,"SR11 shared=%u private=%u hints=%u hits=%u reason=%39s",
-                        &c->shared,&c->priv,&c->hints,&c->hits,c->reason)==5) found++;
+        if (!p) p=strstr(line,"SR12 shared=");
+        if (p && sscanf(p+5,"shared=%u private=%u hints=%u hits=%u reason=%39s",
+                        &c->shared,&c->priv,&c->hints,&c->hits,c->reason)==5) {
+            found++;
+            const char *field=strstr(p," collision=");
+            if (field && sscanf(field," collision=%39[a-z-]",c->collision)!=1) return 0;
+        }
     }
     fclose(f);return found==1;
 }
@@ -207,9 +212,11 @@ static int batch(char **args)
         printf("%s{\"index\":%d,\"startup_ns\":%"PRIu64",\"target_pages\":%lu,"
                "\"private_dirty_kib\":%lu,\"shared_clean_kib\":%lu,\"shared_dirty_kib\":%lu,"
                "\"target_pss_kib\":%lu,\"process_pss_kib\":%lu,\"shared\":%u,\"private\":%u,"
-               "\"hints\":%u,\"hits\":%u,\"reason\":\"%s\",\"correct\":true}",
+               "\"hints\":%u,\"hits\":%u,\"reason\":\"%s\",\"correct\":true",
                i?",":"",i,c[i].ready.startup_ns,(unsigned long)((c[i].ready.hi-c[i].ready.lo)/getpagesize()),
                s->pd,s->sc,s->sd,s->pss,s->total,c[i].shared,c[i].priv,c[i].hints,c[i].hits,c[i].reason);
+        if (c[i].collision[0]) printf(",\"collision\":\"%s\"",c[i].collision);
+        putchar('}');
     }
     puts("]}");return ferror(stdout)?32:0;
 }
@@ -220,8 +227,12 @@ int main(int argc,char **argv)
            identity length, identity kind and the digest. */
         unsigned char bytes[34];
         int fd=open(argv[2],O_RDONLY|O_NOFOLLOW);
-        if (fd<0 || pread(fd,bytes,sizeof bytes,60)!=sizeof bytes ||
-            bytes[0]!=33 || bytes[1]!=2) return 42;
+        uint32_t version;
+        if (fd<0 || pread(fd,&version,sizeof version,36)!=sizeof version) return 42;
+        if (version==3) {
+            if (pread(fd,bytes+2,32,92)!=32) return 42;
+        } else if (version!=2 || pread(fd,bytes,sizeof bytes,60)!=sizeof bytes ||
+                   bytes[0]!=33 || bytes[1]!=2) return 42;
         close(fd);
         for (unsigned i=2;i<sizeof bytes;i++) printf("%02x",bytes[i]);
         return puts("")<0 || ferror(stdout);

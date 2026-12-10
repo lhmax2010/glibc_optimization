@@ -55,6 +55,17 @@ def main(args):
                 cl=re.search(r'close\((\d+)\)',line)
                 if cl:opened.discard(int(cl[1]))
             row['traced_record_reads']=n
+        if version == 'v2':
+            expected = {'off':'off', 'producer':'producer', 'traced-reader':'consumer',
+                        'missing-directory':'directory','corrupt-image':'image-checksum',
+                        'corrupt-record':'boot','changed-file-identity':'identity'}
+            if case in expected and row['reason'] != expected[case]:
+                raise RuntimeError(f"{workload} {case}: {row['reason']}")
+            if case in ('producer','traced-reader'):
+                assert row['shared'] > 0 and row['shared'] == row['equal_pages']
+                assert row['elf_hashes'] == int(case == 'producer')
+            if case in ('missing-directory','corrupt-image','corrupt-record','changed-file-identity'):
+                assert row['shared'] == 0 and row['private'] > 0
         rows.append(row)
         return row
     stages = dict(v1=args.v1.resolve(), v2=args.v2.resolve())

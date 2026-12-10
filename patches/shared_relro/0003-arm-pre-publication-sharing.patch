@@ -1,0 +1,279 @@
+diff --git a/elf/dl-close.c b/elf/dl-close.c
+index 8f4aa7bb45..a2e93d99ac 100644
+--- a/elf/dl-close.c
++++ b/elf/dl-close.c
+@@ -35,6 +35,7 @@
+ #include <dl-find_object.h>
+ 
+ #include <dl-unmap-segments.h>
++#include "dl-shared-relro.h"
+ 
+ /* Special l_idx value used to indicate which objects remain loaded.  */
+ #define IDX_STILL_USED -1
+@@ -625,6 +626,9 @@ _dl_close_worker (struct link_map *map, bool force)
+ 	  /* We can unmap all the maps at once.  We determined the
+ 	     start address and length when we loaded the object and
+ 	     the `munmap' call does the rest.  */
++#ifdef HAVE_SHARED_RELRO_POC
++          _dl_sr_release (imap);
++#endif
+ 	  DL_UNMAP (imap);
+ 
+ 	  /* Finally, unlink the data structure and free it.  */
+diff --git a/elf/dl-reloc.c b/elf/dl-reloc.c
+index 1e69fbab77..adf31d42bb 100644
+--- a/elf/dl-reloc.c
++++ b/elf/dl-reloc.c
+@@ -209,6 +209,10 @@ _dl_relocate_object (struct link_map *l, struct r_scope_elem *scope[],
+   if (l->l_relocated)
+     return;
+ 
++#ifdef HAVE_SHARED_RELRO_POC
++  _dl_sr_stage (l);
++#endif
++
+   struct textrels
+   {
+     caddr_t start;
+diff --git a/elf/dl-shared-relro.c b/elf/dl-shared-relro.c
+index e1fbfd59f8..7812d15e48 100644
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -26,10 +26,10 @@ struct record
+   unsigned char sha256[32];
+ };
+ enum status { OFF, FIRST, HINT, MISSING_DIR, BAD_FILE, BAD_BOOT, BAD_ID,
+-              BAD_LENGTH, MISS, CHANGED, IO, PUBLISHED, SHARED_OK, BUSY, COMPARED };
++              BAD_LENGTH, MISS, CHANGED, IO, PUBLISHED, SHARED_OK, BUSY, VIEW_FAILED, RESTORED, RESTORE_FAILED };
+ static const char *const reasons[] =
+   { "off", "first", "hint", "directory", "record", "boot", "identity",
+-    "length", "hint-miss", "image-checksum", "io", "producer", "consumer", "busy", "compared-private" };
++    "length", "hint-miss", "image-checksum", "io", "producer", "consumer", "busy", "image-view", "restored-anonymous", "restore-failed" };
+ static unsigned int shared_pages, private_pages, hints, hits;
+ static enum status last_status;
+ static unsigned int record_reads, elf_hashes, equal_pages;
+@@ -366,66 +366,150 @@ create_image (struct link_map *l, int dir, const char *key, struct record *r, co
+   return status == HINT ? BUSY : status;
+ }
+ 
++/* The directory and its read-only published files belong to cooperating
++   processes of one uid. A published inode stays immutable while in use. */
++static enum status
++stage_image (struct link_map *l, int dir, const char *key)
++{
++  int fd = open_item (dir, key, ".image", O_RDONLY);
++  if (fd < 0)
++    return IO;
++  enum status st = BAD_LENGTH;
++  if (safe_file (fd, l->l_sr_extent))
++    {
++      void *view = __mmap (NULL, l->l_sr_extent, PROT_READ, MAP_PRIVATE, fd, 0);
++      if (view == MAP_FAILED)
++        st = VIEW_FAILED;
++      else if (checksum (view, l->l_sr_extent) != l->l_sr_digest)
++        {
++          __munmap (view, l->l_sr_extent);
++          st = CHANGED;
++        }
++      else
++        {
++          l->l_sr_view = view;
++          l->l_sr_image_fd = fd;
++          return HINT;
++        }
++    }
++  __close_nocancel (fd);
++  return st;
++}
++
+ void
+-_dl_sr_finish (struct link_map *l, uintptr_t start, uintptr_t end)
++_dl_sr_release (struct link_map *l)
+ {
+-  enum status st = l->l_sr_status;
+-  if (st == OFF || start == end) return;
+-  const size_t page = GLRO(dl_pagesize), len = end-start;
+-  private_pages += len/page;
+-  if (st == HINT)
++  if (l->l_sr_view != NULL)
+     {
+-      if (l->l_sr_hint != l->l_map_start) { last_status = MISS; return; }
+-      ++hits;
++      __munmap (l->l_sr_view, l->l_sr_extent);
++      __close_nocancel (l->l_sr_image_fd);
++      l->l_sr_view = NULL;
+     }
+-  else if (st != FIRST) { last_status = st; return; }
++}
++
++static const char *
++object_key (struct link_map *l)
++{
+   if (l->l_info[DT_SONAME] == NULL || l->l_info[DT_STRTAB] == NULL)
+-    { last_status = BAD_ID; return; }
+-  const char *key = (const char *)D_PTR (l,l_info[DT_STRTAB]) + l->l_info[DT_SONAME]->d_un.d_val;
+-  if (!selected (key)) { last_status = BAD_ID; return; }
+-  struct record r = {0};
+-  if (!boot_id (r.boot)) { last_status = IO; return; }
+-  r.version = 3; r.base = l->l_map_start; r.object_size = l->l_sr_filesz;
+-  r.pagesize = page; r.image_size = len;
+-  r.dev = l->l_sr_dev; r.ino = l->l_sr_ino;
+-  r.mtime = l->l_sr_mtime; r.nsec = l->l_sr_nsec;
++    return NULL;
++  const char *key = ((const char *) D_PTR (l, l_info[DT_STRTAB])
++                     + l->l_info[DT_SONAME]->d_un.d_val);
++  return selected (key) ? key : NULL;
++}
++
++/* Readers open and validate their independent source before relocating.
++   Normal relocation errors release it during the dlopen rollback. */
++void
++_dl_sr_stage (struct link_map *l)
++{
++  if (l->l_sr_status != HINT)
++    return;
++  if (l->l_sr_hint != l->l_map_start)
++    { l->l_sr_status = MISS; return; }
++  ++hits;
++  size_t page = GLRO(dl_pagesize);
++  uintptr_t addr = l->l_addr + l->l_relro_addr;
++  size_t len = ALIGN_DOWN (addr + l->l_relro_size, page) - ALIGN_DOWN (addr, page);
++  if (len == 0 || len != l->l_sr_extent)
++    { l->l_sr_status = BAD_LENGTH; return; }
++  const char *key = object_key (l);
++  if (key == NULL)
++    { l->l_sr_status = BAD_ID; return; }
+   int dir = directory ();
+-  if (dir < 0) { last_status = MISSING_DIR; return; }
+-  bool producer = st == FIRST;
+-  if (producer)
++  if (dir < 0)
++    { l->l_sr_status = MISSING_DIR; return; }
++  l->l_sr_status = stage_image (l, dir, key);
++  __close_nocancel (dir);
++}
++
++void
++_dl_sr_finish (struct link_map *l, uintptr_t start, uintptr_t end)
++{
++  enum status st = l->l_sr_status;
++  if (st == OFF || start == end || l->l_init_called)
++    return;
++  const size_t page = GLRO(dl_pagesize), len = end - start;
++  private_pages += len / page;
++  if (st == FIRST)
+     {
+-      r.digest = checksum ((const void *)start,len);
+-      st = create_image (l,dir,key,&r,(const void *)start);
+-      if (st != PUBLISHED) goto done;
++      const char *key = object_key (l);
++      if (key == NULL)
++        { last_status = BAD_ID; return; }
++      struct record r = {0};
++      if (!boot_id (r.boot))
++        { last_status = IO; return; }
++      r.version = 3; r.base = l->l_map_start; r.object_size = l->l_sr_filesz;
++      r.pagesize = page; r.image_size = len;
++      r.dev = l->l_sr_dev; r.ino = l->l_sr_ino;
++      r.mtime = l->l_sr_mtime; r.nsec = l->l_sr_nsec;
++      r.digest = checksum ((const void *) start, len);
++      int dir = directory ();
++      if (dir < 0)
++        { last_status = MISSING_DIR; return; }
++      st = create_image (l, dir, key, &r, (const void *) start);
++      if (st == PUBLISHED)
++        {
++          l->l_sr_extent = len;
++          l->l_sr_digest = r.digest;
++          st = stage_image (l, dir, key);
++          if (st == HINT)
++            st = PUBLISHED;
++        }
++      __close_nocancel (dir);
+     }
+-  if (!producer && l->l_sr_extent != len) { st = BAD_LENGTH; goto done; }
+-  int fd = open_item (dir,key,".image",O_RDONLY);
+-  st = IO;
+-  if (fd >= 0)
++  if (l->l_sr_view == NULL)
++    { last_status = st; return; }
++
++  last_status = st == PUBLISHED ? PUBLISHED : SHARED_OK;
++  for (size_t offset = 0; offset < len; offset += page)
+     {
+-      if (!safe_file (fd,len)) st = BAD_LENGTH;
+-      else
++      void *target = (void *) (start + offset);
++      const void *source = (const char *) l->l_sr_view + offset;
++      if (memcmp (target, source, page) != 0)
++        continue;
++      ++equal_pages;
++      if (__mmap (target, page, PROT_READ, MAP_PRIVATE | MAP_FIXED,
++                  l->l_sr_image_fd, offset) != MAP_FAILED)
+         {
+-          const void *view = __mmap (NULL,len,PROT_READ,MAP_PRIVATE,fd,0);
+-          if (view != MAP_FAILED)
+-            {
+-              if (checksum (view,len) != (producer ? r.digest : l->l_sr_digest)) st = CHANGED;
+-              else
+-                {
+-                  /* Until an atomic commit mechanism is available, leave all
+-                     live private pages installed, including on allocation failure. */
+-                  for (size_t i = 0; i < len; i += page)
+-                    if (memcmp ((void *)(start+i), view+i, page) == 0) ++equal_pages;
+-                  st = producer ? PUBLISHED : COMPARED;
+-                }
+-              __munmap ((void *)view,len);
+-            }
++          ++shared_pages;
++          --private_pages;
++          continue;
++        }
++      /* The kernel may already have removed the old mapping. Reconstruct
++         it from the still-live comparison source, before exposing the DSO. */
++      if (__mmap (target, page, PROT_READ | PROT_WRITE,
++                  MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED, -1, 0) == MAP_FAILED)
++        {
++          int saved_errno = errno;
++          last_status = RESTORE_FAILED;
++          _dl_sr_release (l);
++          _dl_signal_error (saved_errno, l->l_name, NULL,
++                            "cannot restore shared RELRO mapping");
+         }
+-      __close_nocancel (fd);
++      memcpy (target, source, page);
++      last_status = RESTORED;
+     }
+-done:
+-  __close_nocancel (dir);
+-  last_status = st;
++  _dl_sr_release (l);
+ }
+ 
+ void
+diff --git a/elf/dl-shared-relro.h b/elf/dl-shared-relro.h
+index 14d4e29c63..01664fa22c 100644
+--- a/elf/dl-shared-relro.h
++++ b/elf/dl-shared-relro.h
+@@ -5,6 +5,8 @@ extern void _dl_sr_prepare (struct link_map *, int, const ElfW(Phdr) *)
+   attribute_hidden;
+ extern void *_dl_sr_reserve (struct link_map *, size_t, size_t) attribute_hidden;
+ extern void _dl_sr_map_failed (struct link_map *) attribute_hidden;
++extern void _dl_sr_stage (struct link_map *) attribute_hidden;
++extern void _dl_sr_release (struct link_map *) attribute_hidden;
+ extern void _dl_sr_finish (struct link_map *, uintptr_t, uintptr_t)
+   attribute_hidden;
+ extern void _dl_sr_report (void) attribute_hidden;
+diff --git a/include/link.h b/include/link.h
+index 0808079bb1..d87f1fa073 100644
+--- a/include/link.h
++++ b/include/link.h
+@@ -361,6 +361,8 @@ struct link_map
+     uint64_t l_sr_dev, l_sr_ino;
+     int64_t l_sr_mtime;
+     uint32_t l_sr_nsec, l_sr_filesz, l_sr_extent, l_sr_digest;
++    void *l_sr_view;
++    int l_sr_image_fd;
+     unsigned char l_sr_status;
+ #endif
+ 

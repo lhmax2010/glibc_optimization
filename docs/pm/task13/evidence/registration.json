@@ -1,0 +1,27 @@
+{
+ "model_verified": true,
+ "architecture": "armv7l",
+ "serial_recorded": true,
+ "image_alias": "6af3d892f4785dc2",
+ "snapshot_alias": "197fbb1c582abbd2",
+ "kernel": "6.12.80",
+ "glibc_rpm": "2.40-1.14",
+ "rpm_available": true,
+ "vcs_revision": "d319f41bce39dbfc2e2c874c55216344dd337b2d",
+ "vcs_matches_base": false,
+ "llvm_marker_observed": false,
+ "libc_compiler_families": [],
+ "root_mount_rw": true,
+ "root_free_kib": 1845224,
+ "user_processes": 53,
+ "observed_roles": {
+  "compositor": true,
+  "launcher": true,
+  "ui_services": true
+ },
+ "idle_fraction": 0.9862554721318693,
+ "crypto_versions": [
+  "1.1",
+  "3"
+ ]
+}
