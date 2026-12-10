@@ -1,0 +1,431 @@
+diff --git a/elf/dl-map-segments.h b/elf/dl-map-segments.h
+index 778566013d..b68033962e 100644
+--- a/elf/dl-map-segments.h
++++ b/elf/dl-map-segments.h
+@@ -98,11 +98,22 @@ _dl_map_segments (struct link_map *l, int fd,
+            - MAP_BASE_ADDR (l));
+ 
+ #ifdef HAVE_SHARED_RELRO_POC
+-      if (l->l_sr_hint)
+-        mappref = l->l_sr_hint;
++      void *reserved = _dl_sr_reserve (l, maplength, c->mapalign);
++      if (reserved != MAP_FAILED)
++        {
++          void *mapped = __mmap (reserved, maplength, c->prot,
++                                 MAP_COPY | MAP_FILE | MAP_FIXED, fd, c->mapoff);
++          if (mapped == MAP_FAILED)
++            {
++              __munmap (reserved, maplength);
++              _dl_sr_map_failed (l);
++            }
++          else
++            l->l_map_start = (ElfW(Addr)) mapped;
++        }
++      if (l->l_map_start == 0)
+ #endif
+-      /* Remember which part of the address space this object uses.  */
+-      l->l_map_start = _dl_map_segment (c, mappref, maplength, fd);
++        l->l_map_start = _dl_map_segment (c, mappref, maplength, fd);
+       if (__glibc_unlikely ((void *) l->l_map_start == MAP_FAILED))
+         return DL_MAP_SEGMENTS_ERROR_MAP_SEGMENT;
+ 
+diff --git a/elf/dl-shared-relro.c b/elf/dl-shared-relro.c
+index 532e2c7464..e1fbfd59f8 100644
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -20,15 +20,20 @@ struct record
+ {
+   char boot[36];
+   uint32_t version, base, object_size, pagesize, image_size, digest;
+-  unsigned char id_size, id[65];
++  uint64_t dev, ino;
++  int64_t mtime;
++  uint32_t nsec;
++  unsigned char sha256[32];
+ };
+ enum status { OFF, FIRST, HINT, MISSING_DIR, BAD_FILE, BAD_BOOT, BAD_ID,
+-              BAD_LENGTH, MISS, CHANGED, IO, PUBLISHED, SHARED_OK, BUSY };
++              BAD_LENGTH, MISS, CHANGED, IO, PUBLISHED, SHARED_OK, BUSY, COMPARED };
+ static const char *const reasons[] =
+   { "off", "first", "hint", "directory", "record", "boot", "identity",
+-    "length", "hint-miss", "image-checksum", "io", "producer", "consumer", "busy" };
++    "length", "hint-miss", "image-checksum", "io", "producer", "consumer", "busy", "compared-private" };
+ static unsigned int shared_pages, private_pages, hints, hits;
+ static enum status last_status;
++static unsigned int record_reads, elf_hashes, equal_pages;
++static const char *collision = "none";
+ 
+ static bool
+ selected (const char *name)
+@@ -122,7 +127,7 @@ safe_file (int fd, uint32_t length)
+ 
+ /* Inspect the selected file, before any hint is passed to mmap. */
+ static bool
+-identify (int fd, const ElfW(Phdr) *ph, size_t count, char *name, struct record *r)
++identify (int fd, const ElfW(Phdr) *ph, size_t count, char *name)
+ {
+   uint32_t strtab = 0, soname = 0, strsz = 0;
+   for (size_t i = 0; i < count; ++i)
+@@ -152,45 +157,29 @@ identify (int fd, const ElfW(Phdr) *ph, size_t count, char *name, struct record
+         found = true;
+         break;
+       }
+-  if (!found) return false;
+-  for (size_t i = 0; i < count; ++i)
+-    if (ph[i].p_type == PT_NOTE)
+-      for (uint64_t p = ph[i].p_offset, end = p + ph[i].p_filesz; p+12 <= end;)
+-        {
+-          ElfW(Nhdr) h;
+-          if (!read_at (fd, &h, sizeof h, p)) return false;
+-          uint64_t desc = p+12+(((uint64_t)h.n_namesz+3)&~3ULL);
+-          uint64_t next = desc+(((uint64_t)h.n_descsz+3)&~3ULL);
+-          if (next > end) return false;
+-          if (h.n_type == NT_GNU_BUILD_ID && h.n_namesz == 4 && h.n_descsz
+-              && h.n_descsz < sizeof r->id)
+-            {
+-              char vendor[4];
+-              if (read_at (fd, vendor, 4, p+12) && !memcmp (vendor,"GNU",4)
+-                  && read_at (fd, r->id+1, h.n_descsz, desc))
+-                { r->id[0] = 1; r->id_size = h.n_descsz+1; return true; }
+-            }
+-          p = next;
+-        }
+-  struct __stat64_t64 st;
+-  if (__fstat64_time64 (fd, &st) || !S_ISREG (st.st_mode)
+-      || st.st_size <= 0 || st.st_size > UINT32_MAX) return false;
+-  r->id[0] = 2;  /* Distinguish whole-file SHA-256 from a native note.  */
+-  r->id_size = 33;
+-  return sr_file_sha256 (fd, st.st_size, r->id+1);
++  return found;
++}
++
++static bool
++same_object (const struct record *r, const struct link_map *l)
++{
++  return r->dev == l->l_sr_dev && r->ino == l->l_sr_ino
++    && r->object_size == l->l_sr_filesz && r->mtime == l->l_sr_mtime
++    && r->nsec == l->l_sr_nsec;
+ }
+ 
+ static enum status
+-record_for (int dir, const char *key, const struct record *identity, struct record *rec)
++record_for (int dir, const char *key, const char *boot, struct link_map *l, struct record *rec)
+ {
+   int fd = open_item (dir, key, ".record", O_RDONLY);
+   if (fd < 0) return fd == -ENOENT ? FIRST : BAD_FILE;
++  ++record_reads;
+   bool ok = safe_file (fd, sizeof *rec) && read_at (fd, rec, sizeof *rec, 0);
+   __close_nocancel (fd);
+-  if (!ok || rec->version != 2 || !rec->base || rec->base % GLRO(dl_pagesize)) return BAD_FILE;
+-  if (memcmp (rec->boot, identity->boot, 36)) return BAD_BOOT;
+-  if (rec->id_size != identity->id_size || memcmp (rec->id, identity->id, identity->id_size)
+-      || rec->object_size != identity->object_size) return BAD_ID;
++  if (!ok || rec->version != 3 || !rec->base || rec->base % GLRO(dl_pagesize)) return BAD_FILE;
++  if (memcmp (rec->boot, boot, 36)) return BAD_BOOT;
++  if (!same_object (rec, l)) return BAD_ID;
++  if (rec->pagesize != GLRO(dl_pagesize)) return BAD_LENGTH;
+   return HINT;
+ }
+ 
+@@ -201,20 +190,123 @@ _dl_sr_prepare (struct link_map *l, int fd, const ElfW(Phdr) *ph)
+     return;
+   struct record r = {0}, rec;
+   char name[161];
+-  if (!identify (fd, ph, l->l_phnum, name, &r)) return;
++  if (!identify (fd, ph, l->l_phnum, name)) return;
+   l->l_sr_status = IO;
+   struct __stat64_t64 st;
+   if (__fstat64_time64 (fd, &st) || !S_ISREG (st.st_mode) || st.st_size <= 0 || st.st_size > UINT32_MAX || !boot_id (r.boot)) return;
+-  r.object_size = st.st_size;
+-  /* Retain the identity of the open ELF, independent of later path changes. */
+-  memcpy (l->l_sr_id, r.id, r.id_size);
+-  l->l_sr_idsize = r.id_size;
+-  l->l_sr_filesz = r.object_size;
++  l->l_sr_dev = st.st_dev;
++  l->l_sr_ino = st.st_ino;
++  l->l_sr_mtime = st.st_mtim.tv_sec;
++  l->l_sr_nsec = st.st_mtim.tv_nsec;
++  l->l_sr_filesz = st.st_size;
+   int dir = directory ();
+   if (dir < 0) { l->l_sr_status = MISSING_DIR; return; }
+-  l->l_sr_status = record_for (dir, name, &r, &rec);
++  l->l_sr_status = record_for (dir, name, r.boot, l, &rec);
+   __close_nocancel (dir);
+-  if (l->l_sr_status == HINT) { ++hints; l->l_sr_hint = rec.base; }
++  if (l->l_sr_status == HINT)
++    {
++      ++hints;
++      l->l_sr_hint = rec.base;
++      l->l_sr_digest = rec.digest;
++      l->l_sr_extent = rec.image_size;
++    }
++}
++
++/* Return only the class of the first overlapping entry. Never log addresses
++   or path names. An entry may disappear between reservation and sampling. */
++static bool
++maps_addr (const char **p, uintptr_t *value)
++{
++  uintptr_t v = 0;
++  const char *start = *p;
++  while (1)
++    {
++      unsigned char c = **p;
++      if (c >= '0' && c <= '9') c -= '0';
++      else if (c >= 'a' && c <= 'f') c -= 'a'-10;
++      else break;
++      v = v*16 + c;
++      ++*p;
++    }
++  *value = v;
++  return start != *p;
++}
++
++static const char *
++overlap_class (uintptr_t addr, size_t len)
++{
++  int fd = __open_nocancel ("/proc/self/maps", O_RDONLY | O_CLOEXEC);
++  if (fd < 0) return "unknown";
++  char buf[1024], line[512];
++  size_t used = 0;
++  ssize_t n;
++  const char *kind = "unknown";
++  while ((n = __read_nocancel (fd, buf, sizeof buf)) > 0)
++    for (ssize_t i = 0; i < n; ++i)
++      {
++        if (buf[i] != '\n')
++          {
++            if (used < sizeof line-1) line[used++] = buf[i];
++            continue;
++          }
++        line[used] = 0;
++        used = 0;
++        uintptr_t lo, hi;
++        const char *cursor = line;
++        if (!maps_addr (&cursor, &lo) || *cursor++ != '-'
++            || !maps_addr (&cursor, &hi) || hi <= addr || lo >= (uint64_t)addr+len)
++          continue;
++        if (strstr (cursor, "[heap]")) kind = "heap";
++        else if (strstr (cursor, "[stack")) kind = "stack";
++        else if (strstr (cursor, ".so")) kind = "library";
++        else if (strchr (cursor, '/')) kind = "file";
++        else if (strchr (cursor, '[')) kind = "special";
++        else kind = "anonymous";
++        goto done;
++      }
++done:
++  __close_nocancel (fd);
++  return kind;
++}
++
++void *
++_dl_sr_reserve (struct link_map *l, size_t length, size_t align)
++{
++  bool producer = l->l_sr_status == FIRST;
++  if (!producer && l->l_sr_status != HINT) return MAP_FAILED;
++  align = MAX (align, GLRO(dl_pagesize));
++  for (int i = 0; i < (producer ? 8 : 1); ++i)
++    {
++      uintptr_t want = l->l_sr_hint;
++      if (producer)
++        {
++          /* Sample the lower part of the ARM user range, away from the
++             usual top-down DSO cluster. Never overwrite an occupied range. */
++          uint32_t random;
++          if (INTERNAL_SYSCALL_CALL (getrandom, &random, sizeof random, 0) != sizeof random)
++            break;
++          want = ALIGN_DOWN (0x10000000u + (random & 0x1fffffffu), align);
++        }
++      if (!want || want % align || length > UINTPTR_MAX-want) break;
++      void *area = __mmap ((void *)want, length, PROT_NONE,
++                            MAP_PRIVATE | MAP_ANONYMOUS | MAP_FIXED_NOREPLACE, -1, 0);
++      if (area == (void *)want) return area;
++      if (area != MAP_FAILED)
++        {
++          __munmap (area, length); /* Old kernel ignored NOREPLACE. */
++          collision = "alternate-address";
++        }
++      else if (errno == EEXIST) collision = overlap_class (want, length);
++      else { collision = "reserve-error"; break; }
++    }
++  l->l_sr_status = MISS;
++  return MAP_FAILED;
++}
++
++void
++_dl_sr_map_failed (struct link_map *l)
++{
++  l->l_sr_status = IO;
+ }
+ 
+ static uint32_t
+@@ -225,13 +317,36 @@ checksum (const unsigned char *p, size_t n)
+   return h;
+ }
+ 
++static bool
++hash_producer (struct link_map *l, struct record *r)
++{
++  int fd = __open_nocancel (l->l_name, O_RDONLY | O_CLOEXEC);
++  if (fd < 0) return false;
++  bool ok = true;
++  for (unsigned int i = 0; i < 2 && ok; ++i)
++    {
++      struct __stat64_t64 st;
++      ok = __fstat64_time64 (fd, &st) == 0 && S_ISREG (st.st_mode)
++        && st.st_dev == r->dev && st.st_ino == r->ino && st.st_size == r->object_size
++        && st.st_mtim.tv_sec == r->mtime && st.st_mtim.tv_nsec == r->nsec;
++      if (ok && i == 0)
++        {
++          ++elf_hashes;
++          ok = sr_file_sha256 (fd, r->object_size, r->sha256);
++        }
++    }
++  __close_nocancel (fd);
++  return ok;
++}
++
+ static enum status
+-create_image (int dir, const char *key, struct record *r, const void *data)
++create_image (struct link_map *l, int dir, const char *key, struct record *r, const void *data)
+ {
+   int marker = open_item (dir, key, ".pending", O_WRONLY|O_CREAT|O_EXCL);
+   if (marker < 0) return BUSY;
+   struct record other;
+-  enum status status = record_for (dir,key,r,&other);
++  enum status status = record_for (dir,key,r->boot,l,&other);
++  if (status == FIRST && !hash_producer (l, r)) status = BAD_ID;
+   if (status == FIRST)
+     {
+       status = IO;
+@@ -268,24 +383,22 @@ _dl_sr_finish (struct link_map *l, uintptr_t start, uintptr_t end)
+     { last_status = BAD_ID; return; }
+   const char *key = (const char *)D_PTR (l,l_info[DT_STRTAB]) + l->l_info[DT_SONAME]->d_un.d_val;
+   if (!selected (key)) { last_status = BAD_ID; return; }
+-  struct record r = {0}, rec;
++  struct record r = {0};
+   if (!boot_id (r.boot)) { last_status = IO; return; }
+-  r.version = 2; r.base = l->l_map_start; r.object_size = l->l_sr_filesz;
+-  r.pagesize = page; r.image_size = len; r.id_size = l->l_sr_idsize;
+-  memcpy (r.id,l->l_sr_id,r.id_size);
++  r.version = 3; r.base = l->l_map_start; r.object_size = l->l_sr_filesz;
++  r.pagesize = page; r.image_size = len;
++  r.dev = l->l_sr_dev; r.ino = l->l_sr_ino;
++  r.mtime = l->l_sr_mtime; r.nsec = l->l_sr_nsec;
+   int dir = directory ();
+   if (dir < 0) { last_status = MISSING_DIR; return; }
+   bool producer = st == FIRST;
+   if (producer)
+     {
+       r.digest = checksum ((const void *)start,len);
+-      st = create_image (dir,key,&r,(const void *)start);
++      st = create_image (l,dir,key,&r,(const void *)start);
+       if (st != PUBLISHED) goto done;
+     }
+-  st = record_for (dir,key,&r,&rec);
+-  if (st != HINT) goto done;
+-  if (rec.base != r.base) { st = MISS; goto done; }
+-  if (rec.pagesize != page || rec.image_size != len) { st = BAD_LENGTH; goto done; }
++  if (!producer && l->l_sr_extent != len) { st = BAD_LENGTH; goto done; }
+   int fd = open_item (dir,key,".image",O_RDONLY);
+   st = IO;
+   if (fd >= 0)
+@@ -296,50 +409,14 @@ _dl_sr_finish (struct link_map *l, uintptr_t start, uintptr_t end)
+           const void *view = __mmap (NULL,len,PROT_READ,MAP_PRIVATE,fd,0);
+           if (view != MAP_FAILED)
+             {
+-              if (checksum (view,len) != rec.digest) st = CHANGED;
++              if (checksum (view,len) != (producer ? r.digest : l->l_sr_digest)) st = CHANGED;
+               else
+                 {
+-                  /* Reserve a private copy before changing a VMA. On a
+-                     replacement failure roll back the entire object, including
+-                     pages that were successfully shared earlier in the loop. */
+-                  void *backup = __mmap (NULL, len, PROT_READ | PROT_WRITE,
+-                                         MAP_PRIVATE | MAP_ANONYMOUS, -1, 0);
+-                  if (backup == MAP_FAILED)
+-                    st = IO;
+-                  else
+-                    {
+-                      memcpy (backup, (const void *) start, len);
+-                      unsigned int count = 0;
+-                      st = producer ? PUBLISHED : SHARED_OK;
+-                      for (size_t i = 0; i < len; i += page)
+-                        if (memcmp (backup+i, view+i, page) == 0)
+-                          {
+-                            if (__mmap ((void *)(start+i), page, PROT_READ,
+-                                       MAP_PRIVATE | MAP_FIXED, fd, i) == MAP_FAILED)
+-                              {
+-                                st = IO;
+-                                long restored = INTERNAL_SYSCALL_CALL (mremap, backup, len, len,
+-                                                   MREMAP_MAYMOVE | MREMAP_FIXED, start);
+-                                if (!INTERNAL_SYSCALL_ERROR_P (restored))
+-                                  backup = MAP_FAILED;
+-                                else
+-                                  {
+-                                    void *p = __mmap ((void *)start, len, PROT_READ | PROT_WRITE,
+-                                                MAP_ANONYMOUS | MAP_PRIVATE | MAP_FIXED, -1, 0);
+-                                    if (p == MAP_FAILED)
+-                                      _dl_fatal_printf ("cannot restore original RELRO mapping\n");
+-                                    memcpy (p, backup, len);
+-                                  }
+-                                count = 0;
+-                                break;
+-                              }
+-                            ++count;
+-                          }
+-                      shared_pages += count;
+-                      private_pages -= count;
+-                      if (backup != MAP_FAILED)
+-                        __munmap (backup, len);
+-                    }
++                  /* Until an atomic commit mechanism is available, leave all
++                     live private pages installed, including on allocation failure. */
++                  for (size_t i = 0; i < len; i += page)
++                    if (memcmp ((void *)(start+i), view+i, page) == 0) ++equal_pages;
++                  st = producer ? PUBLISHED : COMPARED;
+                 }
+               __munmap ((void *)view,len);
+             }
+@@ -355,7 +432,9 @@ void
+ _dl_sr_report (void)
+ {
+   if (GLRO(dl_debug_mask) & DL_DEBUG_STATISTICS)
+-    _dl_debug_printf ("SR11 shared=%u private=%u hints=%u hits=%u reason=%s\n",
+-                      shared_pages,private_pages,hints,hits,reasons[last_status]);
++    _dl_debug_printf ("SR12 shared=%u private=%u hints=%u hits=%u reason=%s"
++                      " records=%u hashes=%u equal=%u collision=%s\n",
++                      shared_pages, private_pages, hints, hits, reasons[last_status],
++                      record_reads, elf_hashes, equal_pages, collision);
+ }
+ #endif
+diff --git a/elf/dl-shared-relro.h b/elf/dl-shared-relro.h
+index 365b1f4150..14d4e29c63 100644
+--- a/elf/dl-shared-relro.h
++++ b/elf/dl-shared-relro.h
+@@ -3,6 +3,8 @@
+ # define HAVE_SHARED_RELRO_POC 1
+ extern void _dl_sr_prepare (struct link_map *, int, const ElfW(Phdr) *)
+   attribute_hidden;
++extern void *_dl_sr_reserve (struct link_map *, size_t, size_t) attribute_hidden;
++extern void _dl_sr_map_failed (struct link_map *) attribute_hidden;
+ extern void _dl_sr_finish (struct link_map *, uintptr_t, uintptr_t)
+   attribute_hidden;
+ extern void _dl_sr_report (void) attribute_hidden;
+diff --git a/include/link.h b/include/link.h
+index a14a32dee1..0808079bb1 100644
+--- a/include/link.h
++++ b/include/link.h
+@@ -358,8 +358,10 @@ struct link_map
+     size_t l_relro_size;
+ #if defined __arm__ && defined __linux__
+     ElfW(Addr) l_sr_hint;
+-    uint32_t l_sr_filesz;
+-    unsigned char l_sr_status, l_sr_idsize, l_sr_id[65];
++    uint64_t l_sr_dev, l_sr_ino;
++    int64_t l_sr_mtime;
++    uint32_t l_sr_nsec, l_sr_filesz, l_sr_extent, l_sr_digest;
++    unsigned char l_sr_status;
+ #endif
+ 
+     unsigned long long int l_serial;

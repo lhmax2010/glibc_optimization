@@ -1,0 +1,45 @@
+{
+  "glibc_base": "d560c22199256bfa7e581e28534aaafa9ec5cddf",
+  "gbs_version": "2.1.1",
+  "architecture": "armv7l",
+  "compiler": "GCC 14.2.0",
+  "gbs_packages_successful": 1,
+  "elf": {
+    "loader": {
+      "sha256": "7028eb50a722865c7089345d8bef5bfb9fa31c9ba7d497b8cf701d9cd7c8f34d",
+      "build_id": "c6cf608851710dad9bb8f16cdb39ee45b91962f7"
+    },
+    "libc": {
+      "sha256": "d761a705aff2b32459755c29a18358be8f9fd1180ac3f9ac509795a538470d41",
+      "build_id": "cd1a6cee8299b78f365d716271b7c53c8e695ce1"
+    },
+    "fixture": {
+      "sha256": "8903e0e263a8a264b38fedf2006ada773afd29ad4ab67fbdae20094de84c9f65",
+      "build_id": "2fb417a390220714d0f1175ea95a02385fafaf96"
+    },
+    "fixture_client": {
+      "sha256": "8325676edceb81d09fbddde9b633c27c4d5d624753913c60317021b11f504bcf",
+      "build_id": "8a04dd18728723e590dee5578b938ad4c53a37f2"
+    },
+    "reference_client": {
+      "sha256": "beaaca3220f794e73e7482661aab339e2a65815e43813b3aa32d60ea02412de7",
+      "build_id": "ef21ecf23e2371b78b20013e76d6b7fc28101d0f"
+    },
+    "reference_copy": {
+      "sha256": "1f2737302cfa56646c0339ac0ea14386eada26e1539e97084ee624ca142f987a",
+      "build_id": null
+    },
+    "address_limit_control_arm": {
+      "sha256": "f1d1fdece207750bad1b1eb19e932c7d0e92236df1170eea33657a8c004e94a4",
+      "build_id": "eb775a6d4b106846e4ad158d1e9b0aa9071c5509"
+    },
+    "address_limit_control_native": {
+      "sha256": "c826e0010a565cafc85891024979655bc4c099d4a222a6660fad1e176e18497d",
+      "build_id": "914c2b83f4044493166429f21d8296eb6afe9cf4"
+    }
+  },
+  "patches": {
+    "0001-arm-shared-relro.patch": "afff899039b061c617bcf1177b36c8c4624f2c4e7fe84dac54ddf6b1bbb4e260",
+    "0002-arm-identity-reservation.patch": "1a20dddb7315350aa0b988e6e3ff3c2ca498e4f2c68072cda93c59a228908354"
+  }
+}
