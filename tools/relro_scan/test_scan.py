@@ -8,7 +8,7 @@ from unittest.mock import patch
 
 from tools.relro_scan.scan import (
     Segment, account, footprint_totals, main, page_shape, read_elf, relocation_counts,
-    relro_payload, section_composition,
+    relro_payload, section_composition, read_smaps,
 )
 
 
@@ -86,6 +86,17 @@ String dump of section '.different':
 
 
 class SnapshotTests(unittest.TestCase):
+    def test_shared_resident_fields(self):
+        fixture = Path(__file__).resolve().parents[2] / "temp"
+        fixture.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=fixture) as directory:
+            sample = Path(directory) / "sample.smaps"
+            sample.write_text("10000-13000 r--p 00000000 00:01 1 /test.image\n"
+                              "Shared_Clean: 4 kB\nShared_Dirty: 8 kB\n")
+            mapping, = read_smaps(sample)
+        self.assertEqual(mapping.fields["Shared_Clean"], 4)
+        self.assertEqual(mapping.fields["Shared_Dirty"], 8)
+
     def scan(self, tail, before=(), writable_perms="rw-p", expect_partial=None, relro_end=0x5000):
         data = [*before,
             ("10000-12000 r-xp 00000000 00:01 1 /lib/test.so", 8, 0, 0),

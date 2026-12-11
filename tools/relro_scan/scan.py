@@ -21,7 +21,7 @@ SYMBOL = re.compile(r"^\s*\d+:\s+([\da-fA-F]+)\s+(\d+|0[xX][\da-fA-F]+)\s+(\S+)\
 MAPPING = re.compile(
     r"^([\da-f]+)-([\da-f]+) (\S+) ([\da-f]+) (\S+) (\d+)\s*(.*)$"
 )
-FIELD = re.compile(r"^(Size|Rss|Pss|Private_Dirty|Anonymous|Swap|SwapPss):\s+(\d+) kB$")
+FIELD = re.compile(r"^(Size|Rss|Pss|Shared_Clean|Shared_Dirty|Private_Dirty|Anonymous|Swap|SwapPss):\s+(\d+) kB$")
 
 
 def floor(address):

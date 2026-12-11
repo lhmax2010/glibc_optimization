@@ -40,8 +40,11 @@ for phase in phases:
     assigned=process_domains(raw/(phase+'.smaps'))
     grouped=defaultdict(Counter)
     per_library=defaultdict(Counter)
+    first_mapper={}
+    multi_mapper=set()
     for file in sorted((raw/(phase+'-maps')).glob('*.smaps')):
         seen=set()
+        shared_resident_libraries=set()
         from_domains=set()
         for v in scan.read_smaps(file):
             path=Path(v.path)
@@ -59,16 +62,30 @@ for phase in phases:
             mapped_pages=(v.end-v.start)//4096
             grouped[domain]['page_mappings']+=mapped_pages
             grouped[domain]['pss_kib']+=v.fields.get('Pss',0)
-            grouped[domain]['resident_shared_kib']+=v.fields.get('Shared_Clean',0)+v.fields.get('Shared_Dirty',0)
+            shared_kib=v.fields['Shared_Clean']+v.fields['Shared_Dirty']
+            if shared_kib:
+                shared_resident_libraries.add(library)
+            grouped[domain]['resident_shared_kib']+=shared_kib
             per_library[library]['page_mappings']+=mapped_pages
-            per_library[library]['resident_shared_kib']+=v.fields.get('Shared_Clean',0)+v.fields.get('Shared_Dirty',0)
+            per_library[library]['resident_shared_kib']+=shared_kib
+            if not v.inode or v.offset%4096:
+                raise ValueError('invalid image-backed VMA identity')
+            for offset in range(v.offset,v.offset+mapped_pages*4096,4096):
+                page=(domain,library,v.device,v.inode,offset)
+                if first_mapper.setdefault(page,file.stem)!=file.stem:
+                    multi_mapper.add(page)
             seen.add(library)
             from_domains.add(domain)
         for library in seen:
             per_library[library]['image_processes']+=1
+        for library in shared_resident_libraries:
+            per_library[library]['resident_shared_processes']+=1
         for domain in from_domains:
             grouped[domain]['image_processes']+=1
     cache=raw/(phase+'.cache')
+    for domain,library,*_ in multi_mapper:
+        grouped[domain]['multi_process_offsets']+=1
+        per_library[library]['multi_process_offsets']+=1
     if cache.exists():
         for line in cache.read_text().splitlines():
             info=line.split(maxsplit=1)

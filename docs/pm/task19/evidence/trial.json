@@ -1,0 +1,169 @@
+{
+  "installed": true,
+  "trial_configured": true,
+  "stock_verified": true,
+  "backed_up": true,
+  "watchdog_exec_probed": true,
+  "watchdog_mount_probed": true,
+  "cleanup": true,
+  "final_package": "2.40-1.14",
+  "final_failed": 1,
+  "stock_application_probed": true,
+  "disabled_processes": 52,
+  "enabled_processes": 51,
+  "new_shells": 3,
+  "policy": {
+    "stock_active_rules": 926,
+    "experimental_grants": 12,
+    "cache_domains": 12,
+    "root_cache_domains": 1,
+    "disk_files": 3,
+    "added_rules": 12,
+    "removed_stock_rules": 0,
+    "exact_additions": true,
+    "boot_transaction_exact": true,
+    "successful_same_domain_probes": 3,
+    "denied_peer_probes": 7,
+    "policies_unmodified_on_disk": true,
+    "pre_enable_verified": true,
+    "enabled_verified": true,
+    "restored_active_rules": 926,
+    "active_rules_restored": true,
+    "disk_rules_restored": true,
+    "backup_digests_recorded": true
+  },
+  "ordinary_privileges": true,
+  "targeted_disconnect": true,
+  "session_seconds": 1088.02,
+  "restoration_manifest_match": true,
+  "runtime_files_and_directories_verified": 48,
+  "initially_absent_entries_verified": 17,
+  "experimental_rpm_sha256": "6bb0c8e4adbfd0e007eadb836487e83b7a5cc3977119f606f5f85bdca8ddac01",
+  "health": [
+    {
+      "phase": "stock",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [
+        "D01"
+      ],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "enabled-1",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "enabled-2",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "enabled-3",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "enabled-final",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "restored",
+      "known_failures": [
+        "D01"
+      ],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "restored",
+      "known_failures": [
+        "D01"
+      ],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    }
+  ],
+  "failure_sets": {
+    "stock": [],
+    "enabled-1": [],
+    "enabled-2": [],
+    "enabled-3": [],
+    "restored": [
+      "D01"
+    ],
+    "disabled": [
+      "D01"
+    ]
+  },
+  "sampling_offsets_seconds": {
+    "enabled-1": 0.0,
+    "enabled-2": 145.84,
+    "enabled-3": 290.876
+  },
+  "idle_bracket_seconds": 300.147,
+  "snapshots": [
+    "disabled",
+    "enabled-1",
+    "enabled-2",
+    "enabled-3",
+    "stock"
+  ],
+  "native_access_checks": {
+    "pre_enable": {
+      "same_domain": 3,
+      "denied_peers": 7
+    },
+    "enabled_boot": {
+      "same_domain": 3,
+      "denied_peers": 7
+    }
+  },
+  "stop": "The post-capture root loader check did not meet its expected result.",
+  "post_capture_root_controls": [
+    {
+      "command_completed": true,
+      "loader_summary_present": false
+    }
+  ]
+}

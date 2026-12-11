@@ -134,7 +134,6 @@ Description=Apply the confined shared RELRO trial rules
 DefaultDependencies=no
 After=local-fs.target systemd-tmpfiles-setup.service
 Before=basic.target
-ConditionPathExists=/etc/glibc-shared-relro.conf
 [Service]
 Type=oneshot
 RemainAfterExit=yes
@@ -170,6 +169,9 @@ WantedBy=multi-user.target
         assert self.policy_disk_manifest(b,out,'disabled')==(out/'disk-before.sha256').read_text().strip()
         b.shell(f'test ! -e {UNIT} && test ! -L {UNIT} && test ! -e {WANTS} && test ! -L {WANTS}')
         b.shell(f'install -m 644 {BASE}/policy.service {UNIT} && systemctl daemon-reload && systemctl enable {SERVICE}')
+        # Keep the loader off during the native isolation check.
+        b.shell(f'test ! -e /etc/glibc-shared-relro.conf && systemctl start {SERVICE}',60)
+        self.verify_policy(b,out,'pre-enable')
 
     def remove(self,b,out):
         script=HERE/'remove_policy.sh'
@@ -194,23 +196,29 @@ WantedBy=multi-user.target
         return b.shell(argv,45)
 
     def enabled(self,b,out):
-        b.transfer('pull',BASE+'/policy-before-addition',out/'smack-boot-before')
-        b.transfer('pull',BASE+'/policy-with-additions',out/'smack-boot-after')
-        boot_before=canonical((out/'smack-boot-before').read_text())
-        boot_after=canonical((out/'smack-boot-after').read_text())
+        self.verify_policy(b,out,'enabled')
+
+    def verify_policy(self,b,out,phase):
+        before=out/('smack-'+phase+'-before')
+        after=out/('smack-'+phase+'-after')
+        live=out/('smack-'+phase+'.raw')
+        b.transfer('pull',BASE+'/policy-before-addition',before)
+        b.transfer('pull',BASE+'/policy-with-additions',after)
+        boot_before=canonical(before.read_text())
+        boot_after=canonical(after.read_text())
         assert boot_after==boot_before|self.additions
-        b.shell('cat '+RULES,60,out/'smack-enabled.raw')
-        actual=canonical((out/'smack-enabled.raw').read_text())
+        b.shell('cat '+RULES,60,live)
+        actual=canonical(live.read_text())
         new=actual-self.baseline
         removed=self.baseline-actual
         replica_receipt(out,added_rules=len(new),removed_stock_rules=len(removed),
                         exact_additions=(not removed and new==self.additions),
-                        boot_before_sha256=digest(out/'smack-boot-before'),
-                        boot_after_sha256=digest(out/'smack-boot-after'),
+                        boot_before_sha256=digest(before),
+                        boot_after_sha256=digest(after),
                         boot_transaction_exact=True)
         if removed or new!=self.additions:
             raise RuntimeError('loaded rules differ from the authorized additions')
-        assert self.policy_disk_manifest(b,out,'enabled')==(out/'disk-before.sha256').read_text().strip()
+        assert self.policy_disk_manifest(b,out,phase)==(out/'disk-before.sha256').read_text().strip()
         positive,negative=0,0
         # A test file created by the confined process must inherit the object
         # label. A peer is checked with the same UID/GID to exercise Smack.
@@ -229,6 +237,7 @@ WantedBy=multi-user.target
             b.shell('rm -f '+q(probe))
         replica_receipt(out,successful_same_domain_probes=positive,denied_peer_probes=negative,
                         policies_unmodified_on_disk=True)
+        replica_receipt(out,**{phase.replace('-','_')+'_verified':True})
 
     def native_loader(self,b,out):
         """Exercise the actual installed loader twice after system sampling."""

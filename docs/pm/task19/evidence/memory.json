@@ -1,0 +1,878 @@
+[
+ {
+  "sequence": "disabled",
+  "attempted": 215,
+  "read": 212,
+  "system_pss_kib": 111425,
+  "totals": {
+   "RELRO_Private_Dirty": 15732,
+   "RELRO_Pss": 16670,
+   "processes": 2512
+  },
+  "coverage": {
+   "readable_nonempty_smaps": 49,
+   "matched_path_vmas": 9118,
+   "attributed_RELRO_vmas": 2449,
+   "attributed_RW_vmas": 2859,
+   "merged_bss_continuations": 180,
+   "empty_smaps": 163
+  },
+  "domains": {},
+  "selected": {
+   "B0001": {},
+   "B0004": {},
+   "B0005": {},
+   "B0054": {},
+   "B0056": {},
+   "B0076": {},
+   "B0083": {},
+   "B0090": {},
+   "B0101": {},
+   "B0117": {},
+   "B0134": {},
+   "B0135": {},
+   "B0203": {},
+   "B0204": {},
+   "B0206": {},
+   "B0208": {},
+   "B0216": {},
+   "B0219": {},
+   "B0230": {},
+   "B0231": {},
+   "B0253": {},
+   "B0275": {},
+   "B0295": {},
+   "B0300": {},
+   "B0326": {},
+   "B0344": {},
+   "B0351": {},
+   "B0398": {},
+   "B0407": {},
+   "B0432": {}
+  },
+  "cache_total_kib": 0,
+  "failed": 1
+ },
+ {
+  "sequence": "enabled-1",
+  "attempted": 192,
+  "read": 189,
+  "system_pss_kib": 106240,
+  "totals": {
+   "RELRO_Private_Dirty": 16260,
+   "RELRO_Pss": 17266,
+   "processes": 2688,
+   "image_mapped_pages": 447,
+   "image_shared_resident_kib": 104
+  },
+  "coverage": {
+   "readable_nonempty_smaps": 47,
+   "matched_path_vmas": 9777,
+   "attributed_RELRO_vmas": 2515,
+   "attributed_RW_vmas": 3060,
+   "merged_bss_continuations": 161,
+   "empty_smaps": 142
+  },
+  "domains": {
+   "A001": {
+    "page_mappings": 21,
+    "pss_kib": 60,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 152,
+    "uid": "U001",
+    "root": false
+   },
+   "A002": {
+    "page_mappings": 34,
+    "pss_kib": 76,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 220,
+    "uid": "U002",
+    "root": false
+   },
+   "A003": {
+    "page_mappings": 26,
+    "pss_kib": 104,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 152,
+    "uid": "U003",
+    "root": false
+   },
+   "A004": {
+    "page_mappings": 89,
+    "pss_kib": 356,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 424,
+    "uid": "U004",
+    "root": false
+   },
+   "A005": {
+    "page_mappings": 24,
+    "pss_kib": 96,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 140,
+    "uid": "U005",
+    "root": false
+   },
+   "A006": {
+    "page_mappings": 137,
+    "pss_kib": 496,
+    "resident_shared_kib": 104,
+    "image_processes": 2,
+    "multi_process_offsets": 13,
+    "cache_disk_kib": 576,
+    "uid": "U006",
+    "root": false
+   },
+   "A007": {
+    "page_mappings": 3,
+    "pss_kib": 12,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 20,
+    "uid": "U007",
+    "root": false
+   },
+   "A008": {
+    "page_mappings": 58,
+    "pss_kib": 92,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 392,
+    "uid": "U008",
+    "root": false
+   },
+   "A009": {
+    "page_mappings": 28,
+    "pss_kib": 112,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 164,
+    "uid": "U009",
+    "root": false
+   },
+   "A010": {
+    "page_mappings": 27,
+    "pss_kib": 92,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 156,
+    "uid": "U010",
+    "root": false
+   },
+   "A011": {
+    "cache_disk_kib": 0,
+    "uid": "U011",
+    "root": false
+   },
+   "A012": {
+    "cache_disk_kib": 0,
+    "uid": "U012",
+    "root": true
+   }
+  },
+  "selected": {
+   "B0001": {},
+   "B0004": {},
+   "B0005": {},
+   "B0054": {},
+   "B0056": {},
+   "B0076": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0083": {
+    "page_mappings": 27,
+    "resident_shared_kib": 24,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 3
+   },
+   "B0090": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0101": {
+    "page_mappings": 19,
+    "resident_shared_kib": 0,
+    "image_processes": 7
+   },
+   "B0117": {
+    "page_mappings": 19,
+    "resident_shared_kib": 8,
+    "image_processes": 11,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0134": {
+    "page_mappings": 22,
+    "resident_shared_kib": 0,
+    "image_processes": 1
+   },
+   "B0135": {
+    "page_mappings": 165,
+    "resident_shared_kib": 0,
+    "image_processes": 3
+   },
+   "B0203": {},
+   "B0204": {
+    "page_mappings": 18,
+    "resident_shared_kib": 16,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 2
+   },
+   "B0206": {
+    "page_mappings": 8,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0208": {},
+   "B0216": {
+    "page_mappings": 36,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0219": {
+    "page_mappings": 14,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0230": {
+    "page_mappings": 22,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0231": {
+    "page_mappings": 3,
+    "resident_shared_kib": 0,
+    "image_processes": 3
+   },
+   "B0253": {
+    "page_mappings": 10,
+    "resident_shared_kib": 0,
+    "image_processes": 10
+   },
+   "B0275": {
+    "page_mappings": 9,
+    "resident_shared_kib": 8,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0295": {
+    "page_mappings": 9,
+    "resident_shared_kib": 8,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0300": {},
+   "B0326": {},
+   "B0344": {
+    "page_mappings": 10,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0351": {
+    "page_mappings": 8,
+    "resident_shared_kib": 8,
+    "image_processes": 5,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0398": {
+    "page_mappings": 6,
+    "resident_shared_kib": 0,
+    "image_processes": 6
+   },
+   "B0407": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 1
+   },
+   "B0432": {
+    "page_mappings": 36,
+    "resident_shared_kib": 32,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 4
+   }
+  },
+  "cache_total_kib": 2396,
+  "failed": 0
+ },
+ {
+  "sequence": "enabled-2",
+  "attempted": 197,
+  "read": 195,
+  "system_pss_kib": 106740,
+  "totals": {
+   "RELRO_Private_Dirty": 16216,
+   "RELRO_Pss": 17222,
+   "processes": 2679,
+   "image_mapped_pages": 447,
+   "image_shared_resident_kib": 104
+  },
+  "coverage": {
+   "readable_nonempty_smaps": 47,
+   "matched_path_vmas": 9741,
+   "attributed_RELRO_vmas": 2506,
+   "attributed_RW_vmas": 3051,
+   "merged_bss_continuations": 161,
+   "empty_smaps": 148
+  },
+  "domains": {
+   "A001": {
+    "page_mappings": 21,
+    "pss_kib": 60,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 152,
+    "uid": "U001",
+    "root": false
+   },
+   "A002": {
+    "page_mappings": 34,
+    "pss_kib": 76,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 220,
+    "uid": "U002",
+    "root": false
+   },
+   "A003": {
+    "page_mappings": 26,
+    "pss_kib": 104,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 152,
+    "uid": "U003",
+    "root": false
+   },
+   "A004": {
+    "page_mappings": 89,
+    "pss_kib": 356,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 424,
+    "uid": "U004",
+    "root": false
+   },
+   "A005": {
+    "page_mappings": 24,
+    "pss_kib": 96,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 140,
+    "uid": "U005",
+    "root": false
+   },
+   "A006": {
+    "page_mappings": 137,
+    "pss_kib": 496,
+    "resident_shared_kib": 104,
+    "image_processes": 2,
+    "multi_process_offsets": 13,
+    "cache_disk_kib": 576,
+    "uid": "U006",
+    "root": false
+   },
+   "A007": {
+    "page_mappings": 3,
+    "pss_kib": 12,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 20,
+    "uid": "U007",
+    "root": false
+   },
+   "A008": {
+    "page_mappings": 58,
+    "pss_kib": 92,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 392,
+    "uid": "U008",
+    "root": false
+   },
+   "A009": {
+    "page_mappings": 28,
+    "pss_kib": 112,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 164,
+    "uid": "U009",
+    "root": false
+   },
+   "A010": {
+    "page_mappings": 27,
+    "pss_kib": 92,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 156,
+    "uid": "U010",
+    "root": false
+   },
+   "A011": {
+    "cache_disk_kib": 0,
+    "uid": "U011",
+    "root": false
+   },
+   "A012": {
+    "cache_disk_kib": 0,
+    "uid": "U012",
+    "root": true
+   }
+  },
+  "selected": {
+   "B0001": {},
+   "B0004": {},
+   "B0005": {},
+   "B0054": {},
+   "B0056": {},
+   "B0076": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0083": {
+    "page_mappings": 27,
+    "resident_shared_kib": 24,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 3
+   },
+   "B0090": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0101": {
+    "page_mappings": 19,
+    "resident_shared_kib": 0,
+    "image_processes": 7
+   },
+   "B0117": {
+    "page_mappings": 19,
+    "resident_shared_kib": 8,
+    "image_processes": 11,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0134": {
+    "page_mappings": 22,
+    "resident_shared_kib": 0,
+    "image_processes": 1
+   },
+   "B0135": {
+    "page_mappings": 165,
+    "resident_shared_kib": 0,
+    "image_processes": 3
+   },
+   "B0203": {},
+   "B0204": {
+    "page_mappings": 18,
+    "resident_shared_kib": 16,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 2
+   },
+   "B0206": {
+    "page_mappings": 8,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0208": {},
+   "B0216": {
+    "page_mappings": 36,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0219": {
+    "page_mappings": 14,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0230": {
+    "page_mappings": 22,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0231": {
+    "page_mappings": 3,
+    "resident_shared_kib": 0,
+    "image_processes": 3
+   },
+   "B0253": {
+    "page_mappings": 10,
+    "resident_shared_kib": 0,
+    "image_processes": 10
+   },
+   "B0275": {
+    "page_mappings": 9,
+    "resident_shared_kib": 8,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0295": {
+    "page_mappings": 9,
+    "resident_shared_kib": 8,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0300": {},
+   "B0326": {},
+   "B0344": {
+    "page_mappings": 10,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0351": {
+    "page_mappings": 8,
+    "resident_shared_kib": 8,
+    "image_processes": 5,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0398": {
+    "page_mappings": 6,
+    "resident_shared_kib": 0,
+    "image_processes": 6
+   },
+   "B0407": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 1
+   },
+   "B0432": {
+    "page_mappings": 36,
+    "resident_shared_kib": 32,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 4
+   }
+  },
+  "cache_total_kib": 2396,
+  "failed": 0
+ },
+ {
+  "sequence": "enabled-3",
+  "attempted": 196,
+  "read": 194,
+  "system_pss_kib": 106936,
+  "totals": {
+   "RELRO_Private_Dirty": 16260,
+   "RELRO_Pss": 17266,
+   "processes": 2688,
+   "image_mapped_pages": 447,
+   "image_shared_resident_kib": 104
+  },
+  "coverage": {
+   "readable_nonempty_smaps": 47,
+   "matched_path_vmas": 9777,
+   "attributed_RELRO_vmas": 2515,
+   "attributed_RW_vmas": 3060,
+   "merged_bss_continuations": 161,
+   "empty_smaps": 147
+  },
+  "domains": {
+   "A001": {
+    "page_mappings": 21,
+    "pss_kib": 60,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 152,
+    "uid": "U001",
+    "root": false
+   },
+   "A002": {
+    "page_mappings": 34,
+    "pss_kib": 76,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 220,
+    "uid": "U002",
+    "root": false
+   },
+   "A003": {
+    "page_mappings": 26,
+    "pss_kib": 104,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 152,
+    "uid": "U003",
+    "root": false
+   },
+   "A004": {
+    "page_mappings": 89,
+    "pss_kib": 356,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 424,
+    "uid": "U004",
+    "root": false
+   },
+   "A005": {
+    "page_mappings": 24,
+    "pss_kib": 96,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 140,
+    "uid": "U005",
+    "root": false
+   },
+   "A006": {
+    "page_mappings": 137,
+    "pss_kib": 496,
+    "resident_shared_kib": 104,
+    "image_processes": 2,
+    "multi_process_offsets": 13,
+    "cache_disk_kib": 576,
+    "uid": "U006",
+    "root": false
+   },
+   "A007": {
+    "page_mappings": 3,
+    "pss_kib": 12,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 20,
+    "uid": "U007",
+    "root": false
+   },
+   "A008": {
+    "page_mappings": 58,
+    "pss_kib": 92,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 392,
+    "uid": "U008",
+    "root": false
+   },
+   "A009": {
+    "page_mappings": 28,
+    "pss_kib": 112,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 164,
+    "uid": "U009",
+    "root": false
+   },
+   "A010": {
+    "page_mappings": 27,
+    "pss_kib": 92,
+    "resident_shared_kib": 0,
+    "image_processes": 1,
+    "cache_disk_kib": 156,
+    "uid": "U010",
+    "root": false
+   },
+   "A011": {
+    "cache_disk_kib": 0,
+    "uid": "U011",
+    "root": false
+   },
+   "A012": {
+    "cache_disk_kib": 0,
+    "uid": "U012",
+    "root": true
+   }
+  },
+  "selected": {
+   "B0001": {},
+   "B0004": {},
+   "B0005": {},
+   "B0054": {},
+   "B0056": {},
+   "B0076": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0083": {
+    "page_mappings": 27,
+    "resident_shared_kib": 24,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 3
+   },
+   "B0090": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0101": {
+    "page_mappings": 19,
+    "resident_shared_kib": 0,
+    "image_processes": 7
+   },
+   "B0117": {
+    "page_mappings": 19,
+    "resident_shared_kib": 8,
+    "image_processes": 11,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0134": {
+    "page_mappings": 22,
+    "resident_shared_kib": 0,
+    "image_processes": 1
+   },
+   "B0135": {
+    "page_mappings": 165,
+    "resident_shared_kib": 0,
+    "image_processes": 3
+   },
+   "B0203": {},
+   "B0204": {
+    "page_mappings": 18,
+    "resident_shared_kib": 16,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 2
+   },
+   "B0206": {
+    "page_mappings": 8,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0208": {},
+   "B0216": {
+    "page_mappings": 36,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0219": {
+    "page_mappings": 14,
+    "resident_shared_kib": 0,
+    "image_processes": 8
+   },
+   "B0230": {
+    "page_mappings": 22,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0231": {
+    "page_mappings": 3,
+    "resident_shared_kib": 0,
+    "image_processes": 3
+   },
+   "B0253": {
+    "page_mappings": 10,
+    "resident_shared_kib": 0,
+    "image_processes": 10
+   },
+   "B0275": {
+    "page_mappings": 9,
+    "resident_shared_kib": 8,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0295": {
+    "page_mappings": 9,
+    "resident_shared_kib": 8,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0300": {},
+   "B0326": {},
+   "B0344": {
+    "page_mappings": 10,
+    "resident_shared_kib": 0,
+    "image_processes": 2
+   },
+   "B0351": {
+    "page_mappings": 8,
+    "resident_shared_kib": 8,
+    "image_processes": 5,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 1
+   },
+   "B0398": {
+    "page_mappings": 6,
+    "resident_shared_kib": 0,
+    "image_processes": 6
+   },
+   "B0407": {
+    "page_mappings": 2,
+    "resident_shared_kib": 0,
+    "image_processes": 1
+   },
+   "B0432": {
+    "page_mappings": 36,
+    "resident_shared_kib": 32,
+    "image_processes": 9,
+    "resident_shared_processes": 2,
+    "multi_process_offsets": 4
+   }
+  },
+  "cache_total_kib": 2396,
+  "failed": 0
+ },
+ {
+  "sequence": "stock",
+  "attempted": 196,
+  "read": 194,
+  "system_pss_kib": 109356,
+  "totals": {
+   "RELRO_Private_Dirty": 16596,
+   "RELRO_Pss": 17546,
+   "processes": 2688
+  },
+  "coverage": {
+   "readable_nonempty_smaps": 47,
+   "matched_path_vmas": 9890,
+   "attributed_RELRO_vmas": 2628,
+   "attributed_RW_vmas": 2994,
+   "merged_bss_continuations": 180,
+   "empty_smaps": 147
+  },
+  "domains": {},
+  "selected": {
+   "B0001": {},
+   "B0004": {},
+   "B0005": {},
+   "B0054": {},
+   "B0056": {},
+   "B0076": {},
+   "B0083": {},
+   "B0090": {},
+   "B0101": {},
+   "B0117": {},
+   "B0134": {},
+   "B0135": {},
+   "B0203": {},
+   "B0204": {},
+   "B0206": {},
+   "B0208": {},
+   "B0216": {},
+   "B0219": {},
+   "B0230": {},
+   "B0231": {},
+   "B0253": {},
+   "B0275": {},
+   "B0295": {},
+   "B0300": {},
+   "B0326": {},
+   "B0344": {},
+   "B0351": {},
+   "B0398": {},
+   "B0407": {},
+   "B0432": {}
+  },
+  "cache_total_kib": null,
+  "failed": null
+ }
+]
