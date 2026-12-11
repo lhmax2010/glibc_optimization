@@ -1,0 +1,14 @@
+{
+  "identity_verified": false,
+  "outcome": "hardware registration mismatch",
+  "device_shell_operations": [
+    "read device-tree identifier"
+  ],
+  "root_requested": false,
+  "reboots": 0,
+  "packages_installed": 0,
+  "device_files_changed": 0,
+  "targeted_disconnect_verified": true,
+  "elapsed_seconds": 2.44,
+  "fresh_smaps_captures": 0
+}

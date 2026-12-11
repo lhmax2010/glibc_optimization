@@ -49,3 +49,18 @@ Task 13's idle system Pss ranged from 169,365 to 169,808 KiB. Both control readi
 ## Final state
 
 The stock RPM was reinstalled, its files restored and the board rebooted. The post-reboot SHA-256 manifest matched the pre-install manifest byte for byte. The 17 initially absent entries were still absent. The basic system target and wired network service were active. D01 was the sole failed unit, as on the initial stock image. The stock root was verified read-only, temporary trial and backup directories, watchdog units, timer link, selection file and cache were absent, and the approved network pin remained. Ordinary privileges and targeted disconnect were verified. The watchdog's dispatch and mount preparation were tested on stock. The host initiated both rollbacks over the verified device connection. No boot was deliberately left unconfirmed to trigger the timer. [Restoration checks](evidence/restoration.json) · [Device sessions](evidence/sessions.json) · [Final snapshot procedure](evidence/restored_snapshot.py)
+
+## Repeat with revised stop rule
+
+The repeat stopped at device identification, before the first stock reboot. The endpoint responded, but its device-tree hardware identifier differed from the private Task 13 registration and the identifier verified at the Task 15 installation. The host closed the targeted connection and verified disconnection. The sole device-shell operation read the identifier. The session made no privilege change, wrote no files, installed no package and requested no reboot. A fresh confirmation of the dedicated board's identity and endpoint is needed before installation. [Identity check and disconnect procedure](evidence/transport.py) · [Repeat receipt](../task16/evidence/session.json)
+
+The revised rule calls for two stock reboots. Their failed-unit sets, together with the historical D01 observation, would define known stock failures. Critical service failures or newly failed units would trigger journal capture and stock restoration. The identity check preceded those controls, so this session produced no new failure sets or service-health observations. [Stock control procedure](../task16/evidence/stock.py) · [Historical stock restoration](evidence/restoration.json)
+
+| Requested repeat state | Observations collected | Interpretation |
+| --- | ---: | --- |
+| New stock controls | 0 of 2 reboots | No new stock domain or service census |
+| Installed, sharing disabled | 0 of 1 snapshots | No repeat control for Pss or RELRO |
+| Installed, sharing enabled | 0 of 3 snapshots | Shared pages, consumers, cache occupancy and domain breakdown unavailable |
+| Restored after repeat | No installation | Last verified stock manifest is from Task 15 |
+
+Task 15's earlier disabled and restored observations remain in the preceding table. A comparison of actual repeat savings with design 1 requires a measured enabled state and a matching control. The historical UID data support a ceiling estimate only. [Domain coverage](../task16/domain_coverage.md)
