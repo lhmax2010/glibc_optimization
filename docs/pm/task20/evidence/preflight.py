@@ -1,5 +1,6 @@
 """Read the product identity and service baseline through an existing SDB server."""
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -51,18 +52,26 @@ def run(args):
 
     try:
         rc, message = command(['connect', args.endpoint])
-        if rc or not re.search(r'\bconnected to\b', message, re.I):
+        connected = any(line.strip() in ('connected to ' + args.endpoint,
+                                               args.endpoint + ' is already connected')
+                        for line in message.splitlines())
+        if rc or not connected:
             receipt['stop'] = 'targeted_connection_unavailable'
             return
         receipt['connected'] = True
         current = shell("grep '^BUILD_ID=' /etc/os-release")
         if not current.startswith('BUILD_ID=') or len(current.splitlines()) != 1:
             raise RuntimeError('invalid device build identifier')
+        (base / 'build-id').write_text(build_value(current) + '\n')
+        receipt['build_id_sha256'] = hashlib.sha256(build_value(current).encode()).hexdigest()
         receipt['build_matches'] = build_value(current) == build_value(build)
         output = shell('sha256sum ' + shlex.join(sorted(set(paths.values()))))
         actual = {name: digest for digest, name in (line.split(maxsplit=1) for line in output.splitlines())}
         receipt['file_matches'] = {alias: actual.get(path) == expected[alias] for alias, path in paths.items()}
-        if not receipt['build_matches'] or not all(receipt['file_matches'].values()):
+        accepted = all(receipt['file_matches'][name] for name in ('loader', 'libc'))
+        if not args.core_only:
+            accepted = accepted and receipt['build_matches'] and all(receipt['file_matches'].values())
+        if not accepted:
             receipt['stop'] = 'image_identity_mismatch'
             return
         for name, script in {
@@ -71,6 +80,7 @@ def run(args):
                 'mounts': 'cat /proc/self/mountinfo',
                 'credentials': 'id -u',
                 'config-path': "for d in /etc/systemd/system /var/lib; do readlink -f \"$d\"; done",
+                'path-access': 'for d in /etc/systemd/system /var/lib; do test -w "$d" && echo writable || echo unwritable; done',
                 'boot': 'cat /proc/sys/kernel/random/boot_id'}.items():
             (base / name).write_text(shell(script)+'\n')
         receipt['service_baseline_collected'] = True
@@ -88,6 +98,7 @@ def run(args):
 
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--core-only', action='store_true', help='Use loader and libc digests as the identity gate')
     p.add_argument('endpoint')
     p.add_argument('reference', type=Path)
     p.add_argument('identity', type=Path)

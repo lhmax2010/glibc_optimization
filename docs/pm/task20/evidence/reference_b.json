@@ -1,0 +1,37 @@
+{
+  "alias": "TV-B",
+  "build_identifier_sha256": "a7148831e403fb6d5085b6e61691ff35303b1cf62e3cdbb48a62269971b27bf0",
+  "identifier_encoding": "UTF-8, value without quotes or trailing newline",
+  "build_matches_archive": false,
+  "sha256_matches_archive": {
+    "loader": true,
+    "libc": true,
+    "L1253": true,
+    "L1252": true,
+    "L185": true,
+    "L2951": true,
+    "L2118": true,
+    "L1633": true,
+    "L2504": true,
+    "L1629": true,
+    "L1530": true,
+    "L973": true,
+    "L1408": true,
+    "L983": true,
+    "L1054": true,
+    "L2113": true,
+    "L1489": true,
+    "L2420": true,
+    "L01": true,
+    "L02": true,
+    "L2112": true,
+    "L1271": true
+  },
+  "distinct_files": 20,
+  "identity_gate": [
+    "loader",
+    "libc"
+  ],
+  "disposition": "PM accepted this build for the allocator comparison",
+  "matches_initial_task20_build": true
+}

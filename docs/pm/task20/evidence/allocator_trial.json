@@ -1,0 +1,103 @@
+{
+  "stock_sample_boot_requested": true,
+  "config_attempted": false,
+  "config_applied": false,
+  "config_restored": false,
+  "scratch_created": false,
+  "health": {
+    "original-before-reboot": {
+      "critical_checked": 8,
+      "critical_running": 8,
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ]
+    }
+  },
+  "samples": {},
+  "disconnected": true,
+  "session_seconds": 85.2,
+  "service_aliases": [
+    "S01",
+    "S02",
+    "S03"
+  ],
+  "service_roles": [
+    "media",
+    "audio",
+    "resource management"
+  ],
+  "measurement_scope": "system Pss and selected service main processes",
+  "baseline_failed_units": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05"
+  ],
+  "preceding_read_only_session_seconds": 3.3,
+  "preceding_service_query_session_seconds": 32.2,
+  "stop": "boot_id_unchanged",
+  "prior_query": "A redundant property query timed out before any reboot or configuration change. The session disconnected. On resumption, the service check used the non-paging unit inventory.",
+  "stock_reboot": {
+    "pre_request_boot_id_read": true,
+    "sdb_client_exit_code": 0,
+    "response_bytes": 0,
+    "target_reconnected": true,
+    "seconds_from_request_to_second_boot_id_read": 80.2,
+    "boot_id_changed": false
+  },
+  "critical_baseline": [
+    {
+      "alias": "C01",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": null
+    },
+    {
+      "alias": "C02",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": null
+    },
+    {
+      "alias": "C03",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": null
+    },
+    {
+      "alias": "C04",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": "S01"
+    },
+    {
+      "alias": "C05",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": null
+    },
+    {
+      "alias": "C06",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": "S02"
+    },
+    {
+      "alias": "C07",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": "S03"
+    },
+    {
+      "alias": "C08",
+      "active_state": "active",
+      "sub_state": "running",
+      "selected_service": null
+    }
+  ]
+}

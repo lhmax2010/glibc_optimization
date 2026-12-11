@@ -1,6 +1,8 @@
 # Product TV allocator A/B trial
 
-The trial stopped at image identification. TV-A reported a different OS build identifier from both the archived identity and Task 9 C0. All 22 SHA-256 comparisons matched, including the loader, libc and the 20 libraries selected in Task 4. There are 20 distinct files because the loader and libc also occur in the ranked set. The protocol requires both the build and the binary checks to pass. [Current receipt](evidence/identity.json) · [Task 9 comparison](../task9/product_checks.md)
+## Initial run under the original identity rule
+
+The initial run stopped at image identification. TV-A reported a different OS build identifier from both the archived identity and Task 9 C0. All 22 SHA-256 comparisons matched, including the loader, libc and the 20 libraries selected in Task 4. There are 20 distinct files because the loader and libc also occur in the ranked set. The protocol requires both the build and the binary checks to pass. [Current receipt](evidence/identity.json) · [Task 9 comparison](../task9/product_checks.md)
 
 | Preflight check | Result |
 | --- | --- |
@@ -11,7 +13,7 @@ The trial stopped at image identification. TV-A reported a different OS build id
 
 The only device-shell operations read the build identifier and computed file hashes. The session ended before service inventory, the first reboot or any configuration change. No trial drop-ins or temporary files were created. The original configuration remained in place. The targeted disconnect succeeded and the device was absent from the host transport list afterward. [Read-only preflight](evidence/preflight.py) · [Session outcome](evidence/identity.json)
 
-## Measurement coverage and decision
+### Initial measurement coverage
 
 | Planned state | Idle samples | OTT samples |
 | --- | ---: | ---: |
@@ -21,4 +23,27 @@ The only device-shell operations read the build identifier and computed file has
 
 System Pss, selected-service Pss and Private_Dirty, CPU time and fault rates are unavailable in all six cells. Neither the effect of disabling eager release nor restoration drift can be estimated. The stop occurred before critical-service checks or verification of process tunables. [Trial protocol](../task19/tv_allocator_ab_plan.md)
 
-Retain the existing product default pending a matched-image comparison. A recommendation to disable eager release for long-lived services or to trim at lifecycle events requires workload measurements. The first prerequisite for a repeat is a TV image that matches the approved reference, or an explicitly approved new reference for the observed build.
+## Repeat on the accepted reference build
+
+The PM accepted TV-B as the reference for the allocator comparison. TV-B is the same build observed during the initial Task 20 run. Its build identifier differs from the Task 4 / Task 9 reference. The loader, libc and all 20 ranked library digests match the archive. The revised gate requires the loader and libc digests to match. The private record contains the exact build string. The public receipt records its alias and SHA-256 fingerprint. [Accepted reference](evidence/reference_b.json) · [Identity check](evidence/preflight.py)
+
+The original service inventory contained five failed units, F01–F05. All eight designated critical services were active and running before the stock reboot request. Three were selected for the allocator comparison: S01 (media), S02 (audio) and S03 (resource management). A redundant service-property query had previously timed out and the session disconnected. On resumption the eight states were confirmed from the unit inventory. [Baseline and service aliases](evidence/allocator_trial.json)
+
+### Stock reboot and stopping point
+
+The TV received the stock reboot request. The SDB client returned zero and produced no output. After reconnecting to the target, the driver reread the kernel boot ID 80.2 seconds after the request and found it identical to the pre-request value. The stock reboot check therefore failed. The driver stopped and disconnected before changing configuration or starting the idle timer. The cause of the unchanged boot ID was not established. [Reboot check and disconnect](evidence/allocator_trial.json)
+
+| State | Scene | Captures | System Pss, KiB | Selected Pss, KiB | Selected Private_Dirty, KiB | Busy ticks | Busy ticks/s | Faults/s | Major faults/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| stock | idle | 0 | — | — | — | — | — | — | — |
+| stock | OTT | 0 | — | — | — | — | — | — | — |
+| off | idle | 0 | — | — | — | — | — | — | — |
+| off | OTT | 0 | — | — | — | — | — | — | — |
+| restored | idle | 0 | — | — | — | — | — | — | — |
+| restored | OTT | 0 | — | — | — | — | — | — | — |
+
+Dashes indicate missing observations. No OTT readiness prompt was issued, no service inherited an experimental setting, and no drop-in or temporary file was created on the TV. Its original configuration was retained. An independent post-restoration drift measurement requires a completed stock and restored sample series.
+
+### Product decision
+
+Keep the current allocator default. This repeat provides no estimate of the memory cost, CPU benefit or page-fault effect of disabling eager release. A confirmed transition to a fresh stock boot is the first outstanding requirement. The comparison of long-running services requires matched idle and OTT series and verified tunable inheritance. Lifecycle-triggered trim would require a separate measurement. [Sampling and restoration procedure](../task19/tv_allocator_ab_plan.md)
