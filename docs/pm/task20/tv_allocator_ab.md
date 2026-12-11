@@ -193,3 +193,42 @@ Retain the existing product allocator policy. The host encode supplies a repeata
 System MemAvailable and Pss, per-service Pss and Private_Dirty, playback CPU time and fault rates are unavailable for every state in this series. There is no measured disabled-minus-stock effect or restored-state drift. Retain the current product default pending a scored comparison. The host collector now splits the memory sweep into 11 requests, each at most 448 bytes including the status wrapper. These requests passed host shell syntax checks. Their timing and completeness still need verification on the TV. [Collector and sampling evidence](evidence/scripted_playback_overnight.json)
 
 **TV released at 2026-12-11 07:02:21 PST (UTC−08:00, host local time).** Before the recovery reboot, all seven candidate trial drop-ins were absent. The boot ID changed, resident services passed the health check, and the two failed services at that check, F02 and F05, were already in the entry set. The test clip was removed and its absence verified. The final shell reported UID 5001 and the targeted disconnect was confirmed. The session lasted 675.6 seconds from the first connection attempt. [Recovery and release receipt](evidence/scripted_playback_overnight.json)
+
+## Fresh-boot playback with the validated collector
+
+The dedicated-board collector passed five sweeps before the TV session. The TV verified the existing H.264 clip after a fresh stock boot and completed the idle sweep. The sole playback attempt ended before scoring. [Board validation](collector_validation.md) · [TV run receipt](evidence/validated_playback_trial.json)
+
+| Sequence | Configuration | New boot verified | Captured offsets (s) | STREAMON → sink EOS (s) | Scored |
+| --- | --- | --- | --- | --- | --- |
+| 1 | stock | Yes | idle | — | No |
+
+The idle target was 480 seconds of uptime. Playback targets were 60, 300 and 600 seconds after hardware decoder start. Scoring required a decoder start and a video sink EOS after 630.3 ± 2 seconds. The protocol tracks APP separately. No APP measurement was available in this run. [TV run receipt](evidence/validated_playback_trial.json)
+
+### Available measurements
+
+The table retains completed snapshots from unscored runs. These values cannot establish an allocator effect. [TV run receipt](evidence/validated_playback_trial.json)
+
+| Run | Configuration | Offset | MemAvailable (KiB) | System Pss (KiB) | With Pss / attempted |
+| --- | --- | --- | --- | --- | --- |
+| 1 | stock | idle | 1,109,660 | 426,327 | 110/325 |
+
+| Run | Offset | Role | Pss (KiB) | Private_Dirty (KiB) |
+| --- | --- | --- | --- | --- |
+| 1 | idle | S02 | 2669 | 644 |
+| 1 | idle | S03 | 1047 | 568 |
+| 1 | idle | S04 | 865 | 472 |
+| 1 | idle | S05 | 5507 | 2424 |
+| 1 | idle | S06 | 2004 | 1552 |
+| 1 | idle | S07 | 804 | 520 |
+
+### Launch and recovery
+
+The launcher printed its documented success message. Its positive result had low byte 178, which also appeared as the remote shell exit status. The host controller misclassified that status as a launch failure and requested normal termination before collecting decoder events. APP disappeared, but S01 remained present in all 10 follow-up checks, including the last check 15.97 seconds after the termination request. Clean teardown could not be confirmed, so the trial ended with a verified stock reboot. The host-side launch check now reads the success result and exit status separately. This change was checked on the host only. [TV run receipt](evidence/validated_playback_trial.json)
+
+The stock idle sweep completed all 11 requests. S01 and APP were absent at idle. No +60, +300 or +600 second samples were collected on this boot. The disabled and restored playback runs never started. The recovery boot verified the configuration and has no workload measurements. [TV run receipt](evidence/validated_playback_trial.json)
+
+The primary stock and disabled pairs are incomplete. The effect of disabling eager release on memory, CPU time and faults, and drift after restoring stock, cannot be quantified from this series. [TV run receipt](evidence/validated_playback_trial.json)
+
+Retain the current product default. A change across services requires repeatable playback evidence and separate measurements of longer-running workloads. [TV run receipt](evidence/validated_playback_trial.json)
+
+**TV released at 2026-12-11 07:34:58 PST (UTC−08:00, host local time).** Cleanup started at 07:33:39 PST. All seven trial drop-ins were absent before the recovery reboot. The TV passed its resident-service check, the test video was removed and verified absent, the shell returned to UID 5001, and the targeted disconnect was verified. [TV run receipt](evidence/validated_playback_trial.json)

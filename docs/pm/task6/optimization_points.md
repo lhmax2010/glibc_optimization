@@ -59,3 +59,5 @@ With S01 treated as demand-started, the original boot passed the idle health che
 The scripted 1080p comparison prepared a verified 630-second clip. The initial SDB connection failed before any playback run or service configuration change. There is no product memory, CPU or page-fault result for this workload. [Scripted playback trial](../task20/tv_allocator_ab.md#scripted-1080p-playback-and-whole-tv-reboots)
 
 The overnight TV allocator trial verified the clip digest on a fresh stock boot. SDB rejected the first idle sampling request and its retry before playback or a configuration change. The trial contributes no memory, CPU or page-fault estimate to the optimization comparisons. The stock configuration was verified and the TV released. [Overnight trial and release](../task20/tv_allocator_ab.md#overnight-playback-trial-with-the-corrected-connection-procedure)
+
+The validated collector completed five board sweeps. The subsequent whole-TV playback series yielded 0 scored runs. The allocator trade-off remains unquantified. [Playback measurements and release](../task20/tv_allocator_ab.md#fresh-boot-playback-with-the-validated-collector)

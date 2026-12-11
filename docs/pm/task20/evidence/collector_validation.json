@@ -1,0 +1,458 @@
+{
+  "serial_matched_private_registration": true,
+  "runs": [
+    {
+      "start_offset_s": 0.0,
+      "elapsed_s": 3.649,
+      "requests": [
+        {
+          "shell_arg_bytes": 202,
+          "response_bytes": 132,
+          "end_marker": true,
+          "framed_bytes": 208
+        },
+        {
+          "shell_arg_bytes": 394,
+          "response_bytes": 279,
+          "end_marker": true,
+          "framed_bytes": 400
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 391,
+          "response_bytes": 278,
+          "end_marker": true,
+          "framed_bytes": 397
+        },
+        {
+          "shell_arg_bytes": 382,
+          "response_bytes": 280,
+          "end_marker": true,
+          "framed_bytes": 388
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 275,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 274,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 381,
+          "response_bytes": 266,
+          "end_marker": true,
+          "framed_bytes": 387
+        },
+        {
+          "shell_arg_bytes": 435,
+          "response_bytes": 20,
+          "end_marker": true,
+          "framed_bytes": 441
+        },
+        {
+          "shell_arg_bytes": 78,
+          "response_bytes": 23,
+          "end_marker": true,
+          "framed_bytes": 84
+        }
+      ],
+      "coverage": [
+        198,
+        49,
+        49
+      ]
+    },
+    {
+      "start_offset_s": 60.0,
+      "elapsed_s": 3.783,
+      "requests": [
+        {
+          "shell_arg_bytes": 202,
+          "response_bytes": 132,
+          "end_marker": true,
+          "framed_bytes": 208
+        },
+        {
+          "shell_arg_bytes": 394,
+          "response_bytes": 279,
+          "end_marker": true,
+          "framed_bytes": 400
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 391,
+          "response_bytes": 278,
+          "end_marker": true,
+          "framed_bytes": 397
+        },
+        {
+          "shell_arg_bytes": 382,
+          "response_bytes": 281,
+          "end_marker": true,
+          "framed_bytes": 388
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 275,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 274,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 381,
+          "response_bytes": 266,
+          "end_marker": true,
+          "framed_bytes": 387
+        },
+        {
+          "shell_arg_bytes": 435,
+          "response_bytes": 20,
+          "end_marker": true,
+          "framed_bytes": 441
+        },
+        {
+          "shell_arg_bytes": 78,
+          "response_bytes": 23,
+          "end_marker": true,
+          "framed_bytes": 84
+        }
+      ],
+      "coverage": [
+        198,
+        50,
+        50
+      ]
+    },
+    {
+      "start_offset_s": 120.0,
+      "elapsed_s": 3.675,
+      "requests": [
+        {
+          "shell_arg_bytes": 202,
+          "response_bytes": 132,
+          "end_marker": true,
+          "framed_bytes": 208
+        },
+        {
+          "shell_arg_bytes": 394,
+          "response_bytes": 279,
+          "end_marker": true,
+          "framed_bytes": 400
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 391,
+          "response_bytes": 278,
+          "end_marker": true,
+          "framed_bytes": 397
+        },
+        {
+          "shell_arg_bytes": 382,
+          "response_bytes": 281,
+          "end_marker": true,
+          "framed_bytes": 388
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 275,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 274,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 381,
+          "response_bytes": 266,
+          "end_marker": true,
+          "framed_bytes": 387
+        },
+        {
+          "shell_arg_bytes": 435,
+          "response_bytes": 20,
+          "end_marker": true,
+          "framed_bytes": 441
+        },
+        {
+          "shell_arg_bytes": 78,
+          "response_bytes": 23,
+          "end_marker": true,
+          "framed_bytes": 84
+        }
+      ],
+      "coverage": [
+        200,
+        48,
+        48
+      ]
+    },
+    {
+      "start_offset_s": 180.0,
+      "elapsed_s": 3.896,
+      "requests": [
+        {
+          "shell_arg_bytes": 202,
+          "response_bytes": 132,
+          "end_marker": true,
+          "framed_bytes": 208
+        },
+        {
+          "shell_arg_bytes": 394,
+          "response_bytes": 279,
+          "end_marker": true,
+          "framed_bytes": 400
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 391,
+          "response_bytes": 278,
+          "end_marker": true,
+          "framed_bytes": 397
+        },
+        {
+          "shell_arg_bytes": 382,
+          "response_bytes": 281,
+          "end_marker": true,
+          "framed_bytes": 388
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 275,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 274,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 381,
+          "response_bytes": 266,
+          "end_marker": true,
+          "framed_bytes": 387
+        },
+        {
+          "shell_arg_bytes": 435,
+          "response_bytes": 20,
+          "end_marker": true,
+          "framed_bytes": 441
+        },
+        {
+          "shell_arg_bytes": 78,
+          "response_bytes": 23,
+          "end_marker": true,
+          "framed_bytes": 84
+        }
+      ],
+      "coverage": [
+        201,
+        50,
+        50
+      ]
+    },
+    {
+      "start_offset_s": 240.0,
+      "elapsed_s": 3.594,
+      "requests": [
+        {
+          "shell_arg_bytes": 202,
+          "response_bytes": 132,
+          "end_marker": true,
+          "framed_bytes": 208
+        },
+        {
+          "shell_arg_bytes": 394,
+          "response_bytes": 279,
+          "end_marker": true,
+          "framed_bytes": 400
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 391,
+          "response_bytes": 278,
+          "end_marker": true,
+          "framed_bytes": 397
+        },
+        {
+          "shell_arg_bytes": 382,
+          "response_bytes": 281,
+          "end_marker": true,
+          "framed_bytes": 388
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 275,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 386,
+          "response_bytes": 272,
+          "end_marker": true,
+          "framed_bytes": 392
+        },
+        {
+          "shell_arg_bytes": 389,
+          "response_bytes": 274,
+          "end_marker": true,
+          "framed_bytes": 395
+        },
+        {
+          "shell_arg_bytes": 381,
+          "response_bytes": 266,
+          "end_marker": true,
+          "framed_bytes": 387
+        },
+        {
+          "shell_arg_bytes": 435,
+          "response_bytes": 20,
+          "end_marker": true,
+          "framed_bytes": 441
+        },
+        {
+          "shell_arg_bytes": 78,
+          "response_bytes": 23,
+          "end_marker": true,
+          "framed_bytes": 84
+        }
+      ],
+      "coverage": [
+        200,
+        49,
+        49
+      ]
+    }
+  ],
+  "rpc_checks": "Unique trailing shell status validated on all requests. Each role response also ended in ROLE_DONE.",
+  "spot_checks_kib": {
+    "S02": {
+      "round": 1,
+      "collector_kib": [
+        1392,
+        904
+      ],
+      "direct_kib": [
+        1392,
+        904
+      ],
+      "same_start_time": true
+    },
+    "S03": {
+      "round": 1,
+      "collector_kib": [
+        1093,
+        904
+      ],
+      "direct_kib": [
+        1093,
+        904
+      ],
+      "same_start_time": true
+    },
+    "S04": {
+      "round": 1,
+      "collector_kib": [
+        3468,
+        2424
+      ],
+      "direct_kib": [
+        3468,
+        2424
+      ],
+      "same_start_time": true
+    }
+  },
+  "command_size_dry_run": {
+    "prior connection, inventory, reboot, health and cleanup requests": {
+      "number_checked": 86,
+      "maximum_bytes": 301
+    },
+    "unit backup, drop-in lifecycle and preflight": {
+      "number_checked": 77,
+      "maximum_bytes": 249
+    },
+    "memory sweep": {
+      "number_checked": 11,
+      "maximum_bytes": 441
+    },
+    "counter sweep": {
+      "number_checked": 10,
+      "maximum_bytes": 208
+    },
+    "playback, decoder logs and focus": {
+      "number_checked": 13,
+      "maximum_bytes": 238
+    },
+    "process environment": {
+      "number_checked": 1,
+      "maximum_bytes": 170
+    }
+  },
+  "ordinary_uid_verified": true,
+  "targeted_disconnect": true,
+  "board_elapsed_s": 253.93
+}

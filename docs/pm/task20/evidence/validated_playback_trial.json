@@ -1,0 +1,175 @@
+{
+  "device": "TV-B",
+  "workload": "local 1080p H.264 playback after a whole-TV reboot",
+  "clip": "2a180e1bf6e455412bcbe504c16a5ea454c47c2f757af9775a88610e574298d9",
+  "first_connection_local": "2026-12-11T07:23:42-08:00",
+  "released_local": "2026-12-11T07:34:58-08:00",
+  "elapsed_s": 676.1,
+  "entered_as_stock": true,
+  "core_digests_matched": true,
+  "original_free_kib": 2972320,
+  "transfer_verified": true,
+  "trial_configuration_applied": false,
+  "runs": [
+    {
+      "phase": "stock",
+      "sequence": 1,
+      "clip_hash_verified": true,
+      "clock_ticks_per_second": 250,
+      "physical_inputs": {
+        "hdmi_sensor_exposed": false,
+        "usb_paths": 4
+      },
+      "idle_health_verified": true,
+      "fresh_boot_verified": true,
+      "reconnect_s": 44.01,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.13,
+          "uptime_after_s": 484.73,
+          "mem_available_kib": 1109660,
+          "system_pss_kib": 426327,
+          "proc_attempted": 325,
+          "proc_read": 110,
+          "proc_with_pss": 110,
+          "cpu_ticks": [
+            28818,
+            2,
+            62308,
+            332321,
+            453,
+            0,
+            45269,
+            0
+          ],
+          "pgfault": 1692313,
+          "pgmajfault": 13530,
+          "roles": {
+            "S02": {
+              "process_count": 1,
+              "pss_kib": 2669,
+              "private_dirty_kib": 644,
+              "minflt": 3272,
+              "utime_ticks": 62,
+              "stime_ticks": 99
+            },
+            "S03": {
+              "process_count": 1,
+              "pss_kib": 1047,
+              "private_dirty_kib": 568,
+              "minflt": 2355,
+              "utime_ticks": 26,
+              "stime_ticks": 12
+            },
+            "S04": {
+              "process_count": 1,
+              "pss_kib": 865,
+              "private_dirty_kib": 472,
+              "minflt": 2738,
+              "utime_ticks": 12,
+              "stime_ticks": 21
+            },
+            "S05": {
+              "process_count": 1,
+              "pss_kib": 5507,
+              "private_dirty_kib": 2424,
+              "minflt": 4819,
+              "utime_ticks": 1398,
+              "stime_ticks": 3714
+            },
+            "S06": {
+              "process_count": 1,
+              "pss_kib": 2004,
+              "private_dirty_kib": 1552,
+              "minflt": 3706,
+              "utime_ticks": 51,
+              "stime_ticks": 2020
+            },
+            "S07": {
+              "process_count": 1,
+              "pss_kib": 804,
+              "private_dirty_kib": 520,
+              "minflt": 2435,
+              "utime_ticks": 17,
+              "stime_ticks": 17
+            }
+          }
+        }
+      },
+      "launch_and_close": {
+        "launcher_reported_success": true,
+        "sdb_client_exit": 0,
+        "remote_shell_exit": 178,
+        "positive_launcher_result_modulo_256": 178,
+        "controller_treated_exit_as_failure": true,
+        "normal_termination_requested": true,
+        "player_absent_in_close_checks": true,
+        "engine_present_in_every_close_check": true,
+        "close_checks": 10,
+        "last_engine_check_s_after_termination_request": 15.97,
+        "event_interval_available": false,
+        "controller_launcher_status_fix": "host tested only"
+      },
+      "scored": false
+    }
+  ],
+  "completed": false,
+  "first_five_elapsed_s": null,
+  "cleanup": {
+    "removed_clip": true,
+    "stock_on_disk": true,
+    "recovery_reboot_verified": true,
+    "recovery_configuration_verified": true,
+    "ordinary_uid_confirmed": true,
+    "targeted_disconnect_verified": true,
+    "final_health_and_configuration_verified": true,
+    "began_local": "2026-12-11T07:33:39-08:00"
+  },
+  "checksums_checked_roles": [],
+  "runs_planned": [
+    "stock-1",
+    "disabled-1",
+    "stock-2",
+    "disabled-2",
+    "restored-stock-3"
+  ],
+  "scored_runs": 0,
+  "stop_reason": "The host treated the launcher result as a failure. Player teardown could not be verified before the recovery reboot.",
+  "sent_shell_request_count": 135,
+  "largest_sent_shell_request_bytes_including_framing": 441,
+  "entry_and_recovery_health": [
+    {
+      "host_time": "2026-12-11T07:23:45-08:00",
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ]
+    },
+    {
+      "host_time": "2026-12-11T07:32:57-08:00",
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ]
+    },
+    {
+      "host_time": "2026-12-11T07:34:57-08:00",
+      "failed_units": [
+        "F02",
+        "F05"
+      ]
+    }
+  ],
+  "uid_after_privilege_release": 5001,
+  "clip_absence_verified": true,
+  "playback_launch_count": 1,
+  "shutdown_and_disconnect_within_window": true,
+  "playback_verified_roles": [],
+  "eligible_unit_paths_checked_absent_before_recovery": 7
+}
