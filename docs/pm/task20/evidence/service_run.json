@@ -1,0 +1,76 @@
+{
+  "reference": "TV-B",
+  "method": "service_restarts",
+  "connections": [
+    {
+      "first_shell_command": "id",
+      "uid": 0
+    },
+    {
+      "first_shell_command": "id",
+      "uid": 0
+    }
+  ],
+  "daemon_reload_succeeded": true,
+  "restart_attempts": [
+    {
+      "service": "S01",
+      "remote_exit": 0,
+      "timeout_reported": false
+    },
+    {
+      "service": "S02",
+      "remote_exit": 0,
+      "timeout_reported": false
+    },
+    {
+      "service": "S03",
+      "remote_exit": 1,
+      "timeout_reported": true
+    },
+    {
+      "service": "S03",
+      "remote_exit": 1,
+      "timeout_reported": true
+    }
+  ],
+  "drop_in_absence_checks_passed": 2,
+  "configuration_command_issued": false,
+  "uptime_at_entry_seconds": 6162.2,
+  "pending_system_shutdown": false,
+  "same_boot_as_previous_service_trial": true,
+  "critical_services": {
+    "preflight": {
+      "running": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08"
+      ],
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "inactive_selected": []
+    }
+  },
+  "verified_service_restarts": {
+    "stock": [
+      "S01",
+      "S02"
+    ]
+  },
+  "operator_confirmations": [],
+  "samples": {},
+  "recovery_needed": true,
+  "disconnected": true,
+  "session_seconds": 54.5,
+  "stop": "device_command_failed"
+}

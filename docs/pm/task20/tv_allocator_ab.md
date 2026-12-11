@@ -72,3 +72,17 @@ The empty cells supply no estimate of selected-service or system memory changes,
 The first and only device-shell command was `id`. It returned UID 5001; the required UID was 0. The trial stopped immediately. The host disconnected from TV-B and verified its absence from the transport list. No privilege change, reboot, service restart or configuration write occurred. [Session receipt](evidence/uid_check.json)
 
 All six idle and OTT measurement cells remain empty. This session provides no estimate of memory, CPU, fault rates or restoration drift. The earlier manager reload denial remains a separate observation; this UID check does not establish its cause. The next attempt requires the on-site operator to enable SDB root mode and the first shell identity check to confirm UID 0.
+
+## Stock service restarts with verified UID 0
+
+The shell reported UID 0 on the initial connection and again on the recovery connection. The stock systemd manager reload succeeded, so the trial used **service restarts**. The condition for switching to operator-initiated whole-TV reboots did not occur. The service method measures the selected main processes and the corresponding whole-system idle and OTT states after their restart. Its scope excludes boot. [Command outcomes](evidence/service_run.json)
+
+| Stock operation | Observation |
+| --- | --- |
+| Critical-service baseline | All eight monitored services were running. The recorded failed-unit set was F01–F05. |
+| S01 and S02 | Both restart commands succeeded. The driver verified a new main-process identity for each. |
+| S03 | The manager reported a timeout and the restart command returned status 1. |
+| Recovery | All three trial drop-ins were already absent. The stock manager reload succeeded. After reconnecting and verifying UID 0, the driver retried S03 once. The same timeout and exit status recurred. |
+| Device disposition | The driver stopped and verified targeted disconnect. No trial drop-in was written. S03 recovery remains unverified. The operator was asked to restart the TV with its remote control. |
+
+The trial ended before the stock idle settling period. All six measurement cells have zero samples. The tuned and restored states were never entered, and the driver issued no TV reboot or SDB privilege change. Neither the service-level nor system-level memory, CPU, fault-rate or restoration-drift effects can be estimated. The evidence supports retaining the existing allocator default. [Session evidence](evidence/service_run.json) · [Receipt extraction](evidence/service_run.py)
