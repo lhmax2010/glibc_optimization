@@ -86,3 +86,40 @@ The shell reported UID 0 on the initial connection and again on the recovery con
 | Device disposition | The driver stopped and verified targeted disconnect. No trial drop-in was written. S03 recovery remains unverified. The operator was asked to restart the TV with its remote control. |
 
 The trial ended before the stock idle settling period. All six measurement cells have zero samples. The tuned and restored states were never entered, and the driver issued no TV reboot or SDB privilege change. Neither the service-level nor system-level memory, CPU, fault-rate or restoration-drift effects can be estimated. The evidence supports retaining the existing allocator default. [Session evidence](evidence/service_run.json) · [Receipt extraction](evidence/service_run.py)
+
+## Whole-TV reboot trial
+
+The trial used a whole-TV reboot under the original configuration. It stopped at the stock service check. S01–S03 denote the media, audio and resource-management service main processes. The service-only restart results above belong to a separate trial. At entry all eight critical services were running, the failed set was F01–F05, the three trial drop-ins were absent, and the loader and libc hashes matched the accepted reference. [Whole-TV session evidence](evidence/whole_tv_trial.json)
+
+| Boot requested | Boot ID changed | Seconds to verification | Critical services at last check | Failed units at last check |
+| --- | --- | ---: | ---: | --- |
+| stock | True | 120.31 | 7 of 8 | F01, F02, F03, F04, F05 |
+
+The host first attempted serial-selected connections. Where the selector could not resolve an offline target, the PM authorized a host-level connection command addressed solely to TV-B. Device-shell operations and privilege changes retained the explicit target selector. The receipt records each transport outcome. [Whole-TV session evidence](evidence/whole_tv_trial.json)
+
+### Memory, CPU and faults
+
+Memory entries give the median and range across three complete sweeps. System Pss covers readable processes. Selected-service totals sum the three verified main processes in each sweep. Busy CPU ticks exclude idle and I/O-wait ticks. Rates use elapsed time across the two intervals between sweeps. Faults include major faults. Dashes denote unavailable comparisons. [Calculation](evidence/compare.py)
+
+| State | Scene | Captures | System Pss, KiB | Selected Pss, KiB | Selected Private_Dirty, KiB | Busy ticks | Busy ticks/s | Faults/s | Major faults/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| stock | idle | 0 | — | — | — | — | — | — | — |
+| stock | OTT | 0 | — | — | — | — | — | — | — |
+| off | idle | 0 | — | — | — | — | — | — | — |
+| off | OTT | 0 | — | — | — | — | — | — | — |
+| restored | idle | 0 | — | — | — | — | — | — | — |
+| restored | OTT | 0 | — | — | — | — | — | — | — |
+
+### Stop and restoration
+
+The new boot ID was verified, but the critical-service check did not reach eight running services within the three-minute wait. The host made 34 service checks over 177.6 seconds. The last inventory showed S01 (C04) as `inactive/dead`. S02 and S03 were both `active/running`. S01 was absent from the failed-unit set, which remained F01–F05. The trial stopped before the stock idle and OTT captures. The on-site operator was asked to restart the TV with the remote control. [Whole-TV session evidence](evidence/whole_tv_trial.json)
+
+The trial ended before writing any experimental configuration. No service inherited an experimental assignment, and no configuration rollback was required.
+
+The final identity check verified ordinary privileges after root mode was disabled. The host confirmed targeted disconnect. [Whole-TV session evidence](evidence/whole_tv_trial.json)
+
+No trial scratch files were created on TV-B.
+
+### Allocator decision
+
+Keep the current product default. With zero samples, the memory cost of disabling eager release, potential CPU and fault reductions, and restoration drift remain unknown. Before repeating the trial, confirm when S01 is expected to start during idle boot. A lifecycle-triggered trim policy requires a separate measurement.

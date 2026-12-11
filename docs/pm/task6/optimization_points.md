@@ -51,3 +51,5 @@ The service-only TV-B trial stopped at the stock manager reload. The TV returned
 The subsequent service-only attempt stopped at the initial shell identity check. The observed UID was 5001. The TV retained its original service configuration, and the allocator comparison still has no product measurements. [UID check and trial disposition](../task20/tv_allocator_ab.md#service-only-repeat-with-a-uid-check)
 
 With UID 0 verified, the stock manager reload succeeded and the service-restart method was used. S01 and S02 restarted. S03 timed out twice, including the single recovery attempt. The trial stopped before any configuration write or memory sample. The product allocator trade-off remains unmeasured. [Stock service restart outcomes](../task20/tv_allocator_ab.md#stock-service-restarts-with-verified-uid-0)
+
+The whole-TV allocator trial collected 0 of 18 planned sweeps. After the verified stock reboot, S01 remained inactive at the end of the critical-service wait. The trial stopped before writing drop-ins, leaving the allocator trade-off unmeasured. [Whole-TV results and device disposition](../task20/tv_allocator_ab.md#whole-tv-reboot-trial)

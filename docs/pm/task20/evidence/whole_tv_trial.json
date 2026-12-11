@@ -1,0 +1,124 @@
+{
+  "reference": "TV-B",
+  "method": "whole-TV reboot",
+  "entry_uptime_seconds": 6527.83,
+  "pending_shutdown_at_entry": false,
+  "entry_loader_and_libc_match": true,
+  "entry_trial_drop_ins_absent": true,
+  "all_device_commands_serial_selected": true,
+  "host_connect_exception": [
+    {
+      "phase": "stock",
+      "poll": 3,
+      "connection_established": true
+    }
+  ],
+  "shell_uids_in_order": [
+    0,
+    0,
+    5001
+  ],
+  "connection_results": [
+    {
+      "elapsed_seconds": 0.0,
+      "outcome": "connected"
+    },
+    {
+      "elapsed_seconds": 62.0,
+      "outcome": "target unavailable to SDB selector"
+    },
+    {
+      "elapsed_seconds": 92.0,
+      "outcome": "target unavailable to SDB selector"
+    },
+    {
+      "elapsed_seconds": 122.2,
+      "outcome": "target unavailable to SDB selector"
+    },
+    {
+      "elapsed_seconds": 152.0,
+      "outcome": "connected"
+    }
+  ],
+  "reboot_commands_issued": 1,
+  "boots": [
+    {
+      "phase": "stock",
+      "scheduled_connection_checks": 4,
+      "boot_change_verified": true,
+      "seconds_to_verified_boot": 120.31,
+      "eight_critical_services_verified": false,
+      "health_reads": 34,
+      "seconds_between_first_and_last_health_read": 177.6,
+      "last_selected_service_states": {
+        "S01": [
+          "inactive",
+          "dead"
+        ],
+        "S02": [
+          "active",
+          "running"
+        ],
+        "S03": [
+          "active",
+          "running"
+        ]
+      }
+    }
+  ],
+  "service_checks": {
+    "entry": {
+      "running": [
+        "C01",
+        "C02",
+        "C03",
+        "C04",
+        "C05",
+        "C06",
+        "C07",
+        "C08"
+      ],
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "inactive_selected": []
+    },
+    "stock": {
+      "running": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C08"
+      ],
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "inactive_selected": [
+        "S01"
+      ]
+    }
+  },
+  "operator_confirmations": [],
+  "samples": {},
+  "verified_off_environment": false,
+  "verified_stock_environment_and_sources": false,
+  "configuration_write_attempted": false,
+  "experimental_drop_ins_removed": null,
+  "created_device_scratch": false,
+  "scratch_removal_verified": null,
+  "ordinary_privileges_verified": true,
+  "targeted_disconnect_verified": true,
+  "session_seconds": 330.5,
+  "stop": "critical_roles_not_running_after_boot"
+}
