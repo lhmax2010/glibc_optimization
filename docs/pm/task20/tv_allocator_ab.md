@@ -66,3 +66,9 @@ This design compares S01–S03 after service restarts under idle and matched OTT
 | restored | OTT | 0 | — | — | — | — | — | — | — |
 
 The empty cells supply no estimate of selected-service or system memory changes, CPU time, fault rates or restoration drift. Retain the existing allocator default. A repeat requires a device session that can reload the system manager and restart S01–S03 under the approved policy. [Evidence conversion](evidence/service_stop.py) · [Measurement definitions](evidence/compare.py)
+
+## Service-only repeat with a UID check
+
+The first and only device-shell command was `id`. It returned UID 5001; the required UID was 0. The trial stopped immediately. The host disconnected from TV-B and verified its absence from the transport list. No privilege change, reboot, service restart or configuration write occurred. [Session receipt](evidence/uid_check.json)
+
+All six idle and OTT measurement cells remain empty. This session provides no estimate of memory, CPU, fault rates or restoration drift. The earlier manager reload denial remains a separate observation; this UID check does not establish its cause. The next attempt requires the on-site operator to enable SDB root mode and the first shell identity check to confirm UID 0.

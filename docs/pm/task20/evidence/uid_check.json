@@ -1,0 +1,14 @@
+{
+  "reference": "TV-B",
+  "first_device_shell_command": "id",
+  "command_exit_code": 0,
+  "observed_uid": 5001,
+  "required_uid": 0,
+  "disposition": "stopped_before_trial",
+  "device_shell_commands": 1,
+  "service_restarts": 0,
+  "device_reboots": 0,
+  "configuration_writes": 0,
+  "samples": {},
+  "targeted_disconnect_verified": true
+}
