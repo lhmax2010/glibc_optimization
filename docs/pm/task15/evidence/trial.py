@@ -18,7 +18,8 @@ TIMER='/etc/systemd/system/glibc-trial-watchdog.timer'
 CACHE='/run/shared-relro'
 
 
-def run(endpoint,w,registration,client):
+def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,health_check=None,
+        snapshot_script=None,cache_inventory=False,before_enable=None):
     seq=1
     while (w/f'system-measurements-{seq}').exists():seq+=1
     out=w/f'system-measurements-{seq}'
@@ -27,7 +28,7 @@ def run(endpoint,w,registration,client):
     def update(**values):
         receipt.update(values)
         (out/'receipt.json').write_text(json.dumps(receipt,indent=2)+'\n')
-    with Board(endpoint,registration,out/'session') as b:
+    with board_type(endpoint,registration,out/'session') as b:
         b.root(True)
         def sh(script,timeout=40):
             return b.shell(script,timeout)
@@ -52,6 +53,9 @@ def run(endpoint,w,registration,client):
                     output=events[i+1].get('stdout','').split('%EXIT')[0]
                     known_stock.update(line.split()[0] for line in output.splitlines() if ' failed ' in line)
         def recovery_health():
+            if health_check is not None:
+                health_check(b,out,'restored')
+                return
             if sh('systemctl is-active basic.target connman.service').splitlines()!=['active','active']:
                 raise RuntimeError('critical service inactive on stock')
             if set(fails())-known_stock:
@@ -60,6 +64,9 @@ def run(endpoint,w,registration,client):
         assert sh('systemctl is-active basic.target connman.service')=='active\nactive'
         update(initial_processes=initial,initial_failed=len(baseline))
         def healthy():
+            if health_check is not None:
+                health_check(b,out,'trial')
+                return
             if sh('systemctl is-active basic.target connman.service').splitlines()!=['active','active']:
                 raise RuntimeError('critical service inactive')
             current=fails()
@@ -69,13 +76,15 @@ def run(endpoint,w,registration,client):
         def boot_health():
             healthy()
             n=count()
-            if abs(n-initial)>max(5,initial//5):
+            if health_check is None and abs(n-initial)>max(5,initial//5):
                 raise RuntimeError('process population differs by more than one fifth')
             return n
         def fresh(path):
             sh('test ! -e '+path+' && test ! -L '+path)
         for path in (T,S,CONF,TMP,SERVICE,TIMER,CACHE,'/etc/systemd/system/timers.target.wants/glibc-trial-watchdog.timer'):
             fresh(path)
+        if stock_check is not None:
+            stock_check(b,out)
         sh('umask 077; mkdir -m 700 '+T)
         backed=False
         armed=False
@@ -97,9 +106,11 @@ def run(endpoint,w,registration,client):
         def confirm():
             sh('touch '+T+'/confirmed && sync')
         def snapshot(label):
-            b.shell((HERE.parents[1]/'task13/evidence/snapshot.sh').read_text(),240,out/(label+'.smaps'))
+            b.shell(snapshot_script or (HERE.parents[1]/'task13/evidence/snapshot.sh').read_text(),240,out/(label+'.smaps'))
             b.shell((HERE.parents[1]/'task13/evidence/headers.sh').read_text(),140,out/(label+'.headers'))
             size=int(sh('if test -d '+CACHE+'; then du -sk '+CACHE+' | cut -f1; else echo 0; fi'))
+            if cache_inventory:
+                b.shell('if test -d '+CACHE+'; then du -k -d1 '+CACHE+'; fi',dest=out/(label+'.cache'))
             boot=sh('systemd-analyze time 2>/dev/null || :')
             receipt.setdefault('states',[]).append(dict(label=label,processes=count(),failed=len(fails()),
                     cache_kib=size,boot_time=boot,started_unix=sampling_time))
@@ -180,6 +191,8 @@ def run(endpoint,w,registration,client):
             update(disabled_processes=n)
             sampling_time=time.time()
             snapshot('disabled')
+            if before_enable is not None:
+                before_enable()
             writable()
             sh('install -m 644 '+T+'/selection '+CONF+
                ' && printf "%s\\n" "d /run/shared-relro 1777 root root -" >'+TMP)
@@ -196,18 +209,22 @@ def run(endpoint,w,registration,client):
             b.shell('head -1 /proc/stat; cat /proc/loadavg',dest=out/'idle-after')
             for seq in range(1,4):
                 sampling_time=time.time()
+                if health_check is not None:
+                    health_check(b,out,'enabled-'+str(seq))
                 snapshot('enabled-'+str(seq))
                 if seq<3:time.sleep(120)
+            if health_check is not None:
+                health_check(b,out,'enabled-final')
             restore()
             sampling_time=time.time()
             snapshot('restored')
         except BaseException as e:
             update(failure=str(e))
-            if mutated and backed and b.connected and not recovered:
+            if mutated and backed and b.connected and b.identity_verified and not recovered:
                 restore()
             raise
         finally:
-            if b.connected and (not mutated or recovered):
+            if b.connected and b.identity_verified and (not mutated or recovered):
                 b.root(True)
                 writable()
                 if armed:

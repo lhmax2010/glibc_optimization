@@ -1,0 +1,77 @@
+{
+  "installed": true,
+  "trial_configured": false,
+  "stock_verified": true,
+  "backed_up": true,
+  "watchdog_exec_probed": true,
+  "watchdog_mount_probed": true,
+  "cleanup": true,
+  "final_package": "2.40-1.14",
+  "final_failed": 0,
+  "stock_application_probed": true,
+  "disabled_processes": 51,
+  "new_shells": 3,
+  "phases": [
+    "disabled"
+  ],
+  "health": [
+    {
+      "phase": "stock",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [
+        "D01"
+      ],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "restored",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "restored",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    }
+  ],
+  "policy": {
+    "pairs_checked": 4,
+    "cross_label_read_search": 3
+  },
+  "logged_commands": 131,
+  "session_seconds": 314.15,
+  "final_ordinary": true,
+  "targeted_disconnect": true,
+  "restoration_manifest_match": true,
+  "stop_reason": "The stock policy allowed read and search across an observed same-UID label pair. The isolation gate stopped before sharing was enabled.",
+  "snapshots": [
+    "disabled",
+    "stock"
+  ]
+}

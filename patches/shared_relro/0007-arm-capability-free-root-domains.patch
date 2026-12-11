@@ -1,0 +1,22 @@
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -118,14 +118,14 @@
+ static int
+ directory (void)
+ {
+-  /* Preserve the experiment's owner-private trust boundary. Exclude root,
+-     credential transitions and capable programs. Never consume a cache
+-     from another uid, gid or mandatory access-control label. */
++  /* Root may participate with the same capability and credential checks as
++     other users. Keep the UID, GID and mandatory access-control label
++     in the directory key, and validate the opened directory before use. */
+   unsigned int uid[3], gid[3];
+   struct __user_cap_header_struct header = { _LINUX_CAPABILITY_VERSION_3, 0 };
+   struct __user_cap_data_struct caps[2];
+   if (INTERNAL_SYSCALL_CALL (getresuid32, uid, uid+1, uid+2)
+       || INTERNAL_SYSCALL_CALL (getresgid32, gid, gid+1, gid+2)
+-      || !uid[0] || uid[0] != uid[1] || uid[0] != uid[2]
++      || uid[0] != uid[1] || uid[0] != uid[2]
+       || gid[0] != gid[1] || gid[0] != gid[2]
+       || INTERNAL_SYSCALL_CALL (capget, &header, caps)
+       || caps[0].permitted || caps[1].permitted
