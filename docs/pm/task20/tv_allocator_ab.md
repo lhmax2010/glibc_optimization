@@ -123,3 +123,43 @@ No trial scratch files were created on TV-B.
 ### Allocator decision
 
 Keep the current product default. With zero samples, the memory cost of disabling eager release, potential CPU and fault reductions, and restoration drift remain unknown. Before repeating the trial, confirm when S01 is expected to start during idle boot. A lifecycle-triggered trim policy requires a separate measurement.
+
+## Whole-TV trial with on-demand media service
+
+The accepted reference TV-B was already running the original configuration. It supplied the stock state after the seven resident services, the failed-unit set F01–F05, absence of the trial drop-ins and both core binary hashes had been checked. S01 starts on demand. It can be inactive at idle as long as it is outside the failed-unit set. Playback requires S01 to be running. [Per-sweep evidence](evidence/on_demand_trial.json)
+
+| Scene | Selected main processes | Required environment checks |
+| --- | --- | --- |
+| Idle | S02, S03 | Check both resident main processes after boot. |
+| OTT | S01, S02, S03 | Check the main processes during playback, after READY. |
+
+System Pss covers readable process mappings in both scenes. The selected totals always use the cohort specified in the table, even if S01 is already running at idle. For the disabled and restored states, the protocol requires verification against the live main-process environments. The stock idle series used the existing boot. Changes between configuration states require a verified new boot ID. [Per-sweep evidence](evidence/on_demand_trial.json)
+
+### Observations
+
+| State | Scene | Captures | System Pss, KiB | Selected Pss, KiB | Selected Private_Dirty, KiB | Busy ticks | Busy ticks/s | Faults/s | Major faults/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| stock | idle | 3 | 421,658 (421,048–427,843) | 4,176 (4,175–4,176) | 2,024 (2,024–2,024) | 8,692.00 | 140.56 | 1,491.64 | 0.16 |
+| stock | OTT | 0 | — | — | — | — | — | — | — |
+| off | idle | 0 | — | — | — | — | — | — | — |
+| off | OTT | 0 | — | — | — | — | — | — | — |
+| restored | idle | 0 | — | — | — | — | — | — | — |
+| restored | OTT | 0 | — | — | — | — | — | — | — |
+
+Memory columns report the median with the minimum and maximum in parentheses. Busy CPU ticks exclude idle and I/O wait. Fault and CPU rates use the total events or ticks divided by the combined duration of the two intervals between sweeps. The capture brackets in the JSON show collector activity separately. [Table calculation](evidence/compare.py)
+
+| Series | Readable / attempted processes in order | Seconds between sweeps, total |
+| --- | --- | ---: |
+| stock-idle | 317/318, 317/318, 318/320 | 61.84 |
+
+### Trial disposition
+
+The stock idle series passed with S02 and S03 running. The run paused while awaiting the operator’s READY for stock OTT playback. The host released the TV connection to preserve time for the disabled and restored phases. The recorded stock boot ID can be checked on reconnection. [Per-sweep evidence](evidence/on_demand_trial.json)
+
+The original service configuration remained in place throughout this session. The driver verified that all three trial drop-ins were absent immediately before releasing the connection.
+
+The final UID check verified ordinary privileges. Targeted disconnect was verified.
+
+### Allocator decision
+
+Retain the product default pending matched disabled and restored samples. These three sweeps establish the S02/S03 stock idle baseline. Playback, allocator effects and restoration drift remain unmeasured. A lifecycle-triggered trim policy requires a separate experiment.

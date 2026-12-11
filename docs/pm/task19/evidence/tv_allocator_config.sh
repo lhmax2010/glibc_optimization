@@ -8,7 +8,10 @@ dropin=99-allocator-ab-trial.conf
 unit_root=/etc/systemd/system
 
 fail() { printf '%s\n' "$*" >&2; exit 1; }
-property() { systemctl show --value --property="$2" -- "$1"; }
+property() {
+    line=$(systemctl --no-pager show --all --property="$2" -- "$1") || return 1
+    case "$line" in "$2="*) printf '%s\n' "${line#*=}";; *) return 1;; esac
+}
 boot_id() { cat /proc/sys/kernel/random/boot_id; }
 valid_unit() { printf '%s\n' "$1" | grep -Eq '^[a-zA-Z0-9_.:@-]+\.service$'; }
 validate_tunables() {
@@ -57,6 +60,15 @@ test "$(id -u)" = 0 || fail 'approved root privileges required'
 printf '%s\n' "$state" | grep -Eq '^/var/lib/[a-zA-Z0-9_][a-zA-Z0-9_-]*$' ||
     fail 'use a dedicated directory directly below /var/lib'
 case $action in
+verify-stock|verify-off)
+    # An explicit subset limits only the live process environment checks.
+    for selected do
+        valid_unit "$selected" && grep -Fxq -- "$selected" "$state/units" ||
+            fail 'unrecognized unit in environment check'
+    done
+    ;;
+esac
+case $action in
 apply)
     [ "$#" -ge 2 ] || fail 'provide the private switch file and at least one service'
     setting=$(cat "$1")
@@ -101,6 +113,8 @@ apply)
             sha256sum "$source" >>"$state/$unit/sources.sha256"
             test "$(sha256sum "$source" | cut -d' ' -f1)" = "$(sha256sum "$backup" | cut -d' ' -f1)"
         done
+        # Retain these private source digests in the host command log before mutation.
+        cat "$state/$unit/sources.sha256"
         printf '[Service]\nEnvironmentFile=%s/%s/expected.env\n' "$state" "$unit" >"$state/$unit/dropin"
         sha256sum "$state/$unit/dropin" | cut -d' ' -f1 >"$state/$unit/dropin.digest"
         printf '%s\n' "$unit" >>"$state/units"
@@ -137,6 +151,9 @@ verify-off)
     while IFS= read -r unit; do
         file=$(target "$unit")
         test "$(sha256sum "$file" | cut -d' ' -f1)" = "$(cat "$state/$unit/dropin.digest")"
+        if [ "$#" -gt 0 ]; then
+            case " $* " in *" $unit "*) ;; *) continue;; esac
+        fi
         observed=$(environment "$unit")
         test "$observed" = "$(cat "$state/$unit/expected.env")" ||
             fail 'service main process did not inherit the exact experimental environment'
@@ -159,6 +176,9 @@ verify-stock)
         test ! -L "$file"
         test "$(property "$unit" FragmentPath)" = "$(cat "$state/$unit/stock.fragment")"
         test "$(property "$unit" DropInPaths)" = "$(cat "$state/$unit/stock.dropins")"
+        if [ "$#" -gt 0 ]; then
+            case " $* " in *" $unit "*) ;; *) continue;; esac
+        fi
         observed=$(environment "$unit")
         test "$observed" = "$(cat "$state/$unit/stock.env")" ||
             fail 'service environment differs from stock'

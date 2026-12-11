@@ -1,0 +1,244 @@
+{
+  "reference": "TV-B",
+  "method": "whole-TV reboot",
+  "entry_uptime_seconds": 1545.86,
+  "pending_shutdown_at_entry": false,
+  "entry_loader_and_libc_match": true,
+  "entry_trial_drop_ins_absent": true,
+  "all_device_commands_serial_selected": true,
+  "host_connect_exception": [],
+  "shell_uids_in_order": [
+    0,
+    5001
+  ],
+  "connection_results": [
+    {
+      "elapsed_seconds": 0.0,
+      "outcome": "connected"
+    }
+  ],
+  "reboot_commands_issued": 0,
+  "boots": [],
+  "service_checks": {
+    "entry": {
+      "running": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C08"
+      ],
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "inactive_selected": [
+        "S01"
+      ],
+      "policy_pass": true,
+      "media_failed": false
+    },
+    "stock-idle": {
+      "running": [
+        "C01",
+        "C02",
+        "C03",
+        "C05",
+        "C06",
+        "C07",
+        "C08"
+      ],
+      "failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ],
+      "inactive_selected": [
+        "S01"
+      ],
+      "policy_pass": true,
+      "media_failed": false
+    }
+  },
+  "operator_confirmations": [],
+  "samples": {
+    "stock-idle": [
+      {
+        "system_pss_kib": 421048,
+        "selected": {
+          "S02": {
+            "pss_kib": 2423,
+            "private_dirty_kib": 644
+          },
+          "S03": {
+            "pss_kib": 1753,
+            "private_dirty_kib": 1380
+          }
+        },
+        "attempted": 318,
+        "read": 317,
+        "nonempty": 106,
+        "between": null,
+        "sweep": {
+          "seconds": 13.470000000000027,
+          "cpu_ticks": {
+            "user": 1961,
+            "nice": 0,
+            "system": 3104,
+            "idle": 6496,
+            "iowait": 7,
+            "irq": 0,
+            "softirq": 1461,
+            "steal": 0
+          },
+          "pgfault": 787093,
+          "pgmajfault": 0,
+          "non_idle_fraction": 0.5008826464041753,
+          "faults_per_second": 58433.03637713425,
+          "major_faults_per_second": 0.0
+        }
+      },
+      {
+        "system_pss_kib": 421658,
+        "selected": {
+          "S02": {
+            "pss_kib": 2423,
+            "private_dirty_kib": 644
+          },
+          "S03": {
+            "pss_kib": 1753,
+            "private_dirty_kib": 1380
+          }
+        },
+        "attempted": 318,
+        "read": 317,
+        "nonempty": 106,
+        "between": {
+          "seconds": 30.9699999999998,
+          "cpu_ticks": {
+            "user": 601,
+            "nice": 0,
+            "system": 1424,
+            "idle": 25608,
+            "iowait": 0,
+            "irq": 0,
+            "softirq": 2132,
+            "steal": 0
+          },
+          "pgfault": 32941,
+          "pgmajfault": 0,
+          "non_idle_fraction": 0.13966067528976986,
+          "faults_per_second": 1063.6422344204136,
+          "major_faults_per_second": 0.0
+        },
+        "sweep": {
+          "seconds": 13.52000000000021,
+          "cpu_ticks": {
+            "user": 1991,
+            "nice": 0,
+            "system": 3228,
+            "idle": 6388,
+            "iowait": 11,
+            "irq": 0,
+            "softirq": 1470,
+            "steal": 0
+          },
+          "pgfault": 802701,
+          "pgmajfault": 617,
+          "non_idle_fraction": 0.5110788508557457,
+          "faults_per_second": 59371.37573964405,
+          "major_faults_per_second": 45.63609467455551
+        }
+      },
+      {
+        "system_pss_kib": 427843,
+        "selected": {
+          "S02": {
+            "pss_kib": 2423,
+            "private_dirty_kib": 644
+          },
+          "S03": {
+            "pss_kib": 1752,
+            "private_dirty_kib": 1380
+          }
+        },
+        "attempted": 320,
+        "read": 318,
+        "nonempty": 108,
+        "between": {
+          "seconds": 30.86999999999989,
+          "cpu_ticks": {
+            "user": 658,
+            "nice": 0,
+            "system": 1716,
+            "idle": 25052,
+            "iowait": 39,
+            "irq": 0,
+            "softirq": 2161,
+            "steal": 0
+          },
+          "pgfault": 59302,
+          "pgmajfault": 10,
+          "non_idle_fraction": 0.15307500168770674,
+          "faults_per_second": 1921.0236475542665,
+          "major_faults_per_second": 0.32393909944930466
+        },
+        "sweep": {
+          "seconds": 13.769999999999982,
+          "cpu_ticks": {
+            "user": 1973,
+            "nice": 0,
+            "system": 3166,
+            "idle": 6685,
+            "iowait": 4,
+            "irq": 0,
+            "softirq": 1494,
+            "steal": 0
+          },
+          "pgfault": 800391,
+          "pgmajfault": 0,
+          "non_idle_fraction": 0.49789821348145924,
+          "faults_per_second": 58125.70806100225,
+          "major_faults_per_second": 0.0
+        }
+      }
+    ]
+  },
+  "verified_off_environment": false,
+  "verified_stock_environment_and_sources": false,
+  "configuration_write_attempted": false,
+  "experimental_drop_ins_removed": null,
+  "created_device_scratch": false,
+  "scratch_removal_verified": null,
+  "ordinary_privileges_verified": true,
+  "targeted_disconnect_verified": true,
+  "session_seconds": 2567.9,
+  "stock_source": "existing stock boot",
+  "selected_services": {
+    "idle": [
+      "S02",
+      "S03"
+    ],
+    "ott": [
+      "S01",
+      "S02",
+      "S03"
+    ]
+  },
+  "environment_checks": {
+    "stock-idle": [
+      "S02",
+      "S03"
+    ]
+  },
+  "rollback_verified": null,
+  "completed": false,
+  "awaiting_operator_ready": "stock-ott"
+}

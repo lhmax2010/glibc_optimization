@@ -3,6 +3,48 @@ import argparse
 import json
 from pathlib import Path
 import re
+import sys
+
+
+def verify_captures(session, events, samples, aliases, cohorts):
+    # Validate the summary against the returned smaps stream and both MainPID reads.
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'task19/evidence'))
+    from tv_capture_summary import analyze, read
+
+    outputs = {}
+    for i, event in enumerate(events):
+        args = event.get('args', [])
+        if args and 'COVERAGE %s' in args[-1]:
+            response = events[i + 1].get('stdout', '').replace('\r', '').strip()
+            stream, trailer, status = response.rpartition('\nSTATUS')
+            if trailer and status.endswith('=0'):
+                outputs[stream.rstrip()] = i
+
+    for label, summaries in samples.items():
+        cohort = cohorts[label.split('-')[-1]]
+        paths = [session / f'{label}-{i}.capture' for i in range(len(summaries))]
+        for path, summary, independent in zip(paths, summaries, analyze(paths)):
+            assert summary['system_pss_kib'] == independent['totals']['pss_kib']
+            assert all(summary[k] == independent[k] for k in ('read', 'attempted', 'nonempty', 'sweep'))
+            assert summary['between'] == independent['between_sweeps']
+            i = outputs[path.read_text().strip()]
+            process_rows = {p[0]: p for p in read(path)['processes']}
+            observed = set()
+            for n in range(len(cohort)):
+                before = i - 2 * (len(cohort) - n)
+                after = i + 2 * (n + 1)
+                command = events[before]['args'][-1]
+                unit = re.search(r'show -p MainPID ([^ ]+) \|', command)[1]
+                assert 'show -p MainPID ' + unit + ' |' in events[after]['args'][-1]
+                identities = [tuple(map(int, events[j + 1]['stdout'].splitlines()[0].split()))
+                              for j in (before, after)]
+                pid, start = identities[0]
+                assert identities[0] == identities[1]
+                proc = process_rows[pid]
+                assert proc[1] == start and proc[2] > 0
+                assert summary['selected'][aliases[unit]] == {'pss_kib': proc[4], 'private_dirty_kib': proc[5]}
+                observed.add(aliases[unit])
+            assert observed == set(cohort)
 
 
 def extract(session):
@@ -14,8 +56,8 @@ def extract(session):
     events = [json.loads(line) for line in (session / 'commands.jsonl').read_text().splitlines()]
     commands = [e['args'] for e in events if 'args' in e]
     endpoint = commands[0][1]
-    assert all(cmd[:2] == ['-s', endpoint] for cmd in commands)
-    assert all(cmd[3] == endpoint for cmd in commands if cmd[2] in ('connect', 'disconnect'))
+    assert all(cmd[:2] == ['-s', endpoint] or cmd == ['connect', endpoint] for cmd in commands)
+    assert all(cmd[3] == endpoint for cmd in commands if cmd[:2] == ['-s', endpoint] and cmd[2] in ('connect', 'disconnect'))
 
     unselected_connects = []
     transport_log = session / 'host-connect.jsonl'
@@ -33,7 +75,7 @@ def extract(session):
     connection_results = []
     for position, event in enumerate(events):
         args = event.get('args', [])
-        if args[2:3] != ['connect']:
+        if args[2:3] != ['connect'] and args != ['connect', endpoint]:
             continue
         response = events[position + 1]
         diagnostic = (response.get('stdout', '') + response.get('stderr', '')).lower()
@@ -61,7 +103,8 @@ def extract(session):
             'scheduled_connection_checks': record['tries'],
             'boot_change_verified': changed,
             'seconds_to_verified_boot': record.get('seconds_to_new_boot'),
-            'eight_critical_services_verified': record.get('critical_roles_verified', False)
+            ('idle_health_verified' if 'environment_checks' in trial else 'eight_critical_services_verified'):
+                record.get('critical_roles_verified', False)
         })
 
     aliases = json.loads((session.parent / 'reference-b/service-map.json').read_text())['selected']
@@ -117,12 +160,32 @@ def extract(session):
         'targeted_disconnect_verified': trial['disconnected'],
         'session_seconds': trial['session_seconds']
     }
+    if 'environment_checks' in trial:
+        receipt['stock_source'] = 'existing stock boot'
+        receipt['selected_services'] = {'idle': ['S02', 'S03'], 'ott': ['S01', 'S02', 'S03']}
+        receipt['environment_checks'] = trial['environment_checks']
+        for phase_scene, samples in receipt['samples'].items():
+            scene = phase_scene.split('-')[-1]
+            assert len(samples) == 3
+            assert all(sorted(s['selected']) == receipt['selected_services'][scene] for s in samples)
+        verify_captures(session, events, receipt['samples'], aliases, receipt['selected_services'])
+        receipt['verified_off_environment'] = all(
+            trial['environment_checks'].get('off-' + scene) == selected
+            for scene, selected in receipt['selected_services'].items())
+        receipt['verified_stock_environment_and_sources'] = all(
+            trial['environment_checks'].get('restored-' + scene) == selected
+            for scene, selected in receipt['selected_services'].items())
+        receipt['rollback_verified'] = trial.get('rollback_verified')
+        receipt['completed'] = trial.get('completed', False)
+        if trial.get('paused_for_operator'):
+            receipt['awaiting_operator_ready'] = trial['paused_for_operator']
     if trial.get('stop'):
         reasons = {
             'no_verified_boot_within_six_minutes', 'critical_roles_not_running_after_boot',
             'unexpected_system_reboot', 'reboot_rejected', 'operator_window_expired',
             'insufficient_remaining_window', 'stock_environment_differs',
-            'selected_process_changed_during_capture', 'device_command_failed'
+            'selected_process_changed_during_capture', 'device_command_failed', 'ott_service_check_failed',
+            'selected_service_inactive', 'critical_service_inactive'
         }
         receipt['stop'] = trial['stop'] if trial['stop'] in reasons else 'measurement_check_failed'
     return receipt
