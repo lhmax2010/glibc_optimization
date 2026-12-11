@@ -1,0 +1,52 @@
+{
+  "reference": "TV-B",
+  "boot_id_sha256": "056ee7c4450328792d31aff7f91b603a0e342df062b436e9ddd8edbc8e72e5bf",
+  "same_boot_as_previous_trial": false,
+  "uptime_seconds": 112.05,
+  "pending_shutdown_or_restart_detected": false,
+  "core_hashes_matched": [
+    "loader",
+    "libc"
+  ],
+  "critical_services": {
+    "running": [
+      "C01",
+      "C02",
+      "C03",
+      "C04",
+      "C05",
+      "C06",
+      "C07",
+      "C08"
+    ],
+    "failed_units": [
+      "F01",
+      "F02",
+      "F03",
+      "F04",
+      "F05"
+    ],
+    "inactive_selected": []
+  },
+  "trial_drop_ins_absent_before_request": true,
+  "manager_reload": [
+    {
+      "attempt": 1,
+      "target_confirmed_online": true,
+      "remote_exit": 1,
+      "diagnostic": "Access denied"
+    },
+    {
+      "attempt": 2,
+      "target_confirmed_online": true,
+      "remote_exit": 1,
+      "diagnostic": "Access denied"
+    }
+  ],
+  "service_restarts_issued": 0,
+  "device_reboots_issued": 0,
+  "drop_ins_written": 0,
+  "device_scratch_files_created": 0,
+  "samples": {},
+  "final_targeted_disconnect_verified": true
+}

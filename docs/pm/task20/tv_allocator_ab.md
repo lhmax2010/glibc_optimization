@@ -47,3 +47,22 @@ Dashes indicate missing observations. No OTT readiness prompt was issued, no ser
 ### Product decision
 
 Keep the current allocator default. This repeat provides no estimate of the memory cost, CPU benefit or page-fault effect of disabling eager release. A confirmed transition to a fresh stock boot is the first outstanding requirement. The comparison of long-running services requires matched idle and OTT series and verified tunable inheritance. Lifecycle-triggered trim would require a separate measurement. [Sampling and restoration procedure](../task19/tv_allocator_ab_plan.md)
+
+## Service-only trial on TV-B
+
+The first required stock operation, `systemctl daemon-reload`, returned **Access denied** with remote exit status 1. The host reconnected to TV-B, confirmed its online status in the SDB device list, and retried the same operation once. The manager returned the same diagnostic and exit status. The trial stopped before any service restart, drop-in write or OTT prompt. The host verified the targeted disconnect. [Aliased session evidence](evidence/service_restart_trial.json)
+
+At entry, the kernel boot ID differed from the preceding trial and uptime was 112.05 seconds. Neither the systemd job list nor the scheduled-shutdown record indicated a pending shutdown or reboot. A boot had occurred between observations; its cause is unknown. The private record retains the boot ID and uptime. The public receipt contains its SHA-256 fingerprint. The loader and libc matched the archive. All eight monitored critical services were running, the failed-unit set remained F01–F05, and the three trial drop-ins were absent. [Boot, identity and service checks](evidence/service_restart_trial.json)
+
+This design compares S01–S03 after service restarts under idle and matched OTT playback. It excludes the boot process. No service restarts were issued and the original configuration remained in place. No device scratch files required cleanup.
+
+| State | Scene | Captures | System Pss, KiB | Selected Pss, KiB | Selected Private_Dirty, KiB | Busy ticks | Busy ticks/s | Faults/s | Major faults/s |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| stock | idle | 0 | — | — | — | — | — | — | — |
+| stock | OTT | 0 | — | — | — | — | — | — | — |
+| off | idle | 0 | — | — | — | — | — | — | — |
+| off | OTT | 0 | — | — | — | — | — | — | — |
+| restored | idle | 0 | — | — | — | — | — | — | — |
+| restored | OTT | 0 | — | — | — | — | — | — | — |
+
+The empty cells supply no estimate of selected-service or system memory changes, CPU time, fault rates or restoration drift. Retain the existing allocator default. A repeat requires a device session that can reload the system manager and restart S01–S03 under the approved policy. [Evidence conversion](evidence/service_stop.py) · [Measurement definitions](evidence/compare.py)
