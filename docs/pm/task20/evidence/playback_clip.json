@@ -1,0 +1,27 @@
+{
+  "encoder": "ffmpeg version 6.1.1-3ubuntu5",
+  "encoding_library": "libx264",
+  "file_sha256": "2a180e1bf6e455412bcbe504c16a5ea454c47c2f757af9775a88610e574298d9",
+  "size_bytes": 676319973,
+  "duration_seconds": 630.0,
+  "video": {
+    "codec": "H.264",
+    "width": 1920,
+    "height": 1080,
+    "profile": "High",
+    "level": "4.1",
+    "frames": 18900,
+    "fps": 30,
+    "target_bitrate_bps": 8000000,
+    "gop_frames": 60
+  },
+  "audio": {
+    "codec": "AAC-LC",
+    "sample_rate_hz": 48000,
+    "channels": 2,
+    "tone_hz": 1000,
+    "input_gain": 0.1
+  },
+  "final_second_decode": "passed",
+  "public_recipe_reproduced_identical_sha256": true
+}

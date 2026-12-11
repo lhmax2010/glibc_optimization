@@ -163,3 +163,19 @@ The final UID check verified ordinary privileges. Targeted disconnect was verifi
 ### Allocator decision
 
 Retain the product default pending matched disabled and restored samples. These three sweeps establish the S02/S03 stock idle baseline. Playback, allocator effects and restoration drift remain unmeasured. A lifecycle-triggered trim policy requires a separate experiment.
+
+## Scripted 1080p playback and whole-TV reboots
+
+The host prepared and validated the test clip. The device phase stopped at the initial connection. SDB returned `target not found` on 2 serial-selected connection attempts. No TV shell command ran. The hardware and network state could not be inferred from this selector diagnostic. The earlier interactive trial had already released the TV with stock configuration, verified ordinary privileges and a confirmed disconnect. This attempt made no device changes. [Session receipt](evidence/scripted_playback_trial.json)
+
+The runbook was copied into ignored private storage, checked byte for byte, and removed from Downloads. The host used the single-threaded libx264 recipe to generate 18,900 frames of 1920 × 1080 H.264 High@4.1 video at 30 fps with stereo AAC-LC audio. Both tracks lasted 630 seconds. The last second decoded successfully. A second encode using the public recipe reproduced the same SHA-256. The receipt gives the encoder version, file size and SHA-256 for the clip retained on the host. [Clip identity](evidence/playback_clip.json) · [Encoding recipe](evidence/make_playback_clip.sh)
+
+| Planned states | Idle at 480 s uptime | STREAMON +60 s | +300 s | +600 s | Scored runs |
+| --- | --- | --- | --- | --- | ---: |
+| Stock 1, stock 2 | — | — | — | — | 0 / 2 |
+| Disabled 1, disabled 2 | — | — | — | — | 0 / 2 |
+| Restored stock 3 | — | — | — | — | 0 / 1 |
+
+The dashes indicate missing observations. The prior interactive idle samples used a different service set and workload and do not fill these cells. Without device measurements, service ownership, switch inheritance, foreground playback, DVDE STREAMON and the EOS duration gate could not be verified. Means and repeat differences for MemAvailable, system Pss and service Pss / Private_Dirty are therefore unavailable. The same applies to service CPU time and minor faults, system CPU and fault rates, and restored-minus-stock drift.
+
+Retain the existing product allocator policy. The host encode supplies a repeatable input; it provides no estimate of the cost or benefit of disabling eager release on the playback path.

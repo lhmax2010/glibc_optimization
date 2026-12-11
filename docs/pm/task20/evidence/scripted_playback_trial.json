@@ -1,0 +1,49 @@
+{
+  "method": "scripted 1080p playback after a fresh whole-TV boot per run",
+  "device_alias": "TV-B",
+  "private_runbook_copy_verified": true,
+  "download_original_removed": true,
+  "previous_interactive_wait_closed": true,
+  "last_verified_configuration": "stock",
+  "initial_connection_attempts": 2,
+  "sdb_selector_diagnostic": "target not found",
+  "device_shell_commands": 0,
+  "privilege_changes": 0,
+  "files_pushed_to_tv": 0,
+  "reboots_requested": 0,
+  "configuration_writes": 0,
+  "scored_runs": 0,
+  "current_device_configuration_reverified": false,
+  "planned_runs": [
+    {
+      "sequence": 1,
+      "state": "stock-1",
+      "status": "not started",
+      "samples": []
+    },
+    {
+      "sequence": 2,
+      "state": "off-1",
+      "status": "not started",
+      "samples": []
+    },
+    {
+      "sequence": 3,
+      "state": "stock-2",
+      "status": "not started",
+      "samples": []
+    },
+    {
+      "sequence": 4,
+      "state": "off-2",
+      "status": "not started",
+      "samples": []
+    },
+    {
+      "sequence": 5,
+      "state": "restored-stock-3",
+      "status": "not started",
+      "samples": []
+    }
+  ]
+}
