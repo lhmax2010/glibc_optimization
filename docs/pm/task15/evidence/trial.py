@@ -19,7 +19,9 @@ CACHE='/run/shared-relro'
 
 
 def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,health_check=None,
-        snapshot_script=None,cache_inventory=False,before_enable=None):
+        snapshot_script=None,cache_inventory=False,before_enable=None,cache_mode='1777',
+        stage_extras=None,remove_extras=None,restored_check=None,enabled_check=None,watchdog_service=None,
+        final_experiment_check=None):
     seq=1
     while (w/f'system-measurements-{seq}').exists():seq+=1
     out=w/f'system-measurements-{seq}'
@@ -94,13 +96,15 @@ def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,healt
             payload={'original.rpm':w/'original.rpm','new.rpm':w/'trial.rpm',
                 'prepare-restore':w/'recovery-installed/prepare-restore','restore':w/'recovery-installed/restore','paths':w/'recovery-installed/paths',
                 'expected-absent.paths':w/'expected-absent.paths','manifest.sh':HERE/'manifest.sh','backup.sh':HERE/'backup.sh',
-                'watchdog.service':HERE/'watchdog.service','watchdog.timer':HERE/'watchdog.timer',
+                'watchdog.service':watchdog_service or HERE/'watchdog.service','watchdog.timer':HERE/'watchdog.timer',
                 'selection':w/'glibc-shared-relro.conf'}
             checks=[]
             for name,path in payload.items():
                 checks.append(digests[name]+'  '+name)
                 b.transfer('push',path,T+'/'+name)
             sh("cd "+T+" && chmod 700 restore prepare-restore && printf %s "+q('\n'.join(checks)+'\n')+' >transfer.sha256 && sha256sum -c transfer.sha256')
+            if stage_extras is not None:
+                stage_extras(b,out)
         def arm():
             sh('rm -f '+T+'/confirmed && touch '+T+'/armed && sync')
         def confirm():
@@ -124,6 +128,8 @@ def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,healt
             b.root(True)
             writable()
             sh('rm -f '+CONF+' '+TMP)
+            if remove_extras is not None:
+                remove_extras(b,out)
             sh('rpm -Uvh --replacepkgs --oldpackage '+T+'/original.rpm',150)
             sh(T+'/restore')
             # Remove only RPM entries recorded absent before the transaction.
@@ -140,6 +146,8 @@ def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,healt
             confirm()
             recovered=True
             update(stock_verified=True)
+            if restored_check is not None:
+                restored_check(b,out)
         digests=json.loads((w/'transfer-hashes.json').read_text())
         try:
             stage()
@@ -191,17 +199,20 @@ def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,healt
             update(disabled_processes=n)
             sampling_time=time.time()
             snapshot('disabled')
-            if before_enable is not None:
-                before_enable()
             writable()
-            sh('install -m 644 '+T+'/selection '+CONF+
-               ' && printf "%s\\n" "d /run/shared-relro 1777 root root -" >'+TMP)
+            if before_enable is not None:
+                before_enable(b,out)
+            sh('install -m 644 '+T+'/selection '+CONF)
+            if cache_mode=='1777':
+                sh('printf "%s\\n" "d /run/shared-relro 1777 root root -" >'+TMP)
             update(trial_configured=True)
             arm()
             b.reboot()
             b.root(True)
             n=boot_health()
-            assert package()=='2.40-0' and sh('stat -c %a '+CACHE)=='1777'
+            assert package()=='2.40-0' and sh('stat -c %a '+CACHE)==cache_mode
+            if enabled_check is not None:
+                enabled_check(b,out)
             confirm()
             update(enabled_processes=n)
             b.shell('head -1 /proc/stat; cat /proc/loadavg',dest=out/'idle-before')
@@ -215,6 +226,8 @@ def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,healt
                 if seq<3:time.sleep(120)
             if health_check is not None:
                 health_check(b,out,'enabled-final')
+            if final_experiment_check is not None:
+                final_experiment_check(b,out)
             restore()
             sampling_time=time.time()
             snapshot('restored')
@@ -227,6 +240,8 @@ def run(endpoint,w,registration,client,*,board_type=Board,stock_check=None,healt
             if b.connected and b.identity_verified and (not mutated or recovered):
                 b.root(True)
                 writable()
+                if remove_extras is not None:
+                    remove_extras(b,out)
                 if armed:
                     sh('systemctl disable --now glibc-trial-watchdog.timer')
                 sh('rm -f '+SERVICE+' '+TIMER+' '+CONF+' '+TMP+' && systemctl daemon-reload')

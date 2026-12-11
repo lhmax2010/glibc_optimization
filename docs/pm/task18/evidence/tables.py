@@ -2,12 +2,14 @@
 import json
 from pathlib import Path
 from statistics import median
+import sys
 
 here=Path(__file__).resolve().parent
-bound=json.loads((here/'ceiling.json').read_text())
-states=json.loads((here/'memory.json').read_text())
+prefix='policy_' if sys.argv[1:]==['--policy'] else ''
+bound=json.loads((here/(prefix+'ceiling.json')).read_text())
+states=json.loads((here/(prefix+'memory.json')).read_text())
 m={row['sequence']:row for row in states}
-trial=json.loads((here/'trial.json').read_text())
+trial=json.loads((here/(prefix+'trial.json')).read_text())
 
 print('| Design | Label-based ceiling, all libraries (KiB) | Selected 30 (KiB) | Eligible-credential subtotal (KiB) | Eligible-credential subtotal, selected 30 (KiB) |')
 print('| --- | ---: | ---: | ---: | ---: |')

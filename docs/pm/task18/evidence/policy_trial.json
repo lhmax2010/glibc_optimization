@@ -1,0 +1,96 @@
+{
+  "installed": true,
+  "trial_configured": true,
+  "stock_verified": true,
+  "backed_up": true,
+  "watchdog_exec_probed": true,
+  "watchdog_mount_probed": true,
+  "cleanup": true,
+  "final_package": "2.40-1.14",
+  "final_failed": 0,
+  "stock_application_probed": true,
+  "disabled_processes": 52,
+  "new_shells": 3,
+  "health": [
+    {
+      "phase": "stock",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [
+        "D01"
+      ],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "trial",
+      "known_failures": [
+        "D01"
+      ],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "restored",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    },
+    {
+      "phase": "restored",
+      "known_failures": [],
+      "new_failures": 0,
+      "critical_inactive_roles": [],
+      "other_steady_inactive": 0
+    }
+  ],
+  "session_seconds": 464.13,
+  "ordinary_privileges": true,
+  "targeted_disconnect": true,
+  "restoration_manifest_match": true,
+  "policy": {
+    "stock_active_rules": 926,
+    "experimental_grants": 12,
+    "cache_domains": 12,
+    "root_cache_domains": 1,
+    "disk_files": 3,
+    "added_rules": 12,
+    "removed_stock_rules": 0,
+    "exact_additions": true,
+    "boot_transaction_exact": true,
+    "restored_active_rules": 926,
+    "active_rules_restored": true,
+    "disk_rules_restored": true,
+    "backup_digests_recorded": true
+  },
+  "snapshots": [
+    "disabled",
+    "stock"
+  ],
+  "stop_reason": "The native access probe stopped before a cache operation. The unit manager reduced the shell PID escape to a single dollar sign. The capability check then tried to open a nonexistent procfs path.",
+  "native_probe_failure": "unit command expansion in capability check",
+  "corrected_probe_host_check": true,
+  "corrected_probe_rerun_on_board": false
+}

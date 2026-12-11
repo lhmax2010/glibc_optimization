@@ -18,6 +18,7 @@ import time
 p=argparse.ArgumentParser(description=__doc__)
 for key in ('sysroot','transcript','candidate','fixtures','private','output'):
     p.add_argument(key,type=Path)
+p.add_argument('--policy',action='store_true',help='Test a loader with dedicated Smack object labels')
 a=p.parse_args()
 os.umask(0o077)
 root=a.sysroot.resolve()
@@ -25,7 +26,7 @@ work=a.private.resolve()
 work.mkdir(parents=True,exist_ok=False)
 cache=work/'cache'
 cache.mkdir()
-cache.chmod(0o1777)
+cache.chmod(0o711 if a.policy else 0o1777)
 source=a.candidate.read_text()
 tree=Path('/home/abuild/rpmbuild/BUILD/glibc-2.40')
 elf=tree/'build/elf'
@@ -54,10 +55,22 @@ change('  char label[96];',f'''  /* Fixture-only simulation of a capability-free
   __close_nocancel (who);
   uid[0] = test_user == 'R' ? 0 : 1001;
   char label[96];''')
-change('fd, "security.SMACK64", actual,','fd, "user.test-label", actual,')
-change('st.st_uid != uid[0]\n      ||', f'''st.st_uid != {os.getuid()}
+def inject_owner(text):
+    change(text, text.replace('st.st_uid != uid[0]', f'''st.st_uid != {os.getuid()}
       || INTERNAL_SYSCALL_CALL (fgetxattr, fd, "user.bad-owner", actual, 0) >= 0
-      ||''')
+     '''))
+if a.policy:
+    source=source.replace('"security.SMACK64"','"user.test-label"')
+    change('"security.SMACK64TRANSMUTE"','"user.test-transmute"')
+    inject_owner('st.st_uid != uid[0] || st.st_gid != gid[0]')
+    change('return n > 0 && got == n && memcmp (expected, actual, n) == 0;',
+           '''/* The host cannot transmute files. Untagged test files inherit
+               their label from the fixture's synthetic parent. */
+            return n > 0 && (got == -ENODATA
+                             || (got == n && memcmp (expected, actual, n) == 0));''')
+else:
+    change('fd, "security.SMACK64", actual,','fd, "user.test-label", actual,')
+    inject_owner('st.st_uid != uid[0]\n      ||')
 (work/'dl-shared-relro.c').write_text(source)
 lines=re.sub(r'^\[\s*\d+s\] ','',a.transcript.read_text(),flags=re.M).replace('\\\n',' ').splitlines()
 box=['bwrap','--tmpfs','/']
@@ -101,7 +114,9 @@ def directory(uid,label_name):
     gid=os.getgid()
     dest=cache/(f'{uid:08x}{gid:08x}-'+label_name.encode().hex())
     dest.mkdir(mode=0o700)
-    os.setxattr(dest,'user.test-label',label_name.encode())
+    os.setxattr(dest,'user.test-label',('SR18.'+dest.name).encode() if a.policy else label_name.encode())
+    if a.policy:
+        os.setxattr(dest,'user.test-transmute',b'TRUE')
     return dest
 execute('shipped loader without selection','off',executable=a.fixtures.resolve()/'lib/ld-linux.so.3')
 first=directory(0,'alpha')
@@ -124,6 +139,17 @@ replace(image,old_image)
 replace(record,b'x'+old_record[1:])
 execute('stale boot identifier','boot')
 replace(record,old_record)
+if a.policy:
+    image.chmod(0o600)
+    os.setxattr(image,'user.test-label',b'foreign')
+    image.chmod(0o400)
+    execute('image has a foreign object label','length')
+    image.chmod(0o600)
+    os.removexattr(image,'user.test-label')
+    image.chmod(0o400)
+    os.removexattr(first,'user.test-transmute')
+    execute('cache directory lacks transmutation','directory')
+    os.setxattr(first,'user.test-transmute',b'TRUE')
 first.chmod(0o750)
 execute('cache directory mode invalid','directory')
 first.chmod(0o700)

@@ -1,0 +1,96 @@
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -156,25 +156,31 @@
+       key[18+2*i] = digits[c & 15];
+     }
+   key[17+2*n] = 0;
+-  int flags = O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+-  int root = __open_nocancel ("/run/shared-relro", flags);
++  const char prefix[] = "SR18.";
++  char object[sizeof key + sizeof prefix];
++  strcpy (__stpcpy (object, prefix), key);
++  int flags = O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
++  int root = __open_nocancel ("/run/shared-relro", O_PATH | flags);
+   if (root < 0) return -1;
+   int fd = -1;
+   struct __stat64_t64 st;
++  /* Only the policy service can provision an owner-private domain. */
+   if (__fstat64_time64 (root, &st) == 0 && st.st_uid == 0
+-      && (st.st_mode & 07777) == 01777)
+-    {
+-      long rc = INTERNAL_SYSCALL_CALL (mkdirat, root, key, 0700);
+-      if (!rc || rc == -EEXIST)
+-        fd = INTERNAL_SYSCALL_CALL (openat, root, key, flags, 0);
+-    }
++      && (st.st_mode & 07777) == 0711)
++    fd = INTERNAL_SYSCALL_CALL (openat, root, key, O_RDONLY | flags, 0);
+   __close_nocancel (root);
+   if (fd < 0) return -1;
+-  char actual[sizeof label];
++  char actual[sizeof object];
+   long got = INTERNAL_SYSCALL_CALL (fgetxattr, fd, "security.SMACK64", actual,
+                                     sizeof actual);
+-  if (__fstat64_time64 (fd, &st) || st.st_uid != uid[0]
+-      || (st.st_mode & 07777) != 0700 || got != n || memcmp (label, actual, n))
++  char transmute[8];
++  long tm = INTERNAL_SYSCALL_CALL (fgetxattr, fd, "security.SMACK64TRANSMUTE",
++                                   transmute, sizeof transmute);
++  size_t object_len = strlen (object);
++  if (__fstat64_time64 (fd, &st) || st.st_uid != uid[0] || st.st_gid != gid[0]
++      || (st.st_mode & 07777) != 0700 || got != object_len
++      || memcmp (object, actual, object_len)
++      || tm != 4 || memcmp ("TRUE", transmute, 4))
+     { __close_nocancel (fd); return -1; }
+   return fd;
+ }
+@@ -223,12 +229,19 @@
+ }
+ 
+ static bool
+-safe_file (int fd, uint32_t length)
++safe_file (int dir, int fd, uint32_t length)
+ {
+   struct __stat64_t64 st;
+-  return !__fstat64_time64 (fd, &st) && S_ISREG (st.st_mode)
+-    && st.st_uid == INTERNAL_SYSCALL_CALL (getuid32)
+-    && (st.st_mode & 0222) == 0 && st.st_size == length;
++  if (__fstat64_time64 (fd, &st) || !S_ISREG (st.st_mode)
++      || st.st_uid != INTERNAL_SYSCALL_CALL (getuid32)
++      || (st.st_mode & 07777) != 0400 || st.st_size != length)
++    return false;
++  char expected[256], actual[256];
++  long n = INTERNAL_SYSCALL_CALL (fgetxattr, dir, "security.SMACK64", expected,
++                                  sizeof expected);
++  long got = INTERNAL_SYSCALL_CALL (fgetxattr, fd, "security.SMACK64", actual,
++                                    sizeof actual);
++  return n > 0 && got == n && memcmp (expected, actual, n) == 0;
+ }
+ 
+ /* Inspect the selected file, before any hint is passed to mmap. */
+@@ -282,7 +295,7 @@
+   if (fd < 0)
+     { account (RECORD_IO, begin); return fd == -ENOENT ? FIRST : BAD_FILE; }
+   ++record_reads;
+-  bool ok = safe_file (fd, sizeof *rec) && read_at (fd, rec, sizeof *rec, 0);
++  bool ok = safe_file (dir, fd, sizeof *rec) && read_at (fd, rec, sizeof *rec, 0);
+   __close_nocancel (fd);
+   account (RECORD_IO, begin);
+   if (!ok || rec->version != 3 || !rec->base || rec->base % GLRO(dl_pagesize)) return BAD_FILE;
+@@ -475,7 +488,7 @@
+           bool ok = TIMED (WRITE, __write_nocancel (fd, data, r->image_size)) == r->image_size;
+           int reader = ok ? open_item (dir, key, ".image.tmp", O_RDONLY) : -1;
+           struct __stat64_t64 written, pinned;
+-          ok = reader >= 0 && safe_file (reader, r->image_size)
++          ok = reader >= 0 && safe_file (dir, reader, r->image_size)
+             && __fstat64_time64 (fd, &written) == 0
+             && __fstat64_time64 (reader, &pinned) == 0
+             && written.st_ino == pinned.st_ino && written.st_dev == pinned.st_dev;
+@@ -506,7 +519,7 @@
+   if (fd < 0)
+     return IO;
+   enum status st = BAD_LENGTH;
+-  if (safe_file (fd, l->l_sr_extent))
++  if (safe_file (dir, fd, l->l_sr_extent))
+     {
+       void *view = TIMED (VIEW, __mmap (NULL, l->l_sr_extent, PROT_READ, MAP_PRIVATE, fd, 0));
+       if (view == MAP_FAILED)

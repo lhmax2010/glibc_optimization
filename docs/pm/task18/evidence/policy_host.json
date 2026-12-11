@@ -1,0 +1,143 @@
+{
+  "kernel_inputs": "test UID, label and owner metadata, real capget and file modes",
+  "qemu": "qemu-arm version 5.2.0",
+  "production_loader_sha256": "d9f76f27239c8f16de4739987b88459f773cf566ecdf9ce6c75c256b929e9333",
+  "instrumented_loader_sha256": "371da08727a9b010da1224a5ad390c0c13a8583806563fe2ff32a00937115add",
+  "runs": [
+    {
+      "case": "shipped loader without selection",
+      "correct": true,
+      "reason": "off",
+      "shared_pages": 0,
+      "private_pages": 0,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "capability-free root domain A creates image",
+      "correct": true,
+      "reason": "producer",
+      "shared_pages": 51,
+      "private_pages": 0,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "same root domain consumes image",
+      "correct": true,
+      "reason": "consumer",
+      "shared_pages": 51,
+      "private_pages": 0,
+      "record_hints": 1,
+      "hits": 1
+    },
+    {
+      "case": "image missing",
+      "correct": true,
+      "reason": "io",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 1,
+      "hits": 1
+    },
+    {
+      "case": "one byte changed",
+      "correct": true,
+      "reason": "image-checksum",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 1,
+      "hits": 1
+    },
+    {
+      "case": "stale boot identifier",
+      "correct": true,
+      "reason": "boot",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "image has a foreign object label",
+      "correct": true,
+      "reason": "length",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 1,
+      "hits": 1
+    },
+    {
+      "case": "cache directory lacks transmutation",
+      "correct": true,
+      "reason": "directory",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "cache directory mode invalid",
+      "correct": true,
+      "reason": "directory",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "cache directory owner invalid (injected)",
+      "correct": true,
+      "reason": "directory",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "same UID but different label gets its own image",
+      "correct": true,
+      "reason": "producer",
+      "shared_pages": 51,
+      "private_pages": 0,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "second label reads its own image",
+      "correct": true,
+      "reason": "consumer",
+      "shared_pages": 51,
+      "private_pages": 0,
+      "record_hints": 1,
+      "hits": 1
+    },
+    {
+      "case": "mislabeled directory contains another domain record",
+      "correct": true,
+      "reason": "directory",
+      "shared_pages": 0,
+      "private_pages": 51,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "different UID but same label gets its own image",
+      "correct": true,
+      "reason": "producer",
+      "shared_pages": 51,
+      "private_pages": 0,
+      "record_hints": 0,
+      "hits": 0
+    },
+    {
+      "case": "different UID reads its own image",
+      "correct": true,
+      "reason": "consumer",
+      "shared_pages": 51,
+      "private_pages": 0,
+      "record_hints": 1,
+      "hits": 1
+    }
+  ]
+}

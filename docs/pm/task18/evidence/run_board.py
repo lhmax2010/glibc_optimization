@@ -130,7 +130,7 @@ def run(args):
         else:
             snapshot(board,out,'stock')
         can_enable=verify_label_policy(board,out)
-    def before_enable():
+    def before_enable(board,out):
         if not can_enable:
             raise RuntimeError('active Smack policy permits read and search across observed cache labels')
     if args.stock_only:
