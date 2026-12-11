@@ -1,0 +1,73 @@
+{
+  "boots": [
+    {
+      "state": "initial",
+      "failed": [
+        "D01"
+      ],
+      "roles": {
+        "device_transport": true,
+        "display": true,
+        "application_management": true,
+        "network": true,
+        "package_management": true
+      }
+    },
+    {
+      "state": "network",
+      "failed": [
+        "D01"
+      ],
+      "roles": {
+        "device_transport": true,
+        "display": true,
+        "application_management": true,
+        "network": true,
+        "package_management": true
+      }
+    },
+    {
+      "state": "stock-1",
+      "failed": [],
+      "roles": {
+        "device_transport": true,
+        "display": true,
+        "application_management": true,
+        "network": true,
+        "package_management": true
+      }
+    },
+    {
+      "state": "stock-2",
+      "failed": [],
+      "roles": {
+        "device_transport": true,
+        "display": true,
+        "application_management": true,
+        "network": true,
+        "package_management": true
+      }
+    }
+  ],
+  "wrote_network_configuration": true,
+  "registration": {
+    "image_matches": true,
+    "stock_rpm": "2.40-1.14",
+    "source_revision": "d319f41bce39dbfc2e2c874c55216344dd337b2d",
+    "package_matches": true,
+    "revision_matches": true
+  },
+  "network_change_confirmed": true,
+  "always_running_services": 36,
+  "verified_network_reboots": 3,
+  "same_mask_gateway_mac": true,
+  "stock_config_absent": true,
+  "last_boot_id_read_retried_once": true,
+  "ordinary_disconnect_verified": true,
+  "stock_manifest_match": true,
+  "manifest_entries": 48,
+  "verified_absent_entries": 17,
+  "final_mount_read_only": true,
+  "cleanup_verified": true,
+  "sample_disconnect_verified": true
+}

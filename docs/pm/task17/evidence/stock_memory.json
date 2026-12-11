@@ -1,0 +1,56 @@
+{
+  "sequence": "stock",
+  "attempted": 194,
+  "read": 192,
+  "system_pss_kib": 106821,
+  "totals": {
+    "RELRO_Private_Dirty": 16596,
+    "RELRO_Pss": 17546,
+    "processes": 2688
+  },
+  "coverage": {
+    "readable_nonempty_smaps": 47,
+    "matched_path_vmas": 9890,
+    "attributed_RELRO_vmas": 2628,
+    "attributed_RW_vmas": 2996,
+    "merged_bss_continuations": 178,
+    "empty_smaps": 145
+  },
+  "credential_coverage_nonempty": {
+    "non_root": 34,
+    "root": 13
+  },
+  "distinct_effective_uid_label_pairs": 22,
+  "selected_mappers": {
+    "B0001": 2,
+    "B0004": 2,
+    "B0005": 2,
+    "B0054": 47,
+    "B0056": 3,
+    "B0076": 17,
+    "B0083": 40,
+    "B0090": 18,
+    "B0101": 33,
+    "B0117": 38,
+    "B0134": 1,
+    "B0135": 10,
+    "B0203": 2,
+    "B0204": 36,
+    "B0206": 36,
+    "B0208": 2,
+    "B0216": 36,
+    "B0219": 36,
+    "B0230": 5,
+    "B0231": 16,
+    "B0253": 41,
+    "B0275": 40,
+    "B0295": 36,
+    "B0300": 5,
+    "B0326": 1,
+    "B0344": 7,
+    "B0351": 15,
+    "B0398": 30,
+    "B0407": 9,
+    "B0432": 35
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "scope": "synthetic ARM read-only consumer",
+  "page_bytes": 4096,
+  "emulation": "qemu-arm version 5.2.0",
+  "fixture_elf_sha256": "cc5c5ace5c4e1ed4dba5d84572f477ab1232c41f20793a91f67806d5b9e54469",
+  "runs": [
+    {
+      "case": "valid",
+      "decision": "accepted",
+      "computed_value": 2538928128
+    },
+    {
+      "case": "absent image",
+      "decision": "image-missing",
+      "computed_value": 2538928128
+    },
+    {
+      "case": "one changed byte",
+      "decision": "image-digest",
+      "computed_value": 2538928128
+    },
+    {
+      "case": "foreign manifest owner",
+      "decision": "manifest-owner-or-mode",
+      "computed_value": 2538928128
+    },
+    {
+      "case": "stale boot ID",
+      "decision": "boot-id",
+      "computed_value": 2538928128
+    }
+  ]
+}
