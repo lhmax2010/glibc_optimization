@@ -1,0 +1,104 @@
+{
+  "device": "TV-B",
+  "workload": "local 1080p H.264 playback after a whole-TV reboot",
+  "clip": "2a180e1bf6e455412bcbe504c16a5ea454c47c2f757af9775a88610e574298d9",
+  "first_connection_local": "2026-12-11T06:51:06-08:00",
+  "released_local": "2026-12-11T07:02:21-08:00",
+  "elapsed_s": 675.6,
+  "entered_as_stock": true,
+  "core_digests_matched": true,
+  "original_free_kib": 2972396,
+  "transfer_verified": true,
+  "trial_configuration_applied": false,
+  "runs": [
+    {
+      "phase": "stock",
+      "sequence": 1,
+      "clip_hash_verified": true,
+      "clock_ticks_per_second": 250,
+      "physical_inputs": {
+        "hdmi_sensor_exposed": false,
+        "usb_paths": 4
+      },
+      "idle_health_verified": true,
+      "fresh_boot_verified": true,
+      "reconnect_s": 60.49,
+      "samples": {},
+      "idle_failed_units": [
+        "F01",
+        "F02",
+        "F03",
+        "F04",
+        "F05"
+      ]
+    }
+  ],
+  "completed": false,
+  "first_five_elapsed_s": null,
+  "cleanup": {
+    "removed_clip": true,
+    "stock_on_disk": true,
+    "recovery_reboot_verified": true,
+    "recovery_configuration_verified": true,
+    "ordinary_uid_confirmed": true,
+    "targeted_disconnect_verified": true,
+    "failed_units_at_final_health_check": [
+      "F02",
+      "F05"
+    ],
+    "trial_drop_ins_verified_absent_before_recovery_boot": 7,
+    "final_uid": 5001
+  },
+  "stop_reason": "stock idle sampler rejected by SDB",
+  "entry_failed_units": [
+    "F01",
+    "F02",
+    "F03",
+    "F04",
+    "F05"
+  ],
+  "discovery": "The playback-time main-process and environment check was never reached.",
+  "playback_verified_roles": [],
+  "playback_launches": 0,
+  "scored_runs": 0,
+  "failed_sample": {
+    "attempts": [
+      {
+        "shell_argument_bytes": 3282,
+        "sdb_exit": 1,
+        "diagnostic": "error: service name too long",
+        "stdout_bytes": 0
+      },
+      {
+        "shell_argument_bytes": 3282,
+        "sdb_exit": 1,
+        "diagnostic": "error: service name too long",
+        "stdout_bytes": 0
+      }
+    ],
+    "requested_uptime_s": 480
+  },
+  "host_sampler_repair": {
+    "checks": {
+      "memory": {
+        "calls": 11,
+        "largest_shell_argument_including_status_wrapper_bytes": 448,
+        "host_shell_syntax": "pass"
+      },
+      "counters": {
+        "calls": 10,
+        "largest_shell_argument_including_status_wrapper_bytes": 202,
+        "host_shell_syntax": "pass"
+      }
+    },
+    "validated_on_tv": false
+  },
+  "planned_order": [
+    "stock-1",
+    "off-1",
+    "stock-2",
+    "off-2",
+    "restored-stock-3"
+  ],
+  "conditional_pair_started": false
+}

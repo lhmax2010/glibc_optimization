@@ -179,3 +179,17 @@ The runbook was copied into ignored private storage, checked byte for byte, and 
 The dashes indicate missing observations. The prior interactive idle samples used a different service set and workload and do not fill these cells. Without device measurements, service ownership, switch inheritance, foreground playback, DVDE STREAMON and the EOS duration gate could not be verified. Means and repeat differences for MemAvailable, system Pss and service Pss / Private_Dirty are therefore unavailable. The same applies to service CPU time and minor faults, system CPU and fault rates, and restored-minus-stock drift.
 
 Retain the existing product allocator policy. The host encode supplies a repeatable input; it provides no estimate of the cost or benefit of disabling eager release on the playback path.
+
+## Overnight playback trial with the corrected connection procedure
+
+**The first stock boot produced no usable sample.** The TV accepted the connection, the loader and libc matched the reference digests, and the transferred clip matched its recorded SHA-256 both before and after the stock reboot. The resident-service check passed and the failed-unit set matched the entry set, F01–F05. At the 480-second idle sampling point, SDB rejected the 3,282-byte shell argument with `error: service name too long`. The single retry after reconnecting returned the same diagnostic and zero sample bytes. The trial stopped before launching the player or writing any allocator drop-in. [Session receipt](evidence/scripted_playback_overnight.json) · [Clip identity](evidence/playback_clip.json)
+
+| Planned fresh-boot run | Idle at 480 s | Decoder start +60 / +300 / +600 s | Scored runs |
+| --- | --- | --- | ---: |
+| Stock 1 | Request rejected twice | Playback never started | 0 |
+| Disabled 1, stock 2, disabled 2, restored stock 3 | Runs never started | No samples | 0 |
+| Conditional disabled 3 and stock 4 | First five runs did not finish | No samples | 0 |
+
+System MemAvailable and Pss, per-service Pss and Private_Dirty, playback CPU time and fault rates are unavailable for every state in this series. There is no measured disabled-minus-stock effect or restored-state drift. Retain the current product default pending a scored comparison. The host collector now splits the memory sweep into 11 requests, each at most 448 bytes including the status wrapper. These requests passed host shell syntax checks. Their timing and completeness still need verification on the TV. [Collector and sampling evidence](evidence/scripted_playback_overnight.json)
+
+**TV released at 2026-12-11 07:02:21 PST (UTC−08:00, host local time).** Before the recovery reboot, all seven candidate trial drop-ins were absent. The boot ID changed, resident services passed the health check, and the two failed services at that check, F02 and F05, were already in the entry set. The test clip was removed and its absence verified. The final shell reported UID 5001 and the targeted disconnect was confirmed. The session lasted 675.6 seconds from the first connection attempt. [Recovery and release receipt](evidence/scripted_playback_overnight.json)
