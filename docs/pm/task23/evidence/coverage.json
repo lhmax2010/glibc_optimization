@@ -1,0 +1,56 @@
+{
+  "long-idle": {
+    "attempted": 319,
+    "stable": 318,
+    "sweep_seconds": 15.86,
+    "uptime_seconds": 3653.87,
+    "observed_library_paths": 1265,
+    "matched_library_paths": 1236,
+    "paths_identified_by_device_inode": 4,
+    "unmatched_readonly_dirty_kib": 232,
+    "unmatched_dirty_in_multimapper_objects_kib": 0,
+    "unmatched_objects_also_verified": 0,
+    "scanner": {
+      "readable_nonempty_smaps": 106,
+      "matched_path_vmas": 44220,
+      "attributed_RELRO_vmas": 14434,
+      "attributed_RW_vmas": 16428
+    }
+  },
+  "multi-app": {
+    "attempted": 335,
+    "stable": 334,
+    "sweep_seconds": 24.7,
+    "uptime_seconds": 908.44,
+    "observed_library_paths": 1313,
+    "matched_library_paths": 1313,
+    "paths_identified_by_device_inode": 4,
+    "unmatched_readonly_dirty_kib": 0,
+    "unmatched_dirty_in_multimapper_objects_kib": 0,
+    "unmatched_objects_also_verified": 0,
+    "scanner": {
+      "readable_nonempty_smaps": 112,
+      "matched_path_vmas": 49117,
+      "attributed_RELRO_vmas": 16007,
+      "attributed_RW_vmas": 18252
+    }
+  },
+  "post-playback": {
+    "attempted": 325,
+    "stable": 324,
+    "sweep_seconds": 15.83,
+    "uptime_seconds": 1258.05,
+    "observed_library_paths": 1268,
+    "matched_library_paths": 1268,
+    "paths_identified_by_device_inode": 4,
+    "unmatched_readonly_dirty_kib": 0,
+    "unmatched_dirty_in_multimapper_objects_kib": 0,
+    "unmatched_objects_also_verified": 0,
+    "scanner": {
+      "readable_nonempty_smaps": 107,
+      "matched_path_vmas": 44324,
+      "attributed_RELRO_vmas": 14468,
+      "attributed_RW_vmas": 16466
+    }
+  }
+}

@@ -1,0 +1,34 @@
+diff --git a/elf/dl-shared-relro.c b/elf/dl-shared-relro.c
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -665,6 +665,9 @@
+ void
+ _dl_sr_report (void)
+ {
++  /* Keep ordinary loader diagnostics unchanged without an active policy.  */
++  if (!configured)
++    return;
+   if (GLRO(dl_debug_mask) & DL_DEBUG_STATISTICS)
+     _dl_debug_printf ("SR12 shared=%u private=%u hints=%u hits=%u reason=%s"
+                       " records=%u hashes=%u equal=%u collision=%s\n",
+diff --git a/elf/dl-tunables.list b/elf/dl-tunables.list
+index e086a44aca..40ac5b3776 100644
+--- a/elf/dl-tunables.list
++++ b/elf/dl-tunables.list
+@@ -120,16 +120,4 @@ glibc {
+   rtld {
+-    shared_relro {
+-      type: INT_32
+-      minval: 0
+-      maxval: 1
+-      default: 0
+-    }
+-    shared_relro_dir {
+-      type: STRING
+-    }
+-    shared_relro_list {
+-      type: STRING
+-    }
+     nns {
+       type: SIZE_T
+       minval: 1

@@ -1,0 +1,9 @@
+../0001-arm-shared-relro.patch
+../0002-arm-identity-reservation.patch
+../0003-arm-pre-publication-sharing.patch
+../0004-arm-startup-timing.patch
+../0005-arm-coalesce-relro-runs.patch
+../0006-arm-system-config.patch
+../0007-arm-capability-free-root-domains.patch
+../0008-arm-dedicated-smack-cache-labels.patch
+0009-product-defaults.patch

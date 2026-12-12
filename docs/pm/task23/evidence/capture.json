@@ -1,0 +1,231 @@
+{
+  "device": "TV-C",
+  "verified_connections": 9,
+  "hardware_identifiers": 2,
+  "shell_request_limit": 448,
+  "max_shell_request_bytes": 402,
+  "boots": {
+    "long-idle": {
+      "changed": true,
+      "reconnect_seconds": 62.55,
+      "polls": 2
+    },
+    "initial-multi-app": {
+      "changed": true,
+      "reconnect_seconds": 34.4,
+      "polls": 1
+    },
+    "intermediate-restoration": {
+      "changed": true,
+      "reconnect_seconds": 62.61,
+      "polls": 2
+    },
+    "multi-app": {
+      "changed": true,
+      "reconnect_seconds": 62.6,
+      "polls": 2
+    },
+    "multi-app-repeat": {
+      "changed": true,
+      "reconnect_seconds": 62.56,
+      "polls": 2
+    },
+    "post-playback": {
+      "changed": true,
+      "reconnect_seconds": 61.65,
+      "polls": 2
+    },
+    "restoration": {
+      "changed": true,
+      "reconnect_seconds": 62.55,
+      "polls": 2
+    }
+  },
+  "durations": {
+    "idle_after_services_s": 3600.82,
+    "video_streamon_to_eos_s": 630.255471266,
+    "capture_after_player_close_s": 120.24
+  },
+  "decoder": "MFC",
+  "matched_media_pid": true,
+  "video_digest_matched": true,
+  "app_attempts": [
+    {
+      "alias": "A01",
+      "category": "settings",
+      "launch_uptime_s": 485.98,
+      "interval_from_previous_s": null,
+      "outcome": "running",
+      "closed": true
+    },
+    {
+      "alias": "A02",
+      "category": "guide",
+      "launch_uptime_s": 546.26,
+      "interval_from_previous_s": 60.0,
+      "outcome": "running",
+      "closed": true
+    },
+    {
+      "alias": "A03",
+      "category": "gallery",
+      "launch_uptime_s": 605.81,
+      "interval_from_previous_s": 60.0,
+      "outcome": "exited-in-background",
+      "closed": null
+    },
+    {
+      "alias": "A04",
+      "category": "browser",
+      "launch_uptime_s": 665.65,
+      "interval_from_previous_s": 60.0,
+      "outcome": "launch-or-live-pid-unconfirmed",
+      "closed": null
+    },
+    {
+      "alias": "A05",
+      "category": "help",
+      "launch_uptime_s": 726.26,
+      "interval_from_previous_s": 60.0,
+      "outcome": "running",
+      "closed": true
+    },
+    {
+      "alias": "A06",
+      "category": "gallery",
+      "launch_uptime_s": 786.3,
+      "interval_from_previous_s": 60.0,
+      "outcome": "running",
+      "closed": true
+    }
+  ],
+  "concurrent_apps": 4,
+  "app_condition_issue": null,
+  "earlier_app_capture_discarded": true,
+  "acquired": [
+    "long-idle",
+    "multi-app",
+    "post-playback"
+  ],
+  "healthy": true,
+  "config_hashes_equal": true,
+  "config_units": 7,
+  "clip_removed": true,
+  "verified_uid": 5001,
+  "targeted_disconnect": true,
+  "session_seconds": 8541.78,
+  "verified_app_pids_across_sweep": 4,
+  "four_normal_closes": true,
+  "app_settle_after_launch_reply_s": 122.14,
+  "discarded_four_app_capture": {
+    "reason": "normal_close_unconfirmed",
+    "attempts": [
+      {
+        "category": "settings",
+        "outcome": "running",
+        "closed": true
+      },
+      {
+        "category": "guide",
+        "outcome": "running",
+        "closed": true
+      },
+      {
+        "category": "gallery",
+        "outcome": "exited-in-background",
+        "closed": null
+      },
+      {
+        "category": "browser",
+        "outcome": "launch-or-live-pid-unconfirmed",
+        "closed": null
+      },
+      {
+        "category": "browser",
+        "outcome": "running",
+        "closed": false
+      },
+      {
+        "category": "help",
+        "outcome": "running",
+        "closed": true
+      }
+    ],
+    "counted": false
+  },
+  "session_spans_s": [
+    5146.78,
+    3395.0
+  ],
+  "elapsed_including_gap_s": 8542.25,
+  "discarded_app_protocol": {
+    "reason": "Foreground focus was an extra condition. The accepted protocol uses the launcher's successful PID and verifies its continued residence.",
+    "attempts": 15,
+    "outcomes": [
+      {
+        "category": "settings",
+        "outcome": "running"
+      },
+      {
+        "category": "browser",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "browser",
+        "outcome": "focused-identity-unverified"
+      },
+      {
+        "category": "help",
+        "outcome": "exited-in-background"
+      },
+      {
+        "category": "guide",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "guide",
+        "outcome": "running"
+      },
+      {
+        "category": "help",
+        "outcome": "exited-in-background"
+      },
+      {
+        "category": "gallery",
+        "outcome": "running"
+      },
+      {
+        "category": "media",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "media",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "settings",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "settings",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "settings",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "settings",
+        "outcome": "launch-unconfirmed"
+      },
+      {
+        "category": "settings",
+        "outcome": "pending"
+      }
+    ],
+    "snapshots_scored": 0,
+    "first_release_uid": 5001,
+    "first_disconnect": true,
+    "first_release_config_verified": true
+  }
+}

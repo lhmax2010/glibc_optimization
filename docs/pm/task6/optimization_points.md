@@ -73,3 +73,9 @@ The confirmed native preload cohorts give gross RELRO + RW bounds of 0 KiB at id
 Three public ARMv7l LTO group links reduced relocation-written and allocated writable pages. With unchanged thorvg objects, LLD segment separation reduced protected relocation-written pages from three to two, with one other written page in both layouts. The public package comparison distinguishes verified upstream matches from other proxies. Legacy-crypto migration priorities are based on compatible undefined symbols in the retained ELF population. [Group links](../task22/lto_group_merge.md) · [Compiler and layout comparison](../task22/llvm_vs_gcc_relro.md) · [Crypto migration inventory](../task22/crypto_migration_summary.md)
 
 These rows overlap the same private pages and cannot be added. Public layout page deltas and TV sharing ceilings have different denominators.
+
+## TV-C capability masks and RELRO alignment
+
+Across 5 qualified workload observations, D1 spans 15,256–15,260 KiB, D2 spans 30,640–30,808 KiB and D3 spans 51,628–58,304 KiB. Matching the exact effective capability mask within each D2 group gives 24,856–24,864 KiB. These are ceilings for the hash-matched library population. The product port currently admits only credentials with zero effective, permitted and inheritable capabilities. [Domain bounds](../task23/domain_capmask_bounds.md) · [Capture coverage](../task23/tv_multistate_capture.md) · [Product port and qualification](../task23/product_port_plan.md)
+
+Aligning only the protected payload start gives estimated upper bounds of 12 KiB at idle and 12 KiB during playback. Alignment and domain sharing can remove copies of the same dirty pages. The rows cannot be added. [Archive and actual control layouts](../task23/lld_relro_alignment.md)
