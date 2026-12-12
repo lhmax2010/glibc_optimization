@@ -61,3 +61,5 @@ The scripted 1080p comparison prepared a verified 630-second clip. The initial S
 The overnight TV allocator trial verified the clip digest on a fresh stock boot. SDB rejected the first idle sampling request and its retry before playback or a configuration change. The trial contributes no memory, CPU or page-fault estimate to the optimization comparisons. The stock configuration was verified and the TV released. [Overnight trial and release](../task20/tv_allocator_ab.md#overnight-playback-trial-with-the-corrected-connection-procedure)
 
 The validated collector completed five board sweeps. The subsequent whole-TV playback series yielded 0 scored runs. The allocator trade-off remains unquantified. [Playback measurements and release](../task20/tv_allocator_ab.md#fresh-boot-playback-with-the-validated-collector)
+
+The dedicated TV has the same loader and libc digests as TV-B. Registration found an all-zero CPU serial and a readable onboard storage serial. The identity check remains pending, so Task 21 adds no allocator measurement. [Dedicated TV registration and trial status](../task21/dedicated_tv_allocator_ab.md)

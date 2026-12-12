@@ -1,0 +1,28 @@
+{
+  "device": "TV-C",
+  "baseline": "TV-B",
+  "components": {
+    "loader": {
+      "TV-B": "221365bf548554796c63a3b3c2e81259be9eb245119044075258362c3b7a3e01",
+      "TV-C": "221365bf548554796c63a3b3c2e81259be9eb245119044075258362c3b7a3e01",
+      "identical": true
+    },
+    "libc": {
+      "TV-B": "f9dd2f9b8688f0e8b4800cfac553b9cf4178bd53375c55be997677010e6a6244",
+      "TV-C": "f9dd2f9b8688f0e8b4800cfac553b9cf4178bd53375c55be997677010e6a6244",
+      "identical": true
+    }
+  },
+  "build_identifier_matches_TV_B": false,
+  "cpu_serial_all_zero": true,
+  "device_tree_chassis_serial_available": false,
+  "onboard_storage_serial_present": true,
+  "serial_gate": "Pending confirmation of an on-board storage serial or a chassis serial source",
+  "registration_shell_requests": 33,
+  "largest_registration_shell_request_bytes_with_framing": 291,
+  "last_verified_shell_uid": 5001,
+  "last_connection_disconnected": true,
+  "service_config_writes": 0,
+  "video_transfers": 0,
+  "reboot_requests": 0
+}

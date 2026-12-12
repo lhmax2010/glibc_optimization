@@ -1,0 +1,13 @@
+{
+  "device": "TV-C",
+  "runs": [],
+  "completed": false,
+  "reason": "registration requires a verified device serial",
+  "stock_verified": null,
+  "clip_removed": null,
+  "ordinary_verified": true,
+  "disconnected": true,
+  "rehearsal_started": false,
+  "video_transferred": false,
+  "configuration_modified": false
+}
