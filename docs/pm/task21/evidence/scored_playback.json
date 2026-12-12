@@ -1,0 +1,2521 @@
+{
+  "device": "TV-C",
+  "allocator_reference": "TV-B",
+  "series": "1080p H.264, fresh boot for each run",
+  "decoder_reference": "MFC",
+  "test_clip_sha256": "2a180e1bf6e455412bcbe504c16a5ea454c47c2f757af9775a88610e574298d9",
+  "runs": [
+    {
+      "sequence": 1,
+      "phase": "stock",
+      "attempt": 1,
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 491.489950883,
+      "clip_hash_verified": true,
+      "disposition": {
+        "action": "retry",
+        "reason": "The host polled the decoder log at the +60 s deadline. The sweep began at +67.68 s. The scheduler now keeps log polling deferred through the deadline until the memory sweep starts."
+      },
+      "error": "missed_playback_offset",
+      "new_boot_verified": true,
+      "close_verified": false,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.13,
+          "uptime_after_s": 485.26,
+          "mem_available_kib": 1114768,
+          "system_pss_kib": 410196,
+          "attempted_pids": 328,
+          "pids_with_pss": 111,
+          "roles": {
+            "S02": {
+              "pss_kib": 2641,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1036,
+              "private_dirty_kib": 560,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 863,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7026,
+              "private_dirty_kib": 4156,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 1994,
+              "private_dirty_kib": 1544,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 798,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 559.17,
+          "uptime_after_s": 564.62,
+          "mem_available_kib": 1057272,
+          "system_pss_kib": 461400,
+          "attempted_pids": 340,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35739,
+              "private_dirty_kib": 29080,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2625,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1304,
+              "private_dirty_kib": 696,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1181,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7977,
+              "private_dirty_kib": 4848,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2018,
+              "private_dirty_kib": 1556,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22683,
+              "private_dirty_kib": 13296,
+              "process_count": 1
+            }
+          }
+        }
+      }
+    },
+    {
+      "sequence": 1,
+      "phase": "stock",
+      "attempt": 2,
+      "scored": true,
+      "qualification": "within_duration_gate",
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 491.608537716,
+      "eos": 1121.896708316,
+      "duration": 630.2881706000001,
+      "clip_hash_verified": true,
+      "new_boot_verified": true,
+      "close_verified": true,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.15,
+          "uptime_after_s": 485.4,
+          "mem_available_kib": 1112712,
+          "system_pss_kib": 415443,
+          "attempted_pids": 329,
+          "pids_with_pss": 112,
+          "roles": {
+            "S02": {
+              "pss_kib": 2663,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1039,
+              "private_dirty_kib": 568,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 862,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6100,
+              "private_dirty_kib": 3184,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 1980,
+              "private_dirty_kib": 1532,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 801,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 551.76,
+          "uptime_after_s": 557.0,
+          "mem_available_kib": 1057588,
+          "system_pss_kib": 466782,
+          "attempted_pids": 338,
+          "pids_with_pss": 112,
+          "roles": {
+            "S01": {
+              "pss_kib": 35670,
+              "private_dirty_kib": 29012,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2648,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1311,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1185,
+              "private_dirty_kib": 668,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7299,
+              "private_dirty_kib": 4156,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2008,
+              "private_dirty_kib": 1548,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 797,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22688,
+              "private_dirty_kib": 13328,
+              "process_count": 1
+            }
+          }
+        },
+        "300": {
+          "uptime_before_s": 791.75,
+          "uptime_after_s": 796.91,
+          "mem_available_kib": 1068052,
+          "system_pss_kib": 465552,
+          "attempted_pids": 334,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35297,
+              "private_dirty_kib": 28636,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2648,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1312,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1185,
+              "private_dirty_kib": 668,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7285,
+              "private_dirty_kib": 4176,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2009,
+              "private_dirty_kib": 1548,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 797,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22454,
+              "private_dirty_kib": 13316,
+              "process_count": 1
+            }
+          }
+        },
+        "600": {
+          "uptime_before_s": 1091.76,
+          "uptime_after_s": 1097.03,
+          "mem_available_kib": 1072872,
+          "system_pss_kib": 465979,
+          "attempted_pids": 333,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35389,
+              "private_dirty_kib": 28728,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2648,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1312,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1185,
+              "private_dirty_kib": 668,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7293,
+              "private_dirty_kib": 4184,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2009,
+              "private_dirty_kib": 1548,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 797,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22390,
+              "private_dirty_kib": 13252,
+              "process_count": 1
+            }
+          }
+        }
+      },
+      "playback_counters": {
+        "start_sample_offset_s": 0.321,
+        "end_sample_offset_s": 0.413,
+        "duration_s": 630.38,
+        "busy_cpu_seconds": 356.096,
+        "total_cpu_seconds": 2235.06,
+        "system_faults_per_s": 3336.5620736698506,
+        "system_major_faults_per_s": 1.7560836320949271,
+        "roles": {
+          "APP": {
+            "available": true,
+            "observed_interval_s": 628.557,
+            "cpu_ticks_delta": 7622,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 30.488,
+            "minor_faults": 6291,
+            "start_offset_s": -0.804,
+            "end_offset_s": -2.535
+          },
+          "S01": {
+            "available": true,
+            "observed_interval_s": 630.383,
+            "cpu_ticks_delta": 24273,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 97.092,
+            "minor_faults": 667381,
+            "start_offset_s": 0.517,
+            "end_offset_s": 0.612
+          },
+          "S02": {
+            "available": true,
+            "observed_interval_s": 630.384,
+            "cpu_ticks_delta": 31,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.124,
+            "minor_faults": 426,
+            "start_offset_s": 0.739,
+            "end_offset_s": 0.835
+          },
+          "S03": {
+            "available": true,
+            "observed_interval_s": 630.426,
+            "cpu_ticks_delta": 14,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.056,
+            "minor_faults": 116,
+            "start_offset_s": 0.949,
+            "end_offset_s": 1.087
+          },
+          "S04": {
+            "available": true,
+            "observed_interval_s": 627.916,
+            "cpu_ticks_delta": 2,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.008,
+            "minor_faults": 60,
+            "start_offset_s": 1.159,
+            "end_offset_s": -1.213
+          },
+          "S05": {
+            "available": true,
+            "observed_interval_s": 627.886,
+            "cpu_ticks_delta": 8165,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 32.66,
+            "minor_faults": 346,
+            "start_offset_s": 1.396,
+            "end_offset_s": -1.006
+          },
+          "S06": {
+            "available": true,
+            "observed_interval_s": 627.844,
+            "cpu_ticks_delta": 66,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.264,
+            "minor_faults": 217,
+            "start_offset_s": 1.645,
+            "end_offset_s": -0.799
+          },
+          "S07": {
+            "available": true,
+            "observed_interval_s": 631.113,
+            "cpu_ticks_delta": 0,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.0,
+            "minor_faults": 21,
+            "start_offset_s": -1.407,
+            "end_offset_s": -0.582
+          }
+        },
+        "system_raw": {
+          "ticks_per_second": 250,
+          "cpu_ticks_first": [
+            34215,
+            1,
+            68070,
+            338438,
+            634,
+            0,
+            11305,
+            0
+          ],
+          "cpu_ticks_last": [
+            60804,
+            1,
+            118431,
+            808105,
+            708,
+            0,
+            23379,
+            0
+          ],
+          "pgfault_first": 2001992,
+          "pgfault_last": 4105294,
+          "pgmajfault_first": 17318,
+          "pgmajfault_last": 18425
+        }
+      }
+    },
+    {
+      "sequence": 2,
+      "phase": "off",
+      "attempt": 1,
+      "scored": true,
+      "qualification": "within_duration_gate",
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 495.581304549,
+      "eos": 1125.847894399,
+      "duration": 630.2665898500002,
+      "clip_hash_verified": true,
+      "new_boot_verified": true,
+      "close_verified": true,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.13,
+          "uptime_after_s": 484.75,
+          "mem_available_kib": 1104712,
+          "system_pss_kib": 411063,
+          "attempted_pids": 330,
+          "pids_with_pss": 113,
+          "roles": {
+            "S02": {
+              "pss_kib": 2670,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1039,
+              "private_dirty_kib": 568,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 862,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 5489,
+              "private_dirty_kib": 2584,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2033,
+              "private_dirty_kib": 1584,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 797,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 555.71,
+          "uptime_after_s": 560.76,
+          "mem_available_kib": 1055064,
+          "system_pss_kib": 467759,
+          "attempted_pids": 338,
+          "pids_with_pss": 113,
+          "roles": {
+            "S01": {
+              "pss_kib": 35626,
+              "private_dirty_kib": 28968,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2654,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1315,
+              "private_dirty_kib": 712,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1201,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6892,
+              "private_dirty_kib": 3620,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2057,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 792,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 25376,
+              "private_dirty_kib": 13320,
+              "process_count": 1
+            }
+          }
+        },
+        "300": {
+          "uptime_before_s": 795.72,
+          "uptime_after_s": 800.99,
+          "mem_available_kib": 1069128,
+          "system_pss_kib": 466457,
+          "attempted_pids": 336,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35456,
+              "private_dirty_kib": 28796,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2655,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1316,
+              "private_dirty_kib": 712,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1201,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6866,
+              "private_dirty_kib": 3628,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2057,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 25126,
+              "private_dirty_kib": 13288,
+              "process_count": 1
+            }
+          }
+        },
+        "600": {
+          "uptime_before_s": 1095.72,
+          "uptime_after_s": 1100.75,
+          "mem_available_kib": 1073672,
+          "system_pss_kib": 466558,
+          "attempted_pids": 332,
+          "pids_with_pss": 112,
+          "roles": {
+            "S01": {
+              "pss_kib": 35412,
+              "private_dirty_kib": 28752,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2655,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1316,
+              "private_dirty_kib": 712,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1201,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6866,
+              "private_dirty_kib": 3628,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2057,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 25052,
+              "private_dirty_kib": 13228,
+              "process_count": 1
+            }
+          }
+        }
+      },
+      "playback_counters": {
+        "start_sample_offset_s": -1.861,
+        "end_sample_offset_s": 0.552,
+        "duration_s": 632.68,
+        "busy_cpu_seconds": 408.772,
+        "total_cpu_seconds": 2291.724,
+        "system_faults_per_s": 3339.7404691155084,
+        "system_major_faults_per_s": 1.7307327558955552,
+        "roles": {
+          "APP": {
+            "available": false,
+            "reason": "missing_or_changed_process_at_endpoint",
+            "partial_observation": {
+              "first_offset_from_streamon_s": -0.177,
+              "last_offset_from_eos_s": -28.452,
+              "observed_cpu_s": 28.308,
+              "observed_minor_faults": 2989
+            }
+          },
+          "S01": {
+            "available": true,
+            "observed_interval_s": 632.633,
+            "cpu_ticks_delta": 23140,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 92.56,
+            "minor_faults": 712630,
+            "start_offset_s": -1.65,
+            "end_offset_s": 0.716
+          },
+          "S02": {
+            "available": true,
+            "observed_interval_s": 632.624,
+            "cpu_ticks_delta": 46,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.184,
+            "minor_faults": 413,
+            "start_offset_s": -1.451,
+            "end_offset_s": 0.906
+          },
+          "S03": {
+            "available": true,
+            "observed_interval_s": 630.651,
+            "cpu_ticks_delta": 13,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.052,
+            "minor_faults": 127,
+            "start_offset_s": -1.248,
+            "end_offset_s": -0.864
+          },
+          "S04": {
+            "available": true,
+            "observed_interval_s": 630.648,
+            "cpu_ticks_delta": 4,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.016,
+            "minor_faults": 63,
+            "start_offset_s": -1.048,
+            "end_offset_s": -0.666
+          },
+          "S05": {
+            "available": true,
+            "observed_interval_s": 630.639,
+            "cpu_ticks_delta": 8092,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 32.368,
+            "minor_faults": 301,
+            "start_offset_s": -0.842,
+            "end_offset_s": -0.47
+          },
+          "S06": {
+            "available": true,
+            "observed_interval_s": 630.613,
+            "cpu_ticks_delta": 69,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.276,
+            "minor_faults": 215,
+            "start_offset_s": -0.629,
+            "end_offset_s": -0.282
+          },
+          "S07": {
+            "available": true,
+            "observed_interval_s": 630.581,
+            "cpu_ticks_delta": 2,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.008,
+            "minor_faults": 36,
+            "start_offset_s": -0.407,
+            "end_offset_s": -0.093
+          }
+        },
+        "system_raw": {
+          "ticks_per_second": 250,
+          "cpu_ticks_first": [
+            33369,
+            3,
+            60412,
+            347294,
+            547,
+            0,
+            15042,
+            0
+          ],
+          "cpu_ticks_last": [
+            57312,
+            3,
+            112243,
+            817927,
+            652,
+            0,
+            41461,
+            0
+          ],
+          "pgfault_first": 2001606,
+          "pgfault_last": 4114593,
+          "pgmajfault_first": 17459,
+          "pgmajfault_last": 18554
+        }
+      }
+    },
+    {
+      "sequence": 3,
+      "phase": "stock",
+      "attempt": 1,
+      "scored": true,
+      "qualification": "within_duration_gate",
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 490.784116966,
+      "eos": 1121.002832482,
+      "duration": 630.218715516,
+      "clip_hash_verified": true,
+      "new_boot_verified": true,
+      "close_verified": true,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.14,
+          "uptime_after_s": 484.98,
+          "mem_available_kib": 1111384,
+          "system_pss_kib": 419209,
+          "attempted_pids": 328,
+          "pids_with_pss": 112,
+          "roles": {
+            "S02": {
+              "pss_kib": 2635,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1035,
+              "private_dirty_kib": 564,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 858,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6631,
+              "private_dirty_kib": 3764,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2001,
+              "private_dirty_kib": 1552,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 797,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 550.92,
+          "uptime_after_s": 556.08,
+          "mem_available_kib": 1052516,
+          "system_pss_kib": 470096,
+          "attempted_pids": 343,
+          "pids_with_pss": 112,
+          "roles": {
+            "S01": {
+              "pss_kib": 35637,
+              "private_dirty_kib": 28980,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2619,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1307,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1181,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7687,
+              "private_dirty_kib": 4568,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2024,
+              "private_dirty_kib": 1564,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22670,
+              "private_dirty_kib": 13288,
+              "process_count": 1
+            }
+          }
+        },
+        "300": {
+          "uptime_before_s": 790.92,
+          "uptime_after_s": 796.32,
+          "mem_available_kib": 1062560,
+          "system_pss_kib": 469243,
+          "attempted_pids": 339,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35340,
+              "private_dirty_kib": 28680,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2620,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1181,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7672,
+              "private_dirty_kib": 4592,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2025,
+              "private_dirty_kib": 1564,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22670,
+              "private_dirty_kib": 13284,
+              "process_count": 1
+            }
+          }
+        },
+        "600": {
+          "uptime_before_s": 1090.93,
+          "uptime_after_s": 1095.88,
+          "mem_available_kib": 1069984,
+          "system_pss_kib": 469149,
+          "attempted_pids": 333,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35288,
+              "private_dirty_kib": 28628,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2620,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1181,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7672,
+              "private_dirty_kib": 4592,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2025,
+              "private_dirty_kib": 1564,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22610,
+              "private_dirty_kib": 13224,
+              "process_count": 1
+            }
+          }
+        }
+      },
+      "playback_counters": {
+        "start_sample_offset_s": 0.616,
+        "end_sample_offset_s": 0.317,
+        "duration_s": 629.92,
+        "busy_cpu_seconds": 438.552,
+        "total_cpu_seconds": 2315.256,
+        "system_faults_per_s": 3339.86220472441,
+        "system_major_faults_per_s": 1.6589408178816358,
+        "roles": {
+          "APP": {
+            "available": true,
+            "observed_interval_s": 628.122,
+            "cpu_ticks_delta": 7397,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 29.588,
+            "minor_faults": 3295,
+            "start_offset_s": -0.377,
+            "end_offset_s": -2.474
+          },
+          "S01": {
+            "available": true,
+            "observed_interval_s": 629.897,
+            "cpu_ticks_delta": 22207,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 88.828,
+            "minor_faults": 666692,
+            "start_offset_s": 0.838,
+            "end_offset_s": 0.517
+          },
+          "S02": {
+            "available": true,
+            "observed_interval_s": 629.862,
+            "cpu_ticks_delta": 30,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.12,
+            "minor_faults": 405,
+            "start_offset_s": 1.1,
+            "end_offset_s": 0.743
+          },
+          "S03": {
+            "available": true,
+            "observed_interval_s": 629.837,
+            "cpu_ticks_delta": 12,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.048,
+            "minor_faults": 116,
+            "start_offset_s": 1.337,
+            "end_offset_s": 0.956
+          },
+          "S04": {
+            "available": true,
+            "observed_interval_s": 629.853,
+            "cpu_ticks_delta": 4,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.016,
+            "minor_faults": 68,
+            "start_offset_s": 1.543,
+            "end_offset_s": 1.178
+          },
+          "S05": {
+            "available": true,
+            "observed_interval_s": 627.423,
+            "cpu_ticks_delta": 8060,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 32.24,
+            "minor_faults": 256,
+            "start_offset_s": 1.746,
+            "end_offset_s": -1.049
+          },
+          "S06": {
+            "available": true,
+            "observed_interval_s": 631.155,
+            "cpu_ticks_delta": 69,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.276,
+            "minor_faults": 252,
+            "start_offset_s": -1.771,
+            "end_offset_s": -0.834
+          },
+          "S07": {
+            "available": true,
+            "observed_interval_s": 630.697,
+            "cpu_ticks_delta": 2,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.008,
+            "minor_faults": 21,
+            "start_offset_s": -1.094,
+            "end_offset_s": -0.616
+          }
+        },
+        "system_raw": {
+          "ticks_per_second": 250,
+          "cpu_ticks_first": [
+            32723,
+            1,
+            59993,
+            348542,
+            510,
+            0,
+            9972,
+            0
+          ],
+          "cpu_ticks_last": [
+            70379,
+            1,
+            113520,
+            817648,
+            580,
+            0,
+            28427,
+            0
+          ],
+          "pgfault_first": 1996028,
+          "pgfault_last": 4099874,
+          "pgmajfault_first": 17014,
+          "pgmajfault_last": 18059
+        }
+      }
+    },
+    {
+      "sequence": 4,
+      "phase": "off",
+      "attempt": 1,
+      "scored": true,
+      "qualification": "within_duration_gate",
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 491.326755383,
+      "eos": 1121.645850566,
+      "duration": 630.3190951830001,
+      "clip_hash_verified": true,
+      "new_boot_verified": true,
+      "close_verified": true,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.13,
+          "uptime_after_s": 485.32,
+          "mem_available_kib": 1103224,
+          "system_pss_kib": 417712,
+          "attempted_pids": 332,
+          "pids_with_pss": 112,
+          "roles": {
+            "S02": {
+              "pss_kib": 2641,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1055,
+              "private_dirty_kib": 572,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 862,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 5319,
+              "private_dirty_kib": 2432,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2029,
+              "private_dirty_kib": 1580,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 551.47,
+          "uptime_after_s": 556.98,
+          "mem_available_kib": 1057040,
+          "system_pss_kib": 469165,
+          "attempted_pids": 341,
+          "pids_with_pss": 112,
+          "roles": {
+            "S01": {
+              "pss_kib": 35649,
+              "private_dirty_kib": 28992,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2626,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1307,
+              "private_dirty_kib": 704,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1201,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6775,
+              "private_dirty_kib": 3476,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2056,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 789,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22684,
+              "private_dirty_kib": 13312,
+              "process_count": 1
+            }
+          }
+        },
+        "300": {
+          "uptime_before_s": 791.48,
+          "uptime_after_s": 796.63,
+          "mem_available_kib": 1067556,
+          "system_pss_kib": 468011,
+          "attempted_pids": 334,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35316,
+              "private_dirty_kib": 28656,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2626,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 704,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1201,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6744,
+              "private_dirty_kib": 3484,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2057,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 789,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22458,
+              "private_dirty_kib": 13308,
+              "process_count": 1
+            }
+          }
+        },
+        "600": {
+          "uptime_before_s": 1091.48,
+          "uptime_after_s": 1096.72,
+          "mem_available_kib": 1072476,
+          "system_pss_kib": 468339,
+          "attempted_pids": 334,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35308,
+              "private_dirty_kib": 28648,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2626,
+              "private_dirty_kib": 660,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 704,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1201,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6744,
+              "private_dirty_kib": 3484,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2057,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 789,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22395,
+              "private_dirty_kib": 13248,
+              "process_count": 1
+            }
+          }
+        }
+      },
+      "playback_counters": {
+        "start_sample_offset_s": 0.283,
+        "end_sample_offset_s": 0.324,
+        "duration_s": 630.36,
+        "busy_cpu_seconds": 338.208,
+        "total_cpu_seconds": 2201.96,
+        "system_faults_per_s": 3410.9350212576937,
+        "system_major_faults_per_s": 1.8069039913700107,
+        "roles": {
+          "APP": {
+            "available": true,
+            "observed_interval_s": 628.65,
+            "cpu_ticks_delta": 7499,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 29.996,
+            "minor_faults": 6504,
+            "start_offset_s": -0.878,
+            "end_offset_s": -2.547
+          },
+          "S01": {
+            "available": true,
+            "observed_interval_s": 630.349,
+            "cpu_ticks_delta": 22754,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 91.016,
+            "minor_faults": 682929,
+            "start_offset_s": 0.484,
+            "end_offset_s": 0.514
+          },
+          "S02": {
+            "available": true,
+            "observed_interval_s": 630.337,
+            "cpu_ticks_delta": 32,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.128,
+            "minor_faults": 428,
+            "start_offset_s": 0.719,
+            "end_offset_s": 0.737
+          },
+          "S03": {
+            "available": true,
+            "observed_interval_s": 630.379,
+            "cpu_ticks_delta": 14,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.056,
+            "minor_faults": 118,
+            "start_offset_s": 0.948,
+            "end_offset_s": 1.007
+          },
+          "S04": {
+            "available": true,
+            "observed_interval_s": 630.426,
+            "cpu_ticks_delta": 4,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.016,
+            "minor_faults": 60,
+            "start_offset_s": 1.165,
+            "end_offset_s": 1.272
+          },
+          "S05": {
+            "available": true,
+            "observed_interval_s": 627.819,
+            "cpu_ticks_delta": 8012,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 32.048,
+            "minor_faults": 182,
+            "start_offset_s": 1.392,
+            "end_offset_s": -1.108
+          },
+          "S06": {
+            "available": true,
+            "observed_interval_s": 627.79,
+            "cpu_ticks_delta": 61,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.244,
+            "minor_faults": 209,
+            "start_offset_s": 1.616,
+            "end_offset_s": -0.913
+          },
+          "S07": {
+            "available": true,
+            "observed_interval_s": 631.146,
+            "cpu_ticks_delta": 2,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.008,
+            "minor_faults": 21,
+            "start_offset_s": -1.515,
+            "end_offset_s": -0.689
+          }
+        },
+        "system_raw": {
+          "ticks_per_second": 250,
+          "cpu_ticks_first": [
+            32521,
+            2,
+            62673,
+            341787,
+            599,
+            0,
+            19383,
+            0
+          ],
+          "cpu_ticks_last": [
+            60291,
+            2,
+            117599,
+            807636,
+            688,
+            0,
+            21239,
+            0
+          ],
+          "pgfault_first": 1981823,
+          "pgfault_last": 4131940,
+          "pgmajfault_first": 17193,
+          "pgmajfault_last": 18332
+        }
+      }
+    },
+    {
+      "sequence": 5,
+      "phase": "stock",
+      "attempt": 1,
+      "scored": true,
+      "qualification": "within_duration_gate",
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 490.67581655,
+      "eos": 1120.960975983,
+      "duration": 630.285159433,
+      "clip_hash_verified": true,
+      "new_boot_verified": true,
+      "close_verified": true,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.12,
+          "uptime_after_s": 484.68,
+          "mem_available_kib": 1115780,
+          "system_pss_kib": 417266,
+          "attempted_pids": 327,
+          "pids_with_pss": 111,
+          "roles": {
+            "S02": {
+              "pss_kib": 2393,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1020,
+              "private_dirty_kib": 572,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 863,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7004,
+              "private_dirty_kib": 4140,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 1990,
+              "private_dirty_kib": 1540,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 798,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 550.81,
+          "uptime_after_s": 555.9,
+          "mem_available_kib": 1057580,
+          "system_pss_kib": 468616,
+          "attempted_pids": 338,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35627,
+              "private_dirty_kib": 28968,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2378,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1185,
+              "private_dirty_kib": 668,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7956,
+              "private_dirty_kib": 4844,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2013,
+              "private_dirty_kib": 1552,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22695,
+              "private_dirty_kib": 13308,
+              "process_count": 1
+            }
+          }
+        },
+        "300": {
+          "uptime_before_s": 790.82,
+          "uptime_after_s": 796.04,
+          "mem_available_kib": 1067860,
+          "system_pss_kib": 467044,
+          "attempted_pids": 332,
+          "pids_with_pss": 110,
+          "roles": {
+            "S01": {
+              "pss_kib": 35410,
+              "private_dirty_kib": 28748,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2379,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1186,
+              "private_dirty_kib": 668,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7938,
+              "private_dirty_kib": 4864,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2014,
+              "private_dirty_kib": 1552,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22657,
+              "private_dirty_kib": 13300,
+              "process_count": 1
+            }
+          }
+        },
+        "600": {
+          "uptime_before_s": 1090.82,
+          "uptime_after_s": 1095.72,
+          "mem_available_kib": 1073728,
+          "system_pss_kib": 467164,
+          "attempted_pids": 332,
+          "pids_with_pss": 110,
+          "roles": {
+            "S01": {
+              "pss_kib": 35354,
+              "private_dirty_kib": 28692,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2379,
+              "private_dirty_kib": 644,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 708,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1186,
+              "private_dirty_kib": 668,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7934,
+              "private_dirty_kib": 4860,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2014,
+              "private_dirty_kib": 1552,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 516,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22597,
+              "private_dirty_kib": 13240,
+              "process_count": 1
+            }
+          }
+        }
+      },
+      "playback_counters": {
+        "start_sample_offset_s": 0.334,
+        "end_sample_offset_s": 0.529,
+        "duration_s": 630.48,
+        "busy_cpu_seconds": 493.296,
+        "total_cpu_seconds": 2366.6,
+        "system_faults_per_s": 3430.183352366451,
+        "system_major_faults_per_s": 1.727255424438523,
+        "roles": {
+          "APP": {
+            "available": true,
+            "observed_interval_s": 628.672,
+            "cpu_ticks_delta": 7502,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 30.008,
+            "minor_faults": 6254,
+            "start_offset_s": -0.833,
+            "end_offset_s": -2.447
+          },
+          "S01": {
+            "available": true,
+            "observed_interval_s": 630.464,
+            "cpu_ticks_delta": 23867,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 95.468,
+            "minor_faults": 667211,
+            "start_offset_s": 0.548,
+            "end_offset_s": 0.727
+          },
+          "S02": {
+            "available": true,
+            "observed_interval_s": 630.451,
+            "cpu_ticks_delta": 31,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.124,
+            "minor_faults": 468,
+            "start_offset_s": 0.8,
+            "end_offset_s": 0.966
+          },
+          "S03": {
+            "available": true,
+            "observed_interval_s": 630.471,
+            "cpu_ticks_delta": 12,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.048,
+            "minor_faults": 112,
+            "start_offset_s": 1.029,
+            "end_offset_s": 1.215
+          },
+          "S04": {
+            "available": true,
+            "observed_interval_s": 627.822,
+            "cpu_ticks_delta": 1,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.004,
+            "minor_faults": 55,
+            "start_offset_s": 1.24,
+            "end_offset_s": -1.223
+          },
+          "S05": {
+            "available": true,
+            "observed_interval_s": 627.806,
+            "cpu_ticks_delta": 7860,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 31.44,
+            "minor_faults": 375,
+            "start_offset_s": 1.46,
+            "end_offset_s": -1.018
+          },
+          "S06": {
+            "available": true,
+            "observed_interval_s": 627.816,
+            "cpu_ticks_delta": 65,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.26,
+            "minor_faults": 228,
+            "start_offset_s": 1.678,
+            "end_offset_s": -0.791
+          },
+          "S07": {
+            "available": true,
+            "observed_interval_s": 631.354,
+            "cpu_ticks_delta": 0,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.0,
+            "minor_faults": 20,
+            "start_offset_s": -1.473,
+            "end_offset_s": -0.405
+          }
+        },
+        "system_raw": {
+          "ticks_per_second": 250,
+          "cpu_ticks_first": [
+            32065,
+            4,
+            66485,
+            340204,
+            586,
+            0,
+            24591,
+            0
+          ],
+          "cpu_ticks_last": [
+            65956,
+            4,
+            121688,
+            808440,
+            676,
+            0,
+            58821,
+            0
+          ],
+          "pgfault_first": 2044464,
+          "pgfault_last": 4207126,
+          "pgmajfault_first": 17229,
+          "pgmajfault_last": 18318
+        }
+      }
+    },
+    {
+      "sequence": 6,
+      "phase": "off",
+      "attempt": 1,
+      "scored": true,
+      "qualification": "within_duration_gate",
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 490.640417049,
+      "eos": 1120.919779066,
+      "duration": 630.279362017,
+      "clip_hash_verified": true,
+      "new_boot_verified": true,
+      "close_verified": true,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.14,
+          "uptime_after_s": 484.75,
+          "mem_available_kib": 1117108,
+          "system_pss_kib": 416732,
+          "attempted_pids": 331,
+          "pids_with_pss": 111,
+          "roles": {
+            "S02": {
+              "pss_kib": 2421,
+              "private_dirty_kib": 636,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1048,
+              "private_dirty_kib": 572,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 863,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 6652,
+              "private_dirty_kib": 3780,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2030,
+              "private_dirty_kib": 1580,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 805,
+              "private_dirty_kib": 524,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 550.77,
+          "uptime_after_s": 555.95,
+          "mem_available_kib": 1059064,
+          "system_pss_kib": 467968,
+          "attempted_pids": 340,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35640,
+              "private_dirty_kib": 28980,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2405,
+              "private_dirty_kib": 636,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1312,
+              "private_dirty_kib": 716,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1201,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7740,
+              "private_dirty_kib": 4612,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2057,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 801,
+              "private_dirty_kib": 524,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22717,
+              "private_dirty_kib": 13332,
+              "process_count": 1
+            }
+          }
+        },
+        "300": {
+          "uptime_before_s": 790.78,
+          "uptime_after_s": 795.79,
+          "mem_available_kib": 1068716,
+          "system_pss_kib": 466671,
+          "attempted_pids": 336,
+          "pids_with_pss": 110,
+          "roles": {
+            "S01": {
+              "pss_kib": 35382,
+              "private_dirty_kib": 28720,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2406,
+              "private_dirty_kib": 636,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1312,
+              "private_dirty_kib": 716,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1202,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7714,
+              "private_dirty_kib": 4620,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2058,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 801,
+              "private_dirty_kib": 524,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22463,
+              "private_dirty_kib": 13300,
+              "process_count": 1
+            }
+          }
+        },
+        "600": {
+          "uptime_before_s": 1090.79,
+          "uptime_after_s": 1095.91,
+          "mem_available_kib": 1074128,
+          "system_pss_kib": 466647,
+          "attempted_pids": 332,
+          "pids_with_pss": 110,
+          "roles": {
+            "S01": {
+              "pss_kib": 35350,
+              "private_dirty_kib": 28688,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2406,
+              "private_dirty_kib": 636,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1312,
+              "private_dirty_kib": 716,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1202,
+              "private_dirty_kib": 684,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7714,
+              "private_dirty_kib": 4620,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2058,
+              "private_dirty_kib": 1596,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 801,
+              "private_dirty_kib": 524,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22415,
+              "private_dirty_kib": 13252,
+              "process_count": 1
+            }
+          }
+        }
+      },
+      "playback_counters": {
+        "start_sample_offset_s": 0.55,
+        "end_sample_offset_s": 0.58,
+        "duration_s": 630.31,
+        "busy_cpu_seconds": 645.976,
+        "total_cpu_seconds": 2557.208,
+        "system_faults_per_s": 3455.939141057575,
+        "system_major_faults_per_s": 1.6658469641922231,
+        "roles": {
+          "APP": {
+            "available": true,
+            "observed_interval_s": 628.269,
+            "cpu_ticks_delta": 7361,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 29.444,
+            "minor_faults": 3656,
+            "start_offset_s": -0.398,
+            "end_offset_s": -2.409
+          },
+          "S01": {
+            "available": true,
+            "observed_interval_s": 630.298,
+            "cpu_ticks_delta": 21826,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 87.304,
+            "minor_faults": 719242,
+            "start_offset_s": 0.763,
+            "end_offset_s": 0.782
+          },
+          "S02": {
+            "available": true,
+            "observed_interval_s": 630.289,
+            "cpu_ticks_delta": 32,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.128,
+            "minor_faults": 466,
+            "start_offset_s": 1.025,
+            "end_offset_s": 1.035
+          },
+          "S03": {
+            "available": true,
+            "observed_interval_s": 630.279,
+            "cpu_ticks_delta": 12,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.048,
+            "minor_faults": 120,
+            "start_offset_s": 1.274,
+            "end_offset_s": 1.274
+          },
+          "S04": {
+            "available": true,
+            "observed_interval_s": 627.61,
+            "cpu_ticks_delta": 2,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.008,
+            "minor_faults": 55,
+            "start_offset_s": 1.511,
+            "end_offset_s": -1.159
+          },
+          "S05": {
+            "available": true,
+            "observed_interval_s": 627.591,
+            "cpu_ticks_delta": 7890,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 31.56,
+            "minor_faults": 157,
+            "start_offset_s": 1.745,
+            "end_offset_s": -0.943
+          },
+          "S06": {
+            "available": true,
+            "observed_interval_s": 631.154,
+            "cpu_ticks_delta": 65,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.26,
+            "minor_faults": 207,
+            "start_offset_s": -1.579,
+            "end_offset_s": -0.705
+          },
+          "S07": {
+            "available": true,
+            "observed_interval_s": 630.805,
+            "cpu_ticks_delta": 0,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.0,
+            "minor_faults": 19,
+            "start_offset_s": -0.898,
+            "end_offset_s": -0.373
+          }
+        },
+        "system_raw": {
+          "ticks_per_second": 250,
+          "cpu_ticks_first": [
+            31624,
+            5,
+            61112,
+            343733,
+            530,
+            0,
+            59665,
+            0
+          ],
+          "cpu_ticks_last": [
+            57676,
+            5,
+            109561,
+            821473,
+            598,
+            0,
+            146658,
+            0
+          ],
+          "pgfault_first": 2015295,
+          "pgfault_last": 4193608,
+          "pgmajfault_first": 16866,
+          "pgmajfault_last": 17916
+        }
+      }
+    },
+    {
+      "sequence": 7,
+      "phase": "restored",
+      "attempt": 1,
+      "scored": true,
+      "qualification": "within_duration_gate",
+      "decoder": "MFC",
+      "pid_verified": true,
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "focus_verified": true,
+      "streamon": 491.15990205,
+      "eos": 1121.4410944,
+      "duration": 630.2811923500001,
+      "clip_hash_verified": true,
+      "original_verified": true,
+      "new_boot_verified": true,
+      "close_verified": true,
+      "idle_health_verified": true,
+      "samples": {
+        "idle": {
+          "uptime_before_s": 480.13,
+          "uptime_after_s": 485.0,
+          "mem_available_kib": 1114408,
+          "system_pss_kib": 416486,
+          "attempted_pids": 329,
+          "pids_with_pss": 112,
+          "roles": {
+            "S02": {
+              "pss_kib": 2656,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1031,
+              "private_dirty_kib": 560,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 862,
+              "private_dirty_kib": 472,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 5712,
+              "private_dirty_kib": 2800,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 1992,
+              "private_dirty_kib": 1544,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 797,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            }
+          }
+        },
+        "60": {
+          "uptime_before_s": 551.29,
+          "uptime_after_s": 557.09,
+          "mem_available_kib": 1055576,
+          "system_pss_kib": 467838,
+          "attempted_pids": 338,
+          "pids_with_pss": 112,
+          "roles": {
+            "S01": {
+              "pss_kib": 35655,
+              "private_dirty_kib": 28996,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2641,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1307,
+              "private_dirty_kib": 704,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1181,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7023,
+              "private_dirty_kib": 3788,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2012,
+              "private_dirty_kib": 1552,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22685,
+              "private_dirty_kib": 13296,
+              "process_count": 1
+            }
+          }
+        },
+        "300": {
+          "uptime_before_s": 791.31,
+          "uptime_after_s": 796.43,
+          "mem_available_kib": 1060300,
+          "system_pss_kib": 466193,
+          "attempted_pids": 331,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35401,
+              "private_dirty_kib": 28740,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2641,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 704,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1181,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7001,
+              "private_dirty_kib": 3804,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2012,
+              "private_dirty_kib": 1552,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22429,
+              "private_dirty_kib": 13292,
+              "process_count": 1
+            }
+          }
+        },
+        "600": {
+          "uptime_before_s": 1091.31,
+          "uptime_after_s": 1096.5,
+          "mem_available_kib": 1071284,
+          "system_pss_kib": 466060,
+          "attempted_pids": 333,
+          "pids_with_pss": 111,
+          "roles": {
+            "S01": {
+              "pss_kib": 35385,
+              "private_dirty_kib": 28724,
+              "process_count": 1
+            },
+            "S02": {
+              "pss_kib": 2641,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S03": {
+              "pss_kib": 1308,
+              "private_dirty_kib": 704,
+              "process_count": 1
+            },
+            "S04": {
+              "pss_kib": 1181,
+              "private_dirty_kib": 664,
+              "process_count": 1
+            },
+            "S05": {
+              "pss_kib": 7009,
+              "private_dirty_kib": 3812,
+              "process_count": 1
+            },
+            "S06": {
+              "pss_kib": 2012,
+              "private_dirty_kib": 1552,
+              "process_count": 1
+            },
+            "S07": {
+              "pss_kib": 793,
+              "private_dirty_kib": 520,
+              "process_count": 1
+            },
+            "APP": {
+              "pss_kib": 22349,
+              "private_dirty_kib": 13212,
+              "process_count": 1
+            }
+          }
+        }
+      },
+      "playback_counters": {
+        "start_sample_offset_s": 0.54,
+        "end_sample_offset_s": 0.389,
+        "duration_s": 630.13,
+        "busy_cpu_seconds": 494.748,
+        "total_cpu_seconds": 2367.64,
+        "system_faults_per_s": 3414.8842302382054,
+        "system_major_faults_per_s": 1.7123450716518818,
+        "roles": {
+          "APP": {
+            "available": true,
+            "observed_interval_s": 628.301,
+            "cpu_ticks_delta": 7367,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 29.468,
+            "minor_faults": 5610,
+            "start_offset_s": -0.482,
+            "end_offset_s": -2.462
+          },
+          "S01": {
+            "available": true,
+            "observed_interval_s": 630.123,
+            "cpu_ticks_delta": 22592,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 90.368,
+            "minor_faults": 681815,
+            "start_offset_s": 0.751,
+            "end_offset_s": 0.593
+          },
+          "S02": {
+            "available": true,
+            "observed_interval_s": 630.098,
+            "cpu_ticks_delta": 30,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.12,
+            "minor_faults": 417,
+            "start_offset_s": 0.995,
+            "end_offset_s": 0.811
+          },
+          "S03": {
+            "available": true,
+            "observed_interval_s": 630.066,
+            "cpu_ticks_delta": 13,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.052,
+            "minor_faults": 114,
+            "start_offset_s": 1.222,
+            "end_offset_s": 1.007
+          },
+          "S04": {
+            "available": true,
+            "observed_interval_s": 627.601,
+            "cpu_ticks_delta": 2,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.008,
+            "minor_faults": 59,
+            "start_offset_s": 1.441,
+            "end_offset_s": -1.239
+          },
+          "S05": {
+            "available": true,
+            "observed_interval_s": 627.586,
+            "cpu_ticks_delta": 7645,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 30.58,
+            "minor_faults": 238,
+            "start_offset_s": 1.649,
+            "end_offset_s": -1.046
+          },
+          "S06": {
+            "available": true,
+            "observed_interval_s": 631.057,
+            "cpu_ticks_delta": 62,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.248,
+            "minor_faults": 227,
+            "start_offset_s": -1.627,
+            "end_offset_s": -0.851
+          },
+          "S07": {
+            "available": true,
+            "observed_interval_s": 630.69,
+            "cpu_ticks_delta": 0,
+            "endpoint_within_3s": true,
+            "cpu_seconds": 0.0,
+            "minor_faults": 20,
+            "start_offset_s": -1.051,
+            "end_offset_s": -0.641
+          }
+        },
+        "system_raw": {
+          "ticks_per_second": 250,
+          "cpu_ticks_first": [
+            34851,
+            1,
+            65087,
+            338518,
+            568,
+            0,
+            15185,
+            0
+          ],
+          "cpu_ticks_last": [
+            64563,
+            1,
+            114119,
+            806658,
+            651,
+            0,
+            60128,
+            0
+          ],
+          "pgfault_first": 2043269,
+          "pgfault_last": 4195090,
+          "pgmajfault_first": 16988,
+          "pgmajfault_last": 18067
+        }
+      }
+    }
+  ],
+  "completed": true,
+  "stop_reason": null,
+  "session": {
+    "identity_checks_passed": 9,
+    "shell_requests": 2908,
+    "largest_framed_shell_request_bytes": 441,
+    "clip_verified_after_transfer": true,
+    "restored_service_file_hashes_verified": true,
+    "managed_service_aliases": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07"
+    ],
+    "last_privilege_check": "ordinary",
+    "session_end_local": "2026-12-12T03:59:54-08:00"
+  },
+  "stock_verified": true,
+  "clip_removed": true,
+  "ordinary_uid_verified": true,
+  "targeted_disconnect_verified": true
+}
