@@ -1,13 +1,98 @@
 {
   "device": "TV-C",
-  "runs": [],
+  "runs": [
+    {
+      "sequence": 0,
+      "phase": "rehearsal",
+      "attempt": 1,
+      "qualification": "no_decoder_start",
+      "launch_accepted": true,
+      "launch_exit_matches_result": true,
+      "focus_verified": true,
+      "live_units_verified": [
+        "S01",
+        "S02",
+        "S03",
+        "S04",
+        "S05",
+        "S06",
+        "S07"
+      ],
+      "error": "Required DVDE STREAMON absent during rehearsal",
+      "disposition": {
+        "action": "stop",
+        "reason": "The media service used MFC. The required DVDE STREAMON was absent. A controller retry cannot qualify this decoder path."
+      },
+      "fresh_boot_verified": true,
+      "close_verified": true,
+      "samples": {
+        "idle": {
+          "available": 1110240,
+          "pss": 403032,
+          "before": 480.13,
+          "after": 484.77,
+          "with_pss": 111,
+          "attempted": 329,
+          "roles": {
+            "S02": {
+              "pss": 2639,
+              "dirty": 640
+            },
+            "S03": {
+              "pss": 1056,
+              "dirty": 576
+            },
+            "S04": {
+              "pss": 863,
+              "dirty": 472
+            },
+            "S05": {
+              "pss": 6856,
+              "dirty": 3992
+            },
+            "S06": {
+              "pss": 1991,
+              "dirty": 1540
+            },
+            "S07": {
+              "pss": 798,
+              "dirty": 520
+            }
+          }
+        }
+      },
+      "scored": false
+    }
+  ],
   "completed": false,
-  "reason": "registration requires a verified device serial",
-  "stock_verified": null,
-  "clip_removed": null,
+  "reason": "Required DVDE STREAMON absent during rehearsal",
+  "stock_verified": true,
+  "clip_removed": true,
   "ordinary_verified": true,
   "disconnected": true,
-  "rehearsal_started": false,
-  "video_transferred": false,
-  "configuration_modified": false
+  "session": {
+    "identity_checks_passed": 3,
+    "shell_requests": 296,
+    "largest_framed_shell_request_bytes": 441,
+    "clip_verified_after_transfer": true,
+    "restored_service_file_hashes_verified": false,
+    "managed_service_aliases": [
+      "S01",
+      "S02",
+      "S03",
+      "S04",
+      "S05",
+      "S06",
+      "S07"
+    ],
+    "last_privilege_check": "ordinary",
+    "session_end_local": "2026-12-12T00:52:53-08:00"
+  },
+  "allocator_drop_ins_written": false,
+  "reference": "TV-B",
+  "recovery_new_boot_verified": true,
+  "recovery_stock_check_passed": true,
+  "scored_run_count": 0,
+  "redo_count": 0,
+  "test_clip_sha256": "2a180e1bf6e455412bcbe504c16a5ea454c47c2f757af9775a88610e574298d9"
 }

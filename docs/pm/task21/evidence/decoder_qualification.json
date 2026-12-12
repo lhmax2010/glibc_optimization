@@ -1,0 +1,129 @@
+{
+  "state": "unscored stock rehearsal",
+  "launcher_success_message_seen": true,
+  "observed_decoder": "MFC",
+  "observed_streamon_uptime_s": 490.7436913,
+  "decoder_pid_matched_media_service": true,
+  "required_decoder": "DVDE",
+  "required_streamon_events_observed": 0,
+  "decoder_log_windows_uptime_s": [
+    [
+      477,
+      498
+    ],
+    [
+      490,
+      521
+    ],
+    [
+      513,
+      543
+    ],
+    [
+      535,
+      566
+    ],
+    [
+      558,
+      588
+    ],
+    [
+      580,
+      611
+    ],
+    [
+      603,
+      633
+    ],
+    [
+      625,
+      656
+    ],
+    [
+      648,
+      678
+    ],
+    [
+      670,
+      701
+    ],
+    [
+      693,
+      723
+    ],
+    [
+      715,
+      746
+    ],
+    [
+      738,
+      769
+    ],
+    [
+      761,
+      792
+    ],
+    [
+      784,
+      815
+    ],
+    [
+      807,
+      838
+    ],
+    [
+      830,
+      861
+    ],
+    [
+      853,
+      884
+    ],
+    [
+      876,
+      907
+    ],
+    [
+      899,
+      929
+    ],
+    [
+      921,
+      952
+    ],
+    [
+      944,
+      974
+    ],
+    [
+      966,
+      997
+    ],
+    [
+      989,
+      1019
+    ],
+    [
+      1011,
+      1042
+    ],
+    [
+      1034,
+      1064
+    ],
+    [
+      1056,
+      1087
+    ],
+    [
+      1079,
+      1110
+    ],
+    [
+      1102,
+      1133
+    ]
+  ],
+  "sink_eos_uptime_s": 1120.994329816,
+  "observed_decoder_to_eos_s": 630.250639
+}

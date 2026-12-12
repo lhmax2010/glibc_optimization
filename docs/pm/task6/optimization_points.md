@@ -62,4 +62,4 @@ The overnight TV allocator trial verified the clip digest on a fresh stock boot.
 
 The validated collector completed five board sweeps. The subsequent whole-TV playback series yielded 0 scored runs. The allocator trade-off remains unquantified. [Playback measurements and release](../task20/tv_allocator_ab.md#fresh-boot-playback-with-the-validated-collector)
 
-The dedicated TV has the same loader and libc digests as TV-B. Registration found an all-zero CPU serial and a readable onboard storage serial. The identity check remains pending, so Task 21 adds no allocator measurement. [Dedicated TV registration and trial status](../task21/dedicated_tv_allocator_ab.md)
+The dedicated TV uses TV-B as its allocator reference because the loader and libc digests match. The stock rehearsal reached video sink EOS 630.251 seconds after MFC STREAMON. It did not qualify under the DVDE scoring rule. No disabled run was performed, so Task 21 provides no memory, CPU or page-fault estimate for a change to the allocator default. [Dedicated TV rehearsal](../task21/dedicated_tv_allocator_ab.md)
