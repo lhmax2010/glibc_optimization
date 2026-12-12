@@ -1,0 +1,212 @@
+{
+ "idle": {
+  "managed_parent_rss_kib": [
+   20656
+  ],
+  "children": [
+   {
+    "ordinal": 1,
+    "kind": "launcher"
+   },
+   {
+    "ordinal": 2,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 3,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 4,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 5,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 6,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 7,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 8,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 9,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 10,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 11,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 12,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 13,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 14,
+    "kind": "team launcher"
+   },
+   {
+    "ordinal": 15,
+    "kind": "web"
+   },
+   {
+    "ordinal": 16,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 17,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 18,
+    "kind": "application-defined"
+   },
+   {
+    "ordinal": 19,
+    "kind": "managed"
+   }
+  ],
+  "types": {
+   "launcher": 1,
+   "direct application executable; preload type unobserved": 14,
+   "team launcher": 1,
+   "web": 1,
+   "application-defined": 1,
+   "managed": 1
+  },
+  "confirmed_kib": [
+   0,
+   0
+  ],
+  "unknown_common_kib": [
+   8208,
+   9292
+  ],
+  "unknown_hardware_kib": [
+   9804,
+   11052
+  ]
+ },
+ "playback": {
+  "managed_parent_rss_kib": [
+   20668
+  ],
+  "children": [
+   {
+    "ordinal": 1,
+    "kind": "launcher"
+   },
+   {
+    "ordinal": 2,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 3,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 4,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 5,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 6,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 7,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 8,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 9,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 10,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 11,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 12,
+    "kind": "launcher"
+   },
+   {
+    "ordinal": 13,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 14,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 15,
+    "kind": "team launcher"
+   },
+   {
+    "ordinal": 16,
+    "kind": "web"
+   },
+   {
+    "ordinal": 17,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 18,
+    "kind": "direct application executable; preload type unobserved"
+   },
+   {
+    "ordinal": 19,
+    "kind": "application-defined"
+   },
+   {
+    "ordinal": 20,
+    "kind": "managed"
+   }
+  ],
+  "types": {
+   "launcher": 2,
+   "direct application executable; preload type unobserved": 14,
+   "team launcher": 1,
+   "web": 1,
+   "application-defined": 1,
+   "managed": 1
+  },
+  "confirmed_kib": [
+   0,
+   0
+  ],
+  "unknown_common_kib": [
+   8208,
+   9292
+  ],
+  "unknown_hardware_kib": [
+   9804,
+   11052
+  ]
+ }
+}

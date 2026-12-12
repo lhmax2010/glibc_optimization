@@ -1,0 +1,2339 @@
+[
+ {
+  "alias": "L1253",
+  "tv": {
+   "relro_B": 176128,
+   "relro_pages": 43,
+   "rw_pages": 4,
+   "got_pages": 1,
+   "relro_written": 43,
+   "outside_written": 2,
+   "relocations": 17778,
+   "exports": 5344,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 2105344,
+   "sections": {
+    ".dynamic": [
+     2281112,
+     296
+    ],
+    ".data.rel.ro": [
+     2105360,
+     175752
+    ],
+    ".got": [
+     2281472,
+     1864
+    ]
+   }
+  },
+  "tv_version": "3.0.20",
+  "trials": [
+   {
+    "sha256": "8e1b928dde0e41e22d4931ae8e92927a8f8eb6190b2e1164ada9fc2eb5de9b33",
+    "upstream": "3.5.9",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 22,
+     "GCC": 948
+    },
+    "metrics": {
+     "relro_B": 225280,
+     "relro_written": 55,
+     "outside_written": 2,
+     "relocations": 22521
+    }
+   },
+   {
+    "sha256": "991a6c0d2c5112852ff8e67d12b1b0ba27ab2761f0dcc38b835e516d85eb25bd",
+    "upstream": "3.0.22",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "66ec6fc8cc9fd3cf268ec0b476e952385313baae20e51fe4f53b2864ce6612ef",
+    "upstream": "3.0.22",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 225280,
+   "relro_pages": 55,
+   "rw_pages": 4,
+   "got_pages": 1,
+   "relro_written": 55,
+   "outside_written": 2,
+   "relocations": 22521,
+   "exports": 5805,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 2568192,
+   "sections": {
+    ".dynamic": [
+     2789484,
+     288
+    ],
+    ".data.rel.ro": [
+     2568208,
+     221276
+    ],
+    ".got": [
+     2793472,
+     2012
+    ]
+   }
+  },
+  "proxy_version": "3.5.9",
+  "rpm_sha256": "8e1b928dde0e41e22d4931ae8e92927a8f8eb6190b2e1164ada9fc2eb5de9b33",
+  "match": "different"
+ },
+ {
+  "alias": "L1252",
+  "tv": {
+   "relro_B": 90112,
+   "relro_pages": 22,
+   "rw_pages": 6,
+   "got_pages": 1,
+   "relro_written": 22,
+   "outside_written": 2,
+   "relocations": 10227,
+   "exports": 4376,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 1482752,
+   "sections": {
+    ".dynamic": [
+     1570312,
+     296
+    ],
+    ".data.rel.ro": [
+     1482764,
+     87548
+    ],
+    ".got": [
+     1572864,
+     2016
+    ]
+   }
+  },
+  "tv_version": "1.1.1zh",
+  "trials": [
+   {
+    "sha256": "2aee1da9921970ad83af773366fb174a13821cb33bd59f2cb0fba80a5b8b2919",
+    "upstream": "1.1.1w",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 21,
+     "GCC": 628
+    },
+    "metrics": {
+     "relro_B": 90112,
+     "relro_written": 22,
+     "outside_written": 2,
+     "relocations": 10113
+    }
+   },
+   {
+    "sha256": "7c67f1943084b0ce64bcb2ad7a645fe0ceb79b5b8a92014a137b04bed8479e59",
+    "upstream": "1.1.1w",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "ff658f87a3bd7d48afef79ab168ffa4eef9d11380f41e9a9b1d9d44728173213",
+    "upstream": "1.1.1w",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 90112,
+   "relro_pages": 22,
+   "rw_pages": 6,
+   "got_pages": 1,
+   "relro_written": 22,
+   "outside_written": 2,
+   "relocations": 10113,
+   "exports": 4376,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 1585152,
+   "sections": {
+    ".dynamic": [
+     1672288,
+     288
+    ],
+    ".data.rel.ro": [
+     1585168,
+     87120
+    ],
+    ".got": [
+     1675264,
+     1972
+    ]
+   }
+  },
+  "proxy_version": "1.1.1w",
+  "rpm_sha256": "2aee1da9921970ad83af773366fb174a13821cb33bd59f2cb0fba80a5b8b2919",
+  "match": "different"
+ },
+ {
+  "alias": "L185",
+  "tv": {
+   "relro_B": 311296,
+   "relro_pages": 76,
+   "rw_pages": 48,
+   "got_pages": 3,
+   "relro_written": 76,
+   "outside_written": 8,
+   "relocations": 41113,
+   "exports": 1443,
+   "gcc": true,
+   "clang": false,
+   "relro_start": 16826368,
+   "sections": {
+    ".dynamic": [
+     17134528,
+     312
+    ],
+    ".data.rel.ro": [
+     16827136,
+     307392
+    ],
+    ".got": [
+     17137664,
+     8644
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": []
+ },
+ {
+  "alias": "L2951",
+  "tv": {
+   "relro_B": 2377408,
+   "relro_pages": 581,
+   "rw_pages": 397,
+   "got_pages": 24,
+   "relro_written": 577,
+   "outside_written": 50,
+   "relocations": 446131,
+   "exports": 1198,
+   "gcc": true,
+   "clang": false,
+   "relro_start": 67676480,
+   "sections": {
+    ".dynamic": [
+     69956672,
+     1088
+    ],
+    ".data.rel.ro": [
+     67676992,
+     2279680
+    ],
+    ".got": [
+     69957760,
+     77188
+    ],
+    ".got.plt": [
+     70034948,
+     15412
+    ]
+   }
+  },
+  "tv_version": "130.0.6723.116",
+  "trials": [
+   {
+    "sha256": "ba85d08c8e75dcc1e88325c2aec4c9c9fde17d3e2801daeabf265d2bd427b9bd",
+    "upstream": "1.1.130",
+    "status": "compiler ambiguous or non-GCC",
+    "producer_units": {
+     "other": 31098,
+     "Clang": 49,
+     "GCC": 2
+    },
+    "metrics": {
+     "relro_B": 4378112,
+     "relro_written": 1065,
+     "outside_written": 70,
+     "relocations": 848218
+    }
+   },
+   {
+    "sha256": "6ca45922ae677e6d300f4c65c052f52a5f1960106cfd8165b322442a7629df4c",
+    "upstream": "1.1.130",
+    "status": "compiler ambiguous or non-GCC",
+    "producer_units": {
+     "other": 31549,
+     "Clang": 67
+    },
+    "metrics": {
+     "relro_B": 4418624,
+     "relro_written": 1074,
+     "outside_written": 71,
+     "relocations": 854523
+    }
+   },
+   {
+    "sha256": "52d1ee16323cf525b9e608a466f201ecb12f38f06f1c3f0c186022ca593c3fd3",
+    "upstream": "1.1.120",
+    "status": "compiler ambiguous or non-GCC",
+    "producer_units": {
+     "other": 22756,
+     "Clang": 74
+    },
+    "metrics": {
+     "relro_B": 2363328,
+     "relro_written": 573,
+     "outside_written": 55,
+     "relocations": 448717
+    }
+   }
+  ]
+ },
+ {
+  "alias": "L2118",
+  "tv": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 5,
+   "got_pages": 2,
+   "relro_written": 5,
+   "outside_written": 2,
+   "relocations": 5398,
+   "exports": 6029,
+   "gcc": true,
+   "clang": false,
+   "relro_start": 1646592,
+   "sections": {
+    ".dynamic": [
+     1666496,
+     280
+    ],
+    ".data.rel.ro": [
+     1646664,
+     19832
+    ],
+    ".got": [
+     1667072,
+     6892
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": [
+   {
+    "sha256": "3f3f165535787f6b27efee69ba44c10792c8942f1b38f1a457957eb011a7c60c",
+    "upstream": "14.2.0",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 186
+    },
+    "metrics": {
+     "relro_B": 20480,
+     "relro_written": 5,
+     "outside_written": 2,
+     "relocations": 5402
+    }
+   },
+   {
+    "sha256": "4fee9e71284faed5590c59b5a5f2b848c502a9fa27eb8fcce029cd9ee826a8e2",
+    "upstream": "14.2.0",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "f1a0d5e2a9b5f5bc7e5d8c3ac5f1e63676eba67d62ed1b88d20d0110b46bd516",
+    "upstream": "9.2.0",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 5,
+   "got_pages": 2,
+   "relro_written": 5,
+   "outside_written": 2,
+   "relocations": 5402,
+   "exports": 6029,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 1654784,
+   "sections": {
+    ".dynamic": [
+     1674688,
+     280
+    ],
+    ".data.rel.ro": [
+     1654856,
+     19832
+    ],
+    ".got": [
+     1675264,
+     6908
+    ]
+   }
+  },
+  "proxy_version": "14.2.0",
+  "rpm_sha256": "3f3f165535787f6b27efee69ba44c10792c8942f1b38f1a457957eb011a7c60c",
+  "match": "unverified"
+ },
+ {
+  "alias": "L1633",
+  "tv": {
+   "relro_B": 45056,
+   "relro_pages": 11,
+   "rw_pages": 4,
+   "got_pages": 1,
+   "relro_written": 10,
+   "outside_written": 1,
+   "relocations": 6302,
+   "exports": 4029,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 1273856,
+   "sections": {
+    ".dynamic": [
+     1314620,
+     288
+    ],
+    ".data.rel.ro": [
+     1273864,
+     40756
+    ],
+    ".got": [
+     1318912,
+     1076
+    ]
+   }
+  },
+  "tv_version": "76.1",
+  "trials": [
+   {
+    "sha256": "27d1b8826ef7f0ac5d4dd7336e6e565d109f970af8af5de994cbe6030d8785bf",
+    "upstream": "76.1",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 201
+    },
+    "metrics": {
+     "relro_B": 41024,
+     "relro_written": 11,
+     "outside_written": 1,
+     "relocations": 6264
+    }
+   }
+  ],
+  "proxy": {
+   "relro_B": 41024,
+   "relro_pages": 11,
+   "rw_pages": 5,
+   "got_pages": 1,
+   "relro_written": 11,
+   "outside_written": 1,
+   "relocations": 6264,
+   "exports": 3951,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 1396672,
+   "sections": {
+    ".dynamic": [
+     1437408,
+     288
+    ],
+    ".data.rel.ro": [
+     1396680,
+     40728
+    ],
+    ".got": [
+     1437696,
+     1236
+    ]
+   }
+  },
+  "proxy_version": "76.1",
+  "rpm_sha256": "27d1b8826ef7f0ac5d4dd7336e6e565d109f970af8af5de994cbe6030d8785bf",
+  "match": "same"
+ },
+ {
+  "alias": "L2504",
+  "tv": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 2,
+   "got_pages": 1,
+   "relro_written": 5,
+   "outside_written": 2,
+   "relocations": 4531,
+   "exports": 1648,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 733184,
+   "sections": {
+    ".dynamic": [
+     750840,
+     272
+    ],
+    ".data.rel.ro": [
+     733196,
+     17644
+    ],
+    ".got": [
+     753664,
+     4016
+    ]
+   }
+  },
+  "tv_version": "2.13.5",
+  "trials": [
+   {
+    "sha256": "7e0473c4d1153ae18b9cfc02a1b87fdf8956f039bbe9fa4689610327f3a461c5",
+    "upstream": "2.13.5",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 40
+    },
+    "metrics": {
+     "relro_B": 17060,
+     "relro_written": 5,
+     "outside_written": 2,
+     "relocations": 4383
+    }
+   },
+   {
+    "sha256": "d099cec047fc84477d432d2870afc6184db178a7dc28b5edd5be285eb2aab95b",
+    "upstream": "2.13.5",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 17060,
+   "relro_pages": 5,
+   "rw_pages": 2,
+   "got_pages": 2,
+   "relro_written": 5,
+   "outside_written": 2,
+   "relocations": 4383,
+   "exports": 1648,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 810332,
+   "sections": {
+    ".dynamic": [
+     827116,
+     272
+    ],
+    ".data.rel.ro": [
+     810344,
+     16772
+    ],
+    ".got": [
+     827392,
+     4292
+    ]
+   }
+  },
+  "proxy_version": "2.13.5",
+  "rpm_sha256": "7e0473c4d1153ae18b9cfc02a1b87fdf8956f039bbe9fa4689610327f3a461c5",
+  "match": "same"
+ },
+ {
+  "alias": "L1629",
+  "tv": {
+   "relro_B": 36864,
+   "relro_pages": 9,
+   "rw_pages": 2,
+   "got_pages": 2,
+   "relro_written": 9,
+   "outside_written": 2,
+   "relocations": 8406,
+   "exports": 9881,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 2080768,
+   "sections": {
+    ".dynamic": [
+     2116580,
+     288
+    ],
+    ".data.rel.ro": [
+     2080776,
+     35804
+    ],
+    ".got": [
+     2117632,
+     4552
+    ]
+   }
+  },
+  "tv_version": "76.1",
+  "trials": [
+   {
+    "sha256": "27d1b8826ef7f0ac5d4dd7336e6e565d109f970af8af5de994cbe6030d8785bf",
+    "upstream": "76.1",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 254
+    },
+    "metrics": {
+     "relro_B": 36488,
+     "relro_written": 9,
+     "outside_written": 2,
+     "relocations": 8401
+    }
+   }
+  ],
+  "proxy": {
+   "relro_B": 36488,
+   "relro_pages": 9,
+   "rw_pages": 3,
+   "got_pages": 2,
+   "relro_written": 9,
+   "outside_written": 2,
+   "relocations": 8401,
+   "exports": 9664,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 2273656,
+   "sections": {
+    ".dynamic": [
+     2309852,
+     288
+    ],
+    ".data.rel.ro": [
+     2273664,
+     36188
+    ],
+    ".got": [
+     2310144,
+     4840
+    ]
+   }
+  },
+  "proxy_version": "76.1",
+  "rpm_sha256": "27d1b8826ef7f0ac5d4dd7336e6e565d109f970af8af5de994cbe6030d8785bf",
+  "match": "same"
+ },
+ {
+  "alias": "L1530",
+  "tv": {
+   "relro_B": 16384,
+   "relro_pages": 4,
+   "rw_pages": 3,
+   "got_pages": 2,
+   "relro_written": 3,
+   "outside_written": 2,
+   "relocations": 2731,
+   "exports": 2111,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 1138688,
+   "sections": {
+    ".dynamic": [
+     1150788,
+     312
+    ],
+    ".data.rel.ro": [
+     1138696,
+     12092
+    ],
+    ".got": [
+     1155072,
+     4592
+    ]
+   }
+  },
+  "tv_version": "2.80.5",
+  "trials": [
+   {
+    "sha256": "e7c78d7929857a61487184a56f9f4fbdc24ea947771600bfc0dfb3c2e1aabeb7",
+    "upstream": "2.80.5",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 6,
+     "GCC": 242
+    },
+    "metrics": {
+     "relro_B": 16384,
+     "relro_written": 4,
+     "outside_written": 1,
+     "relocations": 2753
+    }
+   },
+   {
+    "sha256": "478bba6f46f2855dbebd1351c0a8d8285348450052798f9ff469e74970168536",
+    "upstream": "2.80.5",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "bb565c74f04c2e049923abea5a33f5936a9c029b6aca5c87cc412803395f559a",
+    "upstream": "2.80.5",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 16384,
+   "relro_pages": 4,
+   "rw_pages": 2,
+   "got_pages": 2,
+   "relro_written": 4,
+   "outside_written": 1,
+   "relocations": 2753,
+   "exports": 2111,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 1249280,
+   "sections": {
+    ".dynamic": [
+     1260532,
+     312
+    ],
+    ".data.rel.ro": [
+     1249288,
+     11244
+    ],
+    ".got": [
+     1260844,
+     4552
+    ]
+   }
+  },
+  "proxy_version": "2.80.5",
+  "rpm_sha256": "e7c78d7929857a61487184a56f9f4fbdc24ea947771600bfc0dfb3c2e1aabeb7",
+  "match": "same"
+ },
+ {
+  "alias": "L973",
+  "tv": {
+   "relro_B": 65536,
+   "relro_pages": 16,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 16,
+   "outside_written": 1,
+   "relocations": 7931,
+   "exports": 3293,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 1236992,
+   "sections": {
+    ".dynamic": [
+     1298984,
+     320
+    ],
+    ".data.rel.ro": [
+     1237000,
+     61984
+    ],
+    ".got": [
+     1302528,
+     1096
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": []
+ },
+ {
+  "alias": "L1408",
+  "tv": {
+   "relro_B": 77824,
+   "relro_pages": 19,
+   "rw_pages": 14,
+   "got_pages": 7,
+   "relro_written": 19,
+   "outside_written": 8,
+   "relocations": 21681,
+   "exports": 4955,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 2895872,
+   "sections": {
+    ".dynamic": [
+     2970424,
+     424
+    ],
+    ".data.rel.ro": [
+     2895880,
+     74544
+    ],
+    ".got": [
+     2973696,
+     24784
+    ]
+   }
+  },
+  "tv_version": "1.25.1",
+  "trials": [
+   {
+    "sha256": "c85fdef5da14c2ef60275e88573adf1265aa38f21298a68210518ed0fbdea1a0",
+    "upstream": "1.25.1",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 8,
+     "GCC": 229
+    },
+    "metrics": {
+     "relro_B": 36864,
+     "relro_written": 9,
+     "outside_written": 18,
+     "relocations": 22249
+    }
+   },
+   {
+    "sha256": "deb2e4781c94d8f717954a50a49a5b090ccc1e34833017597722a2632e0cea23",
+    "upstream": "1.25.1",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "e6748f3f585809b4a0df15440ea5a166db2bf69b162cccc907b21f1badb61308",
+    "upstream": "1.25.1",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "93cdc97fb9c7be1c4a5bf6baeef5654f1ff6b9b2bc88799048573b948080554f",
+    "upstream": "1.25.1",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "ca870e3dcae256f35180e739e887630e957913e7e63260e85cc19fb521392e13",
+    "upstream": "1.25.1",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "3eb5cc6fa1c996a12d0e2b0c705eb124e83263ba405b744d826bc5f7c0d9e203",
+    "upstream": "1.25.1",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 36864,
+   "relro_pages": 9,
+   "rw_pages": 24,
+   "got_pages": 7,
+   "relro_written": 9,
+   "outside_written": 18,
+   "relocations": 22249,
+   "exports": 4938,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 3461120,
+   "sections": {
+    ".dynamic": [
+     3497204,
+     424
+    ],
+    ".data.rel.ro": [
+     3461128,
+     36076
+    ],
+    ".got": [
+     3497984,
+     27100
+    ]
+   }
+  },
+  "proxy_version": "1.25.1",
+  "rpm_sha256": "c85fdef5da14c2ef60275e88573adf1265aa38f21298a68210518ed0fbdea1a0",
+  "match": "same"
+ },
+ {
+  "alias": "L983",
+  "tv": {
+   "relro_B": 12288,
+   "relro_pages": 3,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 3,
+   "outside_written": 1,
+   "relocations": 687,
+   "exports": 123,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 131072,
+   "sections": {
+    ".dynamic": [
+     141668,
+     264
+    ],
+    ".data.rel.ro": [
+     131084,
+     10584
+    ],
+    ".got": [
+     143360,
+     584
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": [
+   {
+    "sha256": "e40e42da13d84c98b9df5bdbb6eeac09d1956a941f1a453cbb5ad5c1af7ead29",
+    "upstream": "2.41.2",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 9,
+     "GCC": 132
+    },
+    "metrics": {
+     "relro_B": 12288,
+     "relro_written": 3,
+     "outside_written": 1,
+     "relocations": 718
+    }
+   },
+   {
+    "sha256": "91ea00cd57eac35d6bb45fc740aebb35108c2ff90479dfd97a0e37c02078953c",
+    "upstream": "2.39.3",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "9e1dac30e8db3b532f83eb44fcb27417da34d7759ac5509e57c9842f0b79ba8a",
+    "upstream": "2.39.3",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 12288,
+   "relro_pages": 3,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 3,
+   "outside_written": 1,
+   "relocations": 718,
+   "exports": 125,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 151552,
+   "sections": {
+    ".dynamic": [
+     163256,
+     264
+    ],
+    ".data.rel.ro": [
+     151568,
+     11688
+    ],
+    ".got": [
+     163840,
+     708
+    ]
+   }
+  },
+  "proxy_version": "2.41.2",
+  "rpm_sha256": "e40e42da13d84c98b9df5bdbb6eeac09d1956a941f1a453cbb5ad5c1af7ead29",
+  "match": "unverified"
+ },
+ {
+  "alias": "L1054",
+  "tv": {
+   "relro_B": 12288,
+   "relro_pages": 3,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1363,
+   "exports": 4,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 49152,
+   "sections": {
+    ".dynamic": [
+     57260,
+     248
+    ],
+    ".data.rel.ro": [
+     49160,
+     8100
+    ],
+    ".got": [
+     61440,
+     64
+    ]
+   }
+  },
+  "tv_version": "0.4.82",
+  "trials": [
+   {
+    "sha256": "f2f6741e6a650cc713617de42d8bce1e3c3e1009d351254dab511b93717d0d81",
+    "upstream": "0.4.82",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 1
+    },
+    "metrics": {
+     "relro_B": 8368,
+     "relro_written": 3,
+     "outside_written": 1,
+     "relocations": 1364
+    }
+   },
+   {
+    "sha256": "534a0ca2faab9c5f7233fa2873c6b4d19a659a86b450f11ed8c5ef3933fc89cd",
+    "upstream": "0.4.82",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "fb3428a9998c4263bf0d0e765202efe581dee3a8a84cc31e823b20376515d799",
+    "upstream": "0.4.91",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 8368,
+   "relro_pages": 3,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 3,
+   "outside_written": 1,
+   "relocations": 1364,
+   "exports": 4,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 57168,
+   "sections": {
+    ".dynamic": [
+     65276,
+     256
+    ],
+    ".data.rel.ro": [
+     57176,
+     8100
+    ],
+    ".got": [
+     65536,
+     68
+    ]
+   }
+  },
+  "proxy_version": "0.4.82",
+  "rpm_sha256": "f2f6741e6a650cc713617de42d8bce1e3c3e1009d351254dab511b93717d0d81",
+  "match": "same"
+ },
+ {
+  "alias": "L2113",
+  "tv": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 4,
+   "got_pages": 1,
+   "relro_written": 5,
+   "outside_written": 4,
+   "relocations": 3110,
+   "exports": 518,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 344064,
+   "sections": {
+    ".dynamic": [
+     364080,
+     304
+    ],
+    ".data.rel.ro": [
+     344072,
+     20008
+    ],
+    ".got": [
+     364544,
+     2240
+    ]
+   }
+  },
+  "tv_version": "3.0.20",
+  "trials": [
+   {
+    "sha256": "8e1b928dde0e41e22d4931ae8e92927a8f8eb6190b2e1164ada9fc2eb5de9b33",
+    "upstream": "3.5.9",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 5,
+     "GCC": 58
+    },
+    "metrics": {
+     "relro_B": 20480,
+     "relro_written": 5,
+     "outside_written": 4,
+     "relocations": 3023
+    }
+   },
+   {
+    "sha256": "991a6c0d2c5112852ff8e67d12b1b0ba27ab2761f0dcc38b835e516d85eb25bd",
+    "upstream": "3.0.22",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "66ec6fc8cc9fd3cf268ec0b476e952385313baae20e51fe4f53b2864ce6612ef",
+    "upstream": "3.0.22",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 4,
+   "got_pages": 1,
+   "relro_written": 5,
+   "outside_written": 4,
+   "relocations": 3023,
+   "exports": 604,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 421888,
+   "sections": {
+    ".dynamic": [
+     441688,
+     296
+    ],
+    ".data.rel.ro": [
+     421896,
+     19792
+    ],
+    ".got": [
+     442368,
+     2380
+    ]
+   }
+  },
+  "proxy_version": "3.5.9",
+  "rpm_sha256": "8e1b928dde0e41e22d4931ae8e92927a8f8eb6190b2e1164ada9fc2eb5de9b33",
+  "match": "different"
+ },
+ {
+  "alias": "L1489",
+  "tv": {
+   "relro_B": 12288,
+   "relro_pages": 3,
+   "rw_pages": 2,
+   "got_pages": 1,
+   "relro_written": 3,
+   "outside_written": 2,
+   "relocations": 2272,
+   "exports": 1133,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 319488,
+   "sections": {
+    ".dynamic": [
+     330292,
+     344
+    ],
+    ".data.rel.ro": [
+     319504,
+     10788
+    ],
+    ".got": [
+     331776,
+     2464
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": []
+ },
+ {
+  "alias": "L2420",
+  "tv": {
+   "relro_B": 49152,
+   "relro_pages": 12,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 12,
+   "outside_written": 1,
+   "relocations": 3286,
+   "exports": 6,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 475136,
+   "sections": {
+    ".dynamic": [
+     523924,
+     248
+    ],
+    ".data.rel.ro": [
+     475144,
+     48780
+    ],
+    ".got": [
+     524288,
+     64
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": [
+   {
+    "sha256": "788194e1bb90979a354393afe65a862e0d910b98153b9dbba7d3abac0d363491",
+    "upstream": "1.3.7",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 1
+    },
+    "metrics": {
+     "relro_B": 49152,
+     "relro_written": 12,
+     "outside_written": 1,
+     "relocations": 3289
+    }
+   },
+   {
+    "sha256": "275803d6e65b5357fb3b2f454b38b3b44a83be392b332e3137b8706e19101dde",
+    "upstream": "1.3.7",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "3e4df77bf4b07c0a2c739efa0ea68bf8234c8e280cc728be150d912a6ddba162",
+    "upstream": "1.3.7",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 49152,
+   "relro_pages": 12,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 12,
+   "outside_written": 1,
+   "relocations": 3289,
+   "exports": 6,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 483328,
+   "sections": {
+    ".dynamic": [
+     532148,
+     256
+    ],
+    ".data.rel.ro": [
+     483336,
+     48812
+    ],
+    ".got": [
+     532480,
+     76
+    ]
+   }
+  },
+  "proxy_version": "1.3.7",
+  "rpm_sha256": "788194e1bb90979a354393afe65a862e0d910b98153b9dbba7d3abac0d363491",
+  "match": "unverified"
+ },
+ {
+  "alias": "L01",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 0,
+   "relocations": 23,
+   "exports": 39,
+   "gcc": true,
+   "clang": false,
+   "relro_start": 167936,
+   "sections": {
+    ".dynamic": [
+     172496,
+     160
+    ],
+    ".data.rel.ro": [
+     167936,
+     4560
+    ],
+    ".got": [
+     172656,
+     60
+    ]
+   }
+  },
+  "tv_version": "2.40",
+  "trials": [
+   {
+    "sha256": "081ec914507928476bf5a16215e625f9ca4ad91a239c30ee6c254119026babef",
+    "upstream": "2.40",
+    "status": "GCC producer",
+    "producer_units": {
+     "GCC": 120,
+     "other": 22
+    },
+    "metrics": {
+     "relro_B": 8192,
+     "relro_written": 2,
+     "outside_written": 1,
+     "relocations": 27
+    }
+   },
+   {
+    "sha256": "084b7f35bfe7750646c3dd502d232d731f6e302440f48cfc6e7f84f564542fae",
+    "upstream": "2.40",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "eca8b6eee603abd4cfa9391a36e6e5a7d1091e645873d36e3fbe761e27ef19b2",
+    "upstream": "2.30",
+    "status": "ELF unavailable"
+   }
+  ],
+  "proxy": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 27,
+   "exports": 38,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 180224,
+   "sections": {
+    ".dynamic": [
+     184400,
+     168
+    ],
+    ".data.rel.ro": [
+     180224,
+     4176
+    ],
+    ".got": [
+     184568,
+     52
+    ]
+   }
+  },
+  "proxy_version": "2.40",
+  "rpm_sha256": "081ec914507928476bf5a16215e625f9ca4ad91a239c30ee6c254119026babef",
+  "match": "same"
+ },
+ {
+  "alias": "L02",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 6,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1175,
+   "exports": 2976,
+   "gcc": true,
+   "clang": false,
+   "relro_start": 1413120,
+   "sections": {
+    ".dynamic": [
+     1418588,
+     232
+    ],
+    ".data.rel.ro": [
+     1413144,
+     5444
+    ],
+    ".got": [
+     1418820,
+     440
+    ]
+   }
+  },
+  "tv_version": "2.40",
+  "trials": [
+   {
+    "sha256": "081ec914507928476bf5a16215e625f9ca4ad91a239c30ee6c254119026babef",
+    "upstream": "2.40",
+    "status": "GCC producer",
+    "producer_units": {
+     "GCC": 1848,
+     "other": 162
+    },
+    "metrics": {
+     "relro_B": 8192,
+     "relro_written": 2,
+     "outside_written": 1,
+     "relocations": 1173
+    }
+   },
+   {
+    "sha256": "084b7f35bfe7750646c3dd502d232d731f6e302440f48cfc6e7f84f564542fae",
+    "upstream": "2.40",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "eca8b6eee603abd4cfa9391a36e6e5a7d1091e645873d36e3fbe761e27ef19b2",
+    "upstream": "2.30",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 6,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1173,
+   "exports": 2976,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 1433600,
+   "sections": {
+    ".dynamic": [
+     1439068,
+     240
+    ],
+    ".data.rel.ro": [
+     1433624,
+     5444
+    ],
+    ".got": [
+     1439308,
+     432
+    ]
+   }
+  },
+  "proxy_version": "2.40",
+  "rpm_sha256": "081ec914507928476bf5a16215e625f9ca4ad91a239c30ee6c254119026babef",
+  "match": "same"
+ },
+ {
+  "alias": "L2112",
+  "tv": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 4,
+   "got_pages": 1,
+   "relro_written": 5,
+   "outside_written": 4,
+   "relocations": 2887,
+   "exports": 499,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 290816,
+   "sections": {
+    ".dynamic": [
+     309348,
+     304
+    ],
+    ".data.rel.ro": [
+     290824,
+     18524
+    ],
+    ".got": [
+     311296,
+     2008
+    ]
+   }
+  },
+  "tv_version": "1.1.1zh",
+  "trials": [
+   {
+    "sha256": "2aee1da9921970ad83af773366fb174a13821cb33bd59f2cb0fba80a5b8b2919",
+    "upstream": "1.1.1w",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 4,
+     "GCC": 44
+    },
+    "metrics": {
+     "relro_B": 20480,
+     "relro_written": 5,
+     "outside_written": 4,
+     "relocations": 2746
+    }
+   },
+   {
+    "sha256": "7c67f1943084b0ce64bcb2ad7a645fe0ceb79b5b8a92014a137b04bed8479e59",
+    "upstream": "1.1.1w",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "ff658f87a3bd7d48afef79ab168ffa4eef9d11380f41e9a9b1d9d44728173213",
+    "upstream": "1.1.1w",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 4,
+   "got_pages": 1,
+   "relro_written": 5,
+   "outside_written": 4,
+   "relocations": 2746,
+   "exports": 499,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 315392,
+   "sections": {
+    ".dynamic": [
+     333344,
+     296
+    ],
+    ".data.rel.ro": [
+     315400,
+     17944
+    ],
+    ".got": [
+     335872,
+     2004
+    ]
+   }
+  },
+  "proxy_version": "1.1.1w",
+  "rpm_sha256": "2aee1da9921970ad83af773366fb174a13821cb33bd59f2cb0fba80a5b8b2919",
+  "match": "different"
+ },
+ {
+  "alias": "L1271",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1366,
+   "exports": 620,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 237568,
+   "sections": {
+    ".dynamic": [
+     242292,
+     288
+    ],
+    ".data.rel.ro": [
+     237592,
+     4700
+    ],
+    ".got": [
+     242580,
+     1172
+    ]
+   }
+  },
+  "tv_version": "0.26.0",
+  "trials": [
+   {
+    "sha256": "a29b5c986532b04be01653399245103bef8f2ce0f331708e1779ac9d6bd96138",
+    "upstream": "0.27.1",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 60
+    },
+    "metrics": {
+     "relro_B": 8192,
+     "relro_written": 2,
+     "outside_written": 1,
+     "relocations": 1529
+    }
+   },
+   {
+    "sha256": "c42c98d21539c884810b7330d0a4bdc58a037c714f7c71646c527bccef4c0d68",
+    "upstream": "0.25.0",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "784ea03ef9e2ca41feda880a942646b04d954ed37898db12e7fc8419c618a4a5",
+    "upstream": "0.20.0",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1529,
+   "exports": 1199,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 372736,
+   "sections": {
+    ".dynamic": [
+     377476,
+     288
+    ],
+    ".data.rel.ro": [
+     372760,
+     4716
+    ],
+    ".got": [
+     377764,
+     1844
+    ]
+   }
+  },
+  "proxy_version": "0.27.1",
+  "rpm_sha256": "a29b5c986532b04be01653399245103bef8f2ce0f331708e1779ac9d6bd96138",
+  "match": "different"
+ },
+ {
+  "alias": "L2235",
+  "tv": {
+   "relro_B": 32768,
+   "relro_pages": 8,
+   "rw_pages": 9,
+   "got_pages": 1,
+   "relro_written": 8,
+   "outside_written": 1,
+   "relocations": 8131,
+   "exports": 3707,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 1245184,
+   "sections": {
+    ".dynamic": [
+     1275344,
+     304
+    ],
+    ".data.rel.ro": [
+     1245396,
+     29948
+    ],
+    ".got": [
+     1277952,
+     4048
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": []
+ },
+ {
+  "alias": "L1487",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 631,
+   "exports": 69,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 81920,
+   "sections": {
+    ".dynamic": [
+     88440,
+     256
+    ],
+    ".data.rel.ro": [
+     81928,
+     6512
+    ],
+    ".got": [
+     90112,
+     144
+    ]
+   }
+  },
+  "tv_version": "2.6.2",
+  "trials": [
+   {
+    "sha256": "6f1da0c6bdc2401cc23f82f22f35964800b6c340df3894f3112c491db662b41d",
+    "upstream": "2.6.2",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 3
+    },
+    "metrics": {
+     "relro_B": 5648,
+     "relro_written": 2,
+     "outside_written": 1,
+     "relocations": 335
+    }
+   },
+   {
+    "sha256": "ac6e471fd7e45e6bd651c4246c66bd8918602ab1f1c5bd5fc5a2e7974a0c4ac5",
+    "upstream": "2.6.2",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "9412590fcb38ae46ef07e5a32560d15db4378ffd0aaee787cc65f703ae5d7833",
+    "upstream": "2.7.3",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 5648,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 335,
+   "exports": 69,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 92656,
+   "sections": {
+    ".dynamic": [
+     98048,
+     256
+    ],
+    ".data.rel.ro": [
+     92664,
+     5384
+    ],
+    ".got": [
+     98304,
+     156
+    ]
+   }
+  },
+  "proxy_version": "2.6.2",
+  "rpm_sha256": "6f1da0c6bdc2401cc23f82f22f35964800b6c340df3894f3112c491db662b41d",
+  "match": "same"
+ },
+ {
+  "alias": "L1539",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1034,
+   "exports": 478,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 233472,
+   "sections": {
+    ".dynamic": [
+     238268,
+     280
+    ],
+    ".data.rel.ro": [
+     233488,
+     4780
+    ],
+    ".got": [
+     241664,
+     1164
+    ]
+   }
+  },
+  "tv_version": "2.80.5",
+  "trials": [
+   {
+    "sha256": "0ad8afc0a37b2cfa8c99f66c269ae6cecc99ff6268aa8ac0e5acc14cbda56a03",
+    "upstream": "2.80.5",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 6,
+     "GCC": 25
+    },
+    "metrics": {
+     "relro_B": 8192,
+     "relro_written": 2,
+     "outside_written": 1,
+     "relocations": 1031
+    }
+   },
+   {
+    "sha256": "8c30827a72ec1117ed594596b5de151759c1d99898dda97d9dc873d2f026f5c2",
+    "upstream": "2.80.5",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "a85c65bab1dbf0ed26e66e10e675b4d19343a0c51002cbd399113d9bc4f4574e",
+    "upstream": "2.80.5",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 2,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1031,
+   "exports": 478,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 262144,
+   "sections": {
+    ".dynamic": [
+     265848,
+     288
+    ],
+    ".data.rel.ro": [
+     262160,
+     3688
+    ],
+    ".got": [
+     266136,
+     1160
+    ]
+   }
+  },
+  "proxy_version": "2.80.5",
+  "rpm_sha256": "0ad8afc0a37b2cfa8c99f66c269ae6cecc99ff6268aa8ac0e5acc14cbda56a03",
+  "match": "same"
+ },
+ {
+  "alias": "L2136",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 884,
+   "exports": 566,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 311296,
+   "sections": {
+    ".dynamic": [
+     315432,
+     312
+    ],
+    ".data.rel.ro": [
+     311312,
+     4120
+    ],
+    ".got": [
+     315744,
+     1536
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": [
+   {
+    "sha256": "6683ffa368922d05a2e9a46e11fe9ae28662d2b83ab917d9c7b155dd91416ba0",
+    "upstream": "244",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 5,
+     "GCC": 99
+    },
+    "metrics": {
+     "relro_B": 8192,
+     "relro_written": 2,
+     "outside_written": 1,
+     "relocations": 1096
+    }
+   },
+   {
+    "sha256": "7d5315537fa1d8ea6f4ba69310c804da019d1ea994b799c41b735e4661abcc60",
+    "upstream": "244",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "81bb34ec947277fabc3ab40dc7f4c9ce9e51a36ef277e87dbbacc133ff5a1415",
+    "upstream": "244",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 1,
+   "got_pages": 2,
+   "relro_written": 2,
+   "outside_written": 1,
+   "relocations": 1096,
+   "exports": 568,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 569344,
+   "sections": {
+    ".dynamic": [
+     572848,
+     296
+    ],
+    ".data.rel.ro": [
+     569384,
+     3464
+    ],
+    ".got": [
+     573144,
+     1724
+    ]
+   }
+  },
+  "proxy_version": "244",
+  "rpm_sha256": "6683ffa368922d05a2e9a46e11fe9ae28662d2b83ab917d9c7b155dd91416ba0",
+  "match": "unverified"
+ },
+ {
+  "alias": "L2107",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 3,
+   "got_pages": 1,
+   "relro_written": 2,
+   "outside_written": 3,
+   "relocations": 2013,
+   "exports": 336,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 782336,
+   "sections": {
+    ".dynamic": [
+     788852,
+     264
+    ],
+    ".data.rel.ro": [
+     782344,
+     6508
+    ],
+    ".got": [
+     790528,
+     644
+    ]
+   }
+  },
+  "tv_version": "3.50.2",
+  "trials": [
+   {
+    "sha256": "7e1c3454838c1a704dcd8e41298b28becdbbf1cfc5965c05fc18d77586bea71b",
+    "upstream": "3.50.2",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 1
+    },
+    "metrics": {
+     "relro_B": 0,
+     "relro_written": 0,
+     "outside_written": 5,
+     "relocations": 2101
+    }
+   },
+   {
+    "sha256": "5c281fdfd2d0debb7874b86afcbc6c74343e8e6f3e0e2952dece342c8dc7daff",
+    "upstream": "3.50.2",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "a3560c5fbd3dc949bd56876357cd449c5331d00211cf1d5154166c86b6013527",
+    "upstream": "3.51.0",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 0,
+   "relro_pages": 0,
+   "rw_pages": 5,
+   "got_pages": 2,
+   "relro_written": 0,
+   "outside_written": 5,
+   "relocations": 2101,
+   "exports": 336,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 0,
+   "sections": {
+    ".dynamic": [
+     858900,
+     272
+    ],
+    ".data.rel.ro": [
+     853112,
+     5788
+    ],
+    ".got": [
+     859172,
+     1012
+    ]
+   }
+  },
+  "proxy_version": "3.50.2",
+  "rpm_sha256": "7e1c3454838c1a704dcd8e41298b28becdbbf1cfc5965c05fc18d77586bea71b",
+  "match": "same"
+ },
+ {
+  "alias": "L1928",
+  "tv": {
+   "relro_B": 24576,
+   "relro_pages": 6,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 6,
+   "outside_written": 1,
+   "relocations": 1213,
+   "exports": 147,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 458752,
+   "sections": {
+    ".dynamic": [
+     479432,
+     264
+    ],
+    ".data.rel.ro": [
+     458768,
+     20664
+    ],
+    ".got": [
+     483328,
+     296
+    ]
+   }
+  },
+  "tv_version": "0.38.4",
+  "trials": [
+   {
+    "sha256": "91e392babe206eb8dd7e66fd9178b8cb35e8a07c99b44e4f8cdc092a6af8cc03",
+    "upstream": "0.38.4",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 13,
+     "GCC": 35
+    },
+    "metrics": {
+     "relro_B": 24576,
+     "relro_written": 6,
+     "outside_written": 1,
+     "relocations": 1247
+    }
+   },
+   {
+    "sha256": "cf6f600b0293b1ca8145c56ca323a6b9f3df76ae3d1c845994045b67c717056d",
+    "upstream": "0.38.4",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "c1c0b79a26eb18af5c8844a0c7c31d5558f3e9d1386070a9f785d13bb7613320",
+    "upstream": "0.38.4",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 24576,
+   "relro_pages": 6,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 6,
+   "outside_written": 1,
+   "relocations": 1247,
+   "exports": 147,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 495616,
+   "sections": {
+    ".dynamic": [
+     516296,
+     256
+    ],
+    ".data.rel.ro": [
+     495632,
+     20664
+    ],
+    ".got": [
+     520192,
+     432
+    ]
+   }
+  },
+  "proxy_version": "0.38.4",
+  "rpm_sha256": "91e392babe206eb8dd7e66fd9178b8cb35e8a07c99b44e4f8cdc092a6af8cc03",
+  "match": "same"
+ },
+ {
+  "alias": "L2062",
+  "tv": {
+   "relro_B": 8192,
+   "relro_pages": 2,
+   "rw_pages": 2,
+   "got_pages": 2,
+   "relro_written": 2,
+   "outside_written": 2,
+   "relocations": 2600,
+   "exports": 1634,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 806912,
+   "sections": {
+    ".dynamic": [
+     812008,
+     392
+    ],
+    ".data.rel.ro": [
+     806944,
+     5064
+    ],
+    ".got": [
+     815104,
+     5656
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": [
+   {
+    "sha256": "8eeb40240bf00b4932358e4f6561399f3409e518a01fb2e6824931c364ad4f07",
+    "upstream": "2.6.9",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 2,
+     "GCC": 52
+    },
+    "metrics": {
+     "relro_B": 4096,
+     "relro_written": 1,
+     "outside_written": 2,
+     "relocations": 2160
+    }
+   },
+   {
+    "sha256": "ce6a7cf7746e8f50c58af6f4e62e9bef137938d83223ecedb57ca5039ddfb1a2",
+    "upstream": "2.2.5",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "17bd7ac36b41d1aa69435c92692c18b95d9e758783d31a3e8cb2272529e52d86",
+    "upstream": "2.0.10",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 4096,
+   "relro_pages": 1,
+   "rw_pages": 2,
+   "got_pages": 2,
+   "relro_written": 1,
+   "outside_written": 2,
+   "relocations": 2160,
+   "exports": 1564,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 897024,
+   "sections": {
+    ".dynamic": [
+     900440,
+     368
+    ],
+    ".data.rel.ro": [
+     897056,
+     3384
+    ],
+    ".got": [
+     901120,
+     5004
+    ]
+   }
+  },
+  "proxy_version": "2.6.9",
+  "rpm_sha256": "8eeb40240bf00b4932358e4f6561399f3409e518a01fb2e6824931c364ad4f07",
+  "match": "unverified"
+ },
+ {
+  "alias": "L1477",
+  "tv": {
+   "relro_B": 28672,
+   "relro_pages": 7,
+   "rw_pages": 18,
+   "got_pages": 3,
+   "relro_written": 7,
+   "outside_written": 3,
+   "relocations": 7116,
+   "exports": 1865,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 1441792,
+   "sections": {
+    ".dynamic": [
+     1468544,
+     408
+    ],
+    ".data.rel.ro": [
+     1441800,
+     26744
+    ],
+    ".got": [
+     1470464,
+     9192
+    ]
+   }
+  },
+  "tv_version": "1.25.1",
+  "trials": [
+   {
+    "sha256": "70f50bb3705ae10dc6873c28a51cf732edeebd44d02bd9d4cd900e0dfe48d160",
+    "upstream": "1.25.1",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 7,
+     "GCC": 203
+    },
+    "metrics": {
+     "relro_B": 20480,
+     "relro_written": 5,
+     "outside_written": 6,
+     "relocations": 7390
+    }
+   },
+   {
+    "sha256": "d3772071f19cc77633f40f6a2f7d5ac6171a0f4d8f237c6315da4e52affa4fac",
+    "upstream": "1.25.1",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "f764ee128d540904d6fc8623c7797c2c885efbba307d45093eae78252ddef903",
+    "upstream": "1.25.1",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 20480,
+   "relro_pages": 5,
+   "rw_pages": 35,
+   "got_pages": 3,
+   "relro_written": 5,
+   "outside_written": 6,
+   "relocations": 7390,
+   "exports": 1861,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 1818624,
+   "sections": {
+    ".dynamic": [
+     1835832,
+     400
+    ],
+    ".data.rel.ro": [
+     1818632,
+     17200
+    ],
+    ".got": [
+     1839104,
+     10240
+    ]
+   }
+  },
+  "proxy_version": "1.25.1",
+  "rpm_sha256": "70f50bb3705ae10dc6873c28a51cf732edeebd44d02bd9d4cd900e0dfe48d160",
+  "match": "same"
+ },
+ {
+  "alias": "L1711",
+  "tv": {
+   "relro_B": 4096,
+   "relro_pages": 1,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 1,
+   "outside_written": 1,
+   "relocations": 35,
+   "exports": 864,
+   "gcc": true,
+   "clang": false,
+   "relro_start": 307200,
+   "sections": {
+    ".dynamic": [
+     307208,
+     272
+    ],
+    ".got": [
+     307480,
+     140
+    ]
+   }
+  },
+  "tv_version": "2.40",
+  "trials": [
+   {
+    "sha256": "081ec914507928476bf5a16215e625f9ca4ad91a239c30ee6c254119026babef",
+    "upstream": "2.40",
+    "status": "GCC producer",
+    "producer_units": {
+     "other": 7,
+     "GCC": 394
+    },
+    "metrics": {
+     "relro_B": 4096,
+     "relro_written": 1,
+     "outside_written": 1,
+     "relocations": 35
+    }
+   },
+   {
+    "sha256": "084b7f35bfe7750646c3dd502d232d731f6e302440f48cfc6e7f84f564542fae",
+    "upstream": "2.40",
+    "status": "compiler ambiguous or non-GCC"
+   },
+   {
+    "sha256": "eca8b6eee603abd4cfa9391a36e6e5a7d1091e645873d36e3fbe761e27ef19b2",
+    "upstream": "2.30",
+    "status": "compiler ambiguous or non-GCC"
+   }
+  ],
+  "proxy": {
+   "relro_B": 4096,
+   "relro_pages": 1,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 1,
+   "outside_written": 1,
+   "relocations": 35,
+   "exports": 864,
+   "gcc": false,
+   "clang": false,
+   "relro_start": 319488,
+   "sections": {
+    ".dynamic": [
+     319496,
+     280
+    ],
+    ".got": [
+     319776,
+     140
+    ]
+   }
+  },
+  "proxy_version": "2.40",
+  "rpm_sha256": "081ec914507928476bf5a16215e625f9ca4ad91a239c30ee6c254119026babef",
+  "match": "same"
+ },
+ {
+  "alias": "L2223",
+  "tv": {
+   "relro_B": 16384,
+   "relro_pages": 4,
+   "rw_pages": 1,
+   "got_pages": 1,
+   "relro_written": 4,
+   "outside_written": 1,
+   "relocations": 1570,
+   "exports": 490,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 176128,
+   "sections": {
+    ".dynamic": [
+     188824,
+     296
+    ],
+    ".data.rel.ro": [
+     176152,
+     12672
+    ],
+    ".got": [
+     192512,
+     1112
+    ]
+   }
+  },
+  "tv_version": null,
+  "trials": []
+ }
+]

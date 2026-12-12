@@ -63,3 +63,13 @@ The overnight TV allocator trial verified the clip digest on a fresh stock boot.
 The validated collector completed five board sweeps. The subsequent whole-TV playback series yielded 0 scored runs. The allocator trade-off remains unquantified. [Playback measurements and release](../task20/tv_allocator_ab.md#fresh-boot-playback-with-the-validated-collector)
 
 TV-C uses TV-B as its allocator reference. The revised rule accepted MFC for 1080p H.264 playback. All seven scheduled runs qualified. Disabling eager release in the seven service roles changed mean +600-second system Pss by -249 KiB, playback busy CPU time by +35.00 CPU seconds and system fault rate by +33.34 faults/s. These workload deltas overlap other process-memory measurements and cannot be added to the RELRO estimates. [Dedicated TV allocator comparison](../task21/dedicated_tv_allocator_ab.md)
+
+## Dedicated TV domain and linker measurements
+
+On TV-C, the estimated D1, D2 and cross-domain RELRO ceilings are 15,260, 30,640, 51,936 KiB at idle and 15,260, 30,788, 54,528 KiB during hardware-decoded playback. The label and capability distributions, coverage, and capability-free D2 sensitivity accompany the per-library results. [TV domain ceilings](../task22/tv_domain_coverage.md)
+
+The confirmed native preload cohorts give gross RELRO + RW bounds of 0 KiB at idle and 0 KiB during playback. Direct executables with an unobserved preload type are shown separately. [Launcher observations and parent sensitivity](../task22/loader_types_hydra.md)
+
+Three public ARMv7l LTO group links reduced relocation-written and allocated writable pages. With unchanged thorvg objects, LLD segment separation reduced protected relocation-written pages from three to two, with one other written page in both layouts. The public package comparison distinguishes verified upstream matches from other proxies. Legacy-crypto migration priorities are based on compatible undefined symbols in the retained ELF population. [Group links](../task22/lto_group_merge.md) · [Compiler and layout comparison](../task22/llvm_vs_gcc_relro.md) · [Crypto migration inventory](../task22/crypto_migration_summary.md)
+
+These rows overlap the same private pages and cannot be added. Public layout page deltas and TV sharing ceilings have different denominators.

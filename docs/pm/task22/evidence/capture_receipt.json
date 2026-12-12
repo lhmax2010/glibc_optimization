@@ -1,0 +1,41 @@
+{
+ "device": "TV-C",
+ "hardware_pin_components": 2,
+ "verified_connections": 6,
+ "decoder": "MFC",
+ "media_pid_matched": true,
+ "video_sha256_matched": true,
+ "video_sink_duration_s": 630.258,
+ "same_boot": true,
+ "acquisition": "idle and STREAMON +300 s; one full process sweep per state",
+ "session_seconds_until_disconnect_request": [
+  120.13,
+  791.92,
+  757.15,
+  51.17,
+  8.0,
+  4.32
+ ],
+ "maximum_shell_request_bytes": 402,
+ "first_attempt": "Idle parser encountered a non-PID procfs filename beginning with a digit. The clip was removed and ordinary privileges were verified before disconnect. Repeated with a numeric-only PID filter.",
+ "snapshot_commands_sha256": [
+  "05c2143f94a8027e34b33538733cdef2f5212cc427ca66e358ee38a55e894d25",
+  "3c1557a3be990b99bf3430e0cde6c00533ad3375703e15ca623e3fe304bdf9f1"
+ ],
+ "accepted_offset_s": 300.143,
+ "rejected_playback_offset_s": 315.171,
+ "timing_retry": "A log query overlapped the requested sample. The second playback used a dedicated capture deadline after decoder and focus confirmation. Only this sweep contributes playback memory results.",
+ "remaining_mapped_paths": {
+  "attempted": 4,
+  "read": 0,
+  "ordinary_uid": 5001,
+  "disconnected": true
+ },
+ "read_only_supplement": {
+  "attempted": 136,
+  "received": 136
+ },
+ "clip_removed": true,
+ "verified_ordinary_uid": 5001,
+ "targeted_disconnect_verified": true
+}

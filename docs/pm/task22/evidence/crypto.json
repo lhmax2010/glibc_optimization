@@ -1,0 +1,429 @@
+{
+ "dynamic_elf": 1373,
+ "executables": 2,
+ "importers": [
+  {
+   "alias": "L1058",
+   "kind": "library",
+   "count": 3,
+   "categories": {
+    "Low-level digest or cipher": 3
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K005"
+  },
+  {
+   "alias": "L12",
+   "kind": "library",
+   "count": 3,
+   "categories": {
+    "Low-level digest or cipher": 3
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "application directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K003"
+  },
+  {
+   "alias": "L1260",
+   "kind": "library",
+   "count": 4,
+   "categories": {
+    "Certificates and encoding": 4
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K006"
+  },
+  {
+   "alias": "L1262",
+   "kind": "library",
+   "count": 172,
+   "categories": {
+    "Certificates and encoding": 59,
+    "I/O and diagnostics": 28,
+    "Keys and parameters": 17,
+    "Other ABI": 23,
+    "Low-level digest or cipher": 9,
+    "Provider and algorithm selection": 34,
+    "Randomness": 2
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K011"
+  },
+  {
+   "alias": "L14",
+   "kind": "library",
+   "count": 163,
+   "categories": {
+    "Certificates and encoding": 60,
+    "I/O and diagnostics": 14,
+    "Keys and parameters": 64,
+    "Other ABI": 6,
+    "Provider and algorithm selection": 19
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "application directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K009"
+  },
+  {
+   "alias": "L1432",
+   "kind": "library",
+   "count": 12,
+   "categories": {
+    "I/O and diagnostics": 2,
+    "Provider and algorithm selection": 10
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K008"
+  },
+  {
+   "alias": "L1661",
+   "kind": "library",
+   "count": 15,
+   "categories": {
+    "I/O and diagnostics": 4,
+    "Provider and algorithm selection": 10,
+    "Keys and parameters": 1
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K010"
+  },
+  {
+   "alias": "L1927",
+   "kind": "library",
+   "count": 2,
+   "categories": {
+    "Other ABI": 1,
+    "Low-level digest or cipher": 1
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K013"
+  },
+  {
+   "alias": "L2051",
+   "kind": "library",
+   "count": 6,
+   "categories": {
+    "Provider and algorithm selection": 6
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K017"
+  },
+  {
+   "alias": "L2112",
+   "kind": "library",
+   "count": 432,
+   "categories": {
+    "Certificates and encoding": 88,
+    "Other ABI": 84,
+    "I/O and diagnostics": 48,
+    "Keys and parameters": 47,
+    "Provider and algorithm selection": 147,
+    "Low-level digest or cipher": 16,
+    "Randomness": 2
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K012"
+  },
+  {
+   "alias": "L2115",
+   "kind": "library",
+   "count": 14,
+   "categories": {
+    "I/O and diagnostics": 7,
+    "Provider and algorithm selection": 3,
+    "Certificates and encoding": 4
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K016"
+  },
+  {
+   "alias": "L2240",
+   "kind": "library",
+   "count": 6,
+   "categories": {
+    "I/O and diagnostics": 6
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K019"
+  },
+  {
+   "alias": "L2288",
+   "kind": "library",
+   "count": 103,
+   "categories": {
+    "Certificates and encoding": 59,
+    "I/O and diagnostics": 14,
+    "Other ABI": 9,
+    "Keys and parameters": 9,
+    "Provider and algorithm selection": 12
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K020"
+  },
+  {
+   "alias": "L2319",
+   "kind": "library",
+   "count": 143,
+   "categories": {
+    "Low-level digest or cipher": 15,
+    "I/O and diagnostics": 2,
+    "Keys and parameters": 72,
+    "Provider and algorithm selection": 48,
+    "Randomness": 2,
+    "Certificates and encoding": 4
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K021"
+  },
+  {
+   "alias": "L2514",
+   "kind": "library",
+   "count": 15,
+   "categories": {
+    "Provider and algorithm selection": 8,
+    "Low-level digest or cipher": 5,
+    "Other ABI": 1,
+    "Randomness": 1
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K014"
+  },
+  {
+   "alias": "L2954",
+   "kind": "library",
+   "count": 6,
+   "categories": {
+    "Other ABI": 2,
+    "Certificates and encoding": 4
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "module or other directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K007"
+  },
+  {
+   "alias": "L2959",
+   "kind": "library",
+   "count": 2,
+   "categories": {
+    "Provider and algorithm selection": 1,
+    "Low-level digest or cipher": 1
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "module or other directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K015"
+  },
+  {
+   "alias": "L3022",
+   "kind": "library",
+   "count": 16,
+   "categories": {
+    "I/O and diagnostics": 4,
+    "Provider and algorithm selection": 8,
+    "Keys and parameters": 2,
+    "Certificates and encoding": 2
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "module or other directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K018"
+  },
+  {
+   "alias": "L33",
+   "kind": "library",
+   "count": 1,
+   "categories": {
+    "Provider and algorithm selection": 1
+   },
+   "importer_verified": true,
+   "package_verified": false,
+   "installation_class": "application directory",
+   "owner_evidence": "unverified",
+   "observed_current": true,
+   "package_alias": null
+  },
+  {
+   "alias": "L39",
+   "kind": "library",
+   "count": 11,
+   "categories": {
+    "I/O and diagnostics": 2,
+    "Provider and algorithm selection": 9
+   },
+   "importer_verified": true,
+   "package_verified": false,
+   "installation_class": "application directory",
+   "owner_evidence": "unverified",
+   "observed_current": true,
+   "package_alias": null
+  },
+  {
+   "alias": "L57",
+   "kind": "library",
+   "count": 32,
+   "categories": {
+    "I/O and diagnostics": 7,
+    "Other ABI": 2,
+    "Provider and algorithm selection": 12,
+    "Randomness": 1,
+    "Keys and parameters": 1,
+    "Low-level digest or cipher": 2,
+    "Certificates and encoding": 7
+   },
+   "importer_verified": true,
+   "package_verified": false,
+   "installation_class": "application directory",
+   "owner_evidence": "unverified",
+   "observed_current": true,
+   "package_alias": null
+  },
+  {
+   "alias": "L59",
+   "kind": "library",
+   "count": 17,
+   "categories": {
+    "I/O and diagnostics": 7,
+    "Provider and algorithm selection": 3,
+    "Other ABI": 1,
+    "Low-level digest or cipher": 2,
+    "Certificates and encoding": 4
+   },
+   "importer_verified": true,
+   "package_verified": false,
+   "installation_class": "application directory",
+   "owner_evidence": "unverified",
+   "observed_current": true,
+   "package_alias": null
+  },
+  {
+   "alias": "L858",
+   "kind": "library",
+   "count": 10,
+   "categories": {
+    "Provider and algorithm selection": 10
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K001"
+  },
+  {
+   "alias": "L90",
+   "kind": "library",
+   "count": 6,
+   "categories": {
+    "Provider and algorithm selection": 6
+   },
+   "importer_verified": true,
+   "package_verified": false,
+   "installation_class": "application directory",
+   "owner_evidence": "unverified",
+   "observed_current": true,
+   "package_alias": null
+  },
+  {
+   "alias": "L929",
+   "kind": "library",
+   "count": 106,
+   "categories": {
+    "Low-level digest or cipher": 3,
+    "Certificates and encoding": 47,
+    "I/O and diagnostics": 7,
+    "Keys and parameters": 24,
+    "Provider and algorithm selection": 20,
+    "Other ABI": 4,
+    "Randomness": 1
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "system library directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K002"
+  },
+  {
+   "alias": "N0028",
+   "kind": "library",
+   "count": 4,
+   "categories": {
+    "Other ABI": 1,
+    "Provider and algorithm selection": 1,
+    "Low-level digest or cipher": 1,
+    "Randomness": 1
+   },
+   "importer_verified": true,
+   "package_verified": true,
+   "installation_class": "module or other directory",
+   "owner_evidence": "TV RPM file-owner query",
+   "observed_current": true,
+   "package_alias": "K004"
+  }
+ ]
+}

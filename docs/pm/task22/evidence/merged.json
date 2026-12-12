@@ -1,0 +1,365 @@
+[
+ {
+  "aliases": [
+   "L983",
+   "L1783"
+  ],
+  "separate": {
+   "L983": {
+    "relro_B": 15904,
+    "relro_pages": 4,
+    "rw_pages": 1,
+    "got_pages": 2,
+    "relro_written": 4,
+    "outside_written": 1,
+    "relocations": 922,
+    "exports": 583,
+    "gcc": true,
+    "clang": true,
+    "relro_start": 426464,
+    "sections": {
+     ".dynamic": [
+      438116,
+      200
+     ],
+     ".data.rel.ro": [
+      426476,
+      11640
+     ],
+     ".got": [
+      438316,
+      56
+     ],
+     ".got.plt": [
+      504312,
+      1548
+     ]
+    }
+   },
+   "L1783": {
+    "relro_B": 6560,
+    "relro_pages": 2,
+    "rw_pages": 1,
+    "got_pages": 2,
+    "relro_written": 2,
+    "outside_written": 1,
+    "relocations": 621,
+    "exports": 330,
+    "gcc": true,
+    "clang": true,
+    "relro_start": 489056,
+    "sections": {
+     ".dynamic": [
+      491420,
+      232
+     ],
+     ".data.rel.ro": [
+      489064,
+      2356
+     ],
+     ".got": [
+      491652,
+      64
+     ],
+     ".got.plt": [
+      557288,
+      1524
+     ]
+    }
+   }
+  },
+  "merged": {
+   "relro_B": 16464,
+   "relro_pages": 5,
+   "rw_pages": 1,
+   "got_pages": 2,
+   "relro_written": 5,
+   "outside_written": 1,
+   "relocations": 945,
+   "exports": 910,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 733104,
+   "sections": {
+    ".dynamic": [
+     747112,
+     200
+    ],
+    ".data.rel.ro": [
+     733116,
+     13996
+    ],
+    ".got": [
+     747312,
+     60
+    ],
+    ".got.plt": [
+     813340,
+     740
+    ]
+   }
+  },
+  "eligible_to_localize": 3,
+  "imported_between_members": 12,
+  "lost_unversioned_exports": 0,
+  "aggregate": {
+   "relro_pages": 6,
+   "rw_pages": 2,
+   "got_pages": 4,
+   "relro_written": 6,
+   "outside_written": 2,
+   "relocations": 1543,
+   "exports": 913
+  }
+ },
+ {
+  "aliases": [
+   "L2504",
+   "L1655"
+  ],
+  "separate": {
+   "L2504": {
+    "relro_B": 19280,
+    "relro_pages": 5,
+    "rw_pages": 2,
+    "got_pages": 2,
+    "relro_written": 5,
+    "outside_written": 1,
+    "relocations": 2766,
+    "exports": 1387,
+    "gcc": true,
+    "clang": true,
+    "relro_start": 1324208,
+    "sections": {
+     ".dynamic": [
+      1339732,
+      216
+     ],
+     ".data.rel.ro": [
+      1324220,
+      15512
+     ],
+     ".got": [
+      1339948,
+      288
+     ],
+     ".got.plt": [
+      1406236,
+      2712
+     ]
+    }
+   },
+   "L1655": {
+    "relro_B": 4256,
+    "relro_pages": 2,
+    "rw_pages": 1,
+    "got_pages": 1,
+    "relro_written": 2,
+    "outside_written": 1,
+    "relocations": 334,
+    "exports": 222,
+    "gcc": true,
+    "clang": true,
+    "relro_start": 278368,
+    "sections": {
+     ".dynamic": [
+      278716,
+      248
+     ],
+     ".data.rel.ro": [
+      278376,
+      340
+     ],
+     ".got": [
+      278964,
+      64
+     ],
+     ".got.plt": [
+      279028,
+      1060
+     ]
+    }
+   }
+  },
+  "merged": {
+   "relro_B": 16592,
+   "relro_pages": 5,
+   "rw_pages": 3,
+   "got_pages": 2,
+   "relro_written": 5,
+   "outside_written": 2,
+   "relocations": 2484,
+   "exports": 1609,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 1670960,
+   "sections": {
+    ".dynamic": [
+     1686824,
+     232
+    ],
+    ".data.rel.ro": [
+     1670972,
+     15852
+    ],
+    ".got": [
+     1687056,
+     336
+    ],
+    ".got.plt": [
+     1753392,
+     1324
+    ]
+   }
+  },
+  "eligible_to_localize": 0,
+  "imported_between_members": 0,
+  "lost_unversioned_exports": 0,
+  "aggregate": {
+   "relro_pages": 7,
+   "rw_pages": 3,
+   "got_pages": 3,
+   "relro_written": 7,
+   "outside_written": 2,
+   "relocations": 3100,
+   "exports": 1609
+  }
+ },
+ {
+  "aliases": [
+   "L1019",
+   "L2068",
+   "L2385"
+  ],
+  "separate": {
+   "L1019": {
+    "relro_B": 512,
+    "relro_pages": 1,
+    "rw_pages": 2,
+    "got_pages": 3,
+    "relro_written": 1,
+    "outside_written": 2,
+    "relocations": 91,
+    "exports": 51,
+    "gcc": true,
+    "clang": true,
+    "relro_start": 183808,
+    "sections": {
+     ".dynamic": [
+      183816,
+      240
+     ],
+     ".got": [
+      184056,
+      36
+     ],
+     ".got.plt": [
+      249632,
+      328
+     ]
+    }
+   },
+   "L2068": {
+    "relro_B": 1008,
+    "relro_pages": 1,
+    "rw_pages": 1,
+    "got_pages": 2,
+    "relro_written": 1,
+    "outside_written": 1,
+    "relocations": 95,
+    "exports": 26,
+    "gcc": true,
+    "clang": true,
+    "relro_start": 166928,
+    "sections": {
+     ".dynamic": [
+      166976,
+      240
+     ],
+     ".data.rel.ro": [
+      166936,
+      40
+     ],
+     ".got": [
+      167216,
+      16
+     ],
+     ".got.plt": [
+      233032,
+      256
+     ]
+    }
+   },
+   "L2385": {
+    "relro_B": 1472,
+    "relro_pages": 1,
+    "rw_pages": 1,
+    "got_pages": 2,
+    "relro_written": 1,
+    "outside_written": 1,
+    "relocations": 86,
+    "exports": 34,
+    "gcc": true,
+    "clang": true,
+    "relro_start": 162368,
+    "sections": {
+     ".dynamic": [
+      162384,
+      240
+     ],
+     ".got": [
+      162624,
+      32
+     ],
+     ".got.plt": [
+      228196,
+      304
+     ]
+    }
+   }
+  },
+  "merged": {
+   "relro_B": 1856,
+   "relro_pages": 1,
+   "rw_pages": 1,
+   "got_pages": 2,
+   "relro_written": 1,
+   "outside_written": 1,
+   "relocations": 169,
+   "exports": 95,
+   "gcc": true,
+   "clang": true,
+   "relro_start": 248000,
+   "sections": {
+    ".dynamic": [
+     248056,
+     224
+    ],
+    ".data.rel.ro": [
+     248016,
+     40
+    ],
+    ".got": [
+     248280,
+     36
+    ],
+    ".got.plt": [
+     314116,
+     524
+    ]
+   }
+  },
+  "eligible_to_localize": 16,
+  "imported_between_members": 25,
+  "lost_unversioned_exports": 0,
+  "aggregate": {
+   "relro_pages": 3,
+   "rw_pages": 4,
+   "got_pages": 7,
+   "relro_written": 3,
+   "outside_written": 4,
+   "relocations": 272,
+   "exports": 111
+  }
+ }
+]
