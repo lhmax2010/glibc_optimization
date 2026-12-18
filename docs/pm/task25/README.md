@@ -1,6 +1,6 @@
 # TV-D shared RELRO installation trial
 
-**P0 passed. The trial stopped at P1-5.** An ordinary user could not execute a copy of TV-D’s own loader from either test directory. The shell returned the same error for the original RPM and candidate controls. This leaves the compatibility of the candidate build **unverified**. TV-D retained its original installed system.
+**The candidate passed P1-5. The trial stopped at P1-6 before installation.** All three loader pairs used their intended libc. The backup matched file contents, permissions and ownership, but all six package directories gained a Smack transmute flag. A restore rehearsal reproduced the discrepancy. TV-D still runs its original glibc. System startup with the candidate and its memory impact remain **unverified**.
 
 ## P0 delivery verification
 
@@ -29,7 +29,7 @@ The installed glibc packages were G01 and G03, both version 2.40, release 1.119,
 
 For R05–R07 the comparison used the original package's file metadata and the live files selected from the installed file list. The root mount reported a read-write overlay with lower, upper and work directories. A new marker survived one verified boot ID change with its SHA-256 intact. The controller removed the marker and verified its absence. This establishes persistence for the tested path across that reboot.
 
-## P1-5 direct loader controls
+## Earlier P1-5 controls on temporary storage
 
 The controller copied each loader and libc pair into its own subdirectory, checked the copies against the source digests and requested a root directory listing through the copied loader with its matching library path. It verified UID 5001 for each invocation. Both test locations accepted file creation and lacked the `noexec` mount option. The second location used a separate filesystem.
 
@@ -40,10 +40,47 @@ The controller copied each loader and libc pair into its own subdirectory, check
 
 All six invocations returned **Operation not permitted** before producing a directory listing. The failed TV-D control in the second location met the mandatory stop condition. The error alone does not identify the enforcement mechanism or establish whether a package installation would work.
 
+## Resumed trial on the root overlay
+
+The first shell query matched both Task 24 identifiers. The controller repeated P0 on the existing automatic mount. All 23 checks passed again, including the independent digest check for the original main package. The first report line identified build 1.119.relro2. The four extracted objects matched their expected lengths and digests. The trial reused P1-1 through P1-4 above.
+
+### P1-5 loader and libc selection
+
+Following the [Task 26 controls](../task26/README.md), the controller made ordinary copies in separate directories on the root overlay. All six copy digests matched. Each loader ran C01 to list the root directory and C03 to report its own memory maps. The mapping check required the only libc pathname in C03 to match that pair's copy. All commands ran as UID 5001.
+
+| Pair | C01 exit | C03 exit | C03 mapped the matching libc | New kernel lines for C01 / C03 |
+| --- | ---: | ---: | --- | ---: |
+| TV-D installed files | 0 | 0 | Yes | 47 / 11 |
+| Original package | 0 | 0 | Yes | 14 / 36 |
+| Candidate package | 0 | 0 | Yes | 2 / 6 |
+
+The candidate then ran C01, C04 (environment listing) and C05 (date). All three returned 0. Their kernel windows contained 21, 34 and 6 new lines respectively. For each of the nine invocations the controller recorded the initial line count, timestamp and occurrence index, then retained only messages after the matched boundary. No window contained a matching verification denial. Counts include unrelated events. The controller verified removal of the test tree.
+
+### P1-5b optional sharing check
+
+Skipped. The cache parent and selection file were absent. [Patch 8, lines 12–47](../../../patches/shared_relro/0008-arm-dedicated-smack-cache-labels.patch#L12-L47) requires a pre-existing root-owned parent and a domain directory with validated ownership, mode, object label and transmute flag. The loader opens that directory. Provisioning belongs to a [separate policy service](../task23/product_port_plan.md#admission-and-configuration). A selection file alone cannot supply those prerequisites. No configuration or policy was changed. Cache hits, sharing and the installed loader's runtime treatment of a selection file remain **unverified**.
+
+### P1-6 backup and restore checks
+
+The installed packages and the two corresponding candidate RPMs listed the same 351 paths. Of these, 303 were regular files, three were symbolic links, six were directories and 39 were absent on TV-D. The absence list is part of the recovery record. The controller also included the live libc target outside the package list and an auxiliary cache file. This brought the comparison to 314 existing entries.
+
+| Check on persistent backup B01 | Result |
+| --- | --- |
+| Regular file SHA-256 | 305 of 305 matched |
+| Link targets | 3 of 3 matched |
+| Type, permissions, UID and GID | 314 of 314 matched |
+| Smack access labels | 314 of 314 matched |
+| Complete Smack label reader output | 308 of 314 matched. All six directories gained the transmute flag. |
+| Extended attributes visible to the attribute viewer | 313 entries gained a process-name attribute. Six gained the transmute flag. Three gained an explicit access attribute with the same effective access label. These sets overlap. |
+
+Archive copying to a second location on the persistent overlay and explicit preservation of all attributes both reproduced the directory discrepancy on a sample. Copying the B01 sample back into a scratch tree also reproduced it. The installed archive tool reported that extended attribute support was unavailable. Its test extraction changed the access labels of all three sampled objects.
+
+The backup could therefore reproduce the tested bytes but failed the required Smack comparison. Before a system trial, demonstrate that a supported backup and restore method reproduces the source metadata in a scratch tree and accounts for the 39 originally absent paths. Installing the original RPM alone would also leave the image-specific differences in P1 unresolved.
+
 ## Release and remaining scope
 
-The controller removed all test copies and verified that both temporary directories were absent. It turned off elevated access, confirmed UID 5001, disconnected from TV-D and released both locks. The existing automatic USB mount was left in place.
+A second inventory of the live 314 entries matched the initial hashes, link targets, modes, owners, label reports and visible attributes. The 39 missing entries remained absent. Both installed packages still reported 1.119 and the two runtime digests matched the retained TV-D record. The controller verified removal of the test and backup trees and absence of the selection file and cache parent. It switched off root access, verified UID 5001, confirmed targeted disconnect and released both locks. The automatic USB mount remained in place. The trial no longer needs the USB drive.
 
-The stop preceded the system backup, RPM transaction and configuration changes. No rollback was needed. No memory captures or cache drops were performed. Playback, crash counts, startup timing, sharing, differences between the three states and comparison with the D1 ceiling remain **unverified**.
+No package transaction, configuration change or reboot occurred in this resumed session. P2 and P3 were not started. P4 package rollback was unnecessary. Recovery through a retained shell, post-install checks, boot, playback, crash counts, memory and startup comparisons, and the D1 prediction remain **unverified**. No memory sample or cache drop occurred.
 
-The private Task 25 records contain the delivery path, mount options, installed package list, original RPM metadata, checksums, exact command outputs and cleanup receipts. Earlier attempts before delivery placement are preserved in the [previous P0 report](https://github.com/lhmax2010/glibc_optimization/blob/c1458f116b5e60f31204a3008ef0cc1c6ba32a4f/docs/pm/task25/README.md).
+The private records contain the command log, per-invocation output and kernel deltas, manifests, backup comparisons and cleanup receipts. Earlier delivery attempts are preserved in the [previous P0 report](https://github.com/lhmax2010/glibc_optimization/blob/c1458f116b5e60f31204a3008ef0cc1c6ba32a4f/docs/pm/task25/README.md).
