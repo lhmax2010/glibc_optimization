@@ -1,0 +1,83 @@
+--- a/elf/dl-shared-relro.c
++++ b/elf/dl-shared-relro.c
+@@ -118,15 +118,14 @@
+ static int
+ directory (void)
+ {
+-  /* Root may participate with the same capability and credential checks as
+-     other users. Keep the UID, GID and mandatory access-control label
+-     in the directory key, and validate the opened directory before use. */
++  /* Use the non-root D1 population.  Keep the independent GID, capability
++     and saved-credential checks even for matching subject labels.  */
+   unsigned int uid[3], gid[3];
+   struct __user_cap_header_struct header = { _LINUX_CAPABILITY_VERSION_3, 0 };
+   struct __user_cap_data_struct caps[2];
+   if (INTERNAL_SYSCALL_CALL (getresuid32, uid, uid+1, uid+2)
+       || INTERNAL_SYSCALL_CALL (getresgid32, gid, gid+1, gid+2)
+-      || uid[0] != uid[1] || uid[0] != uid[2]
++      || uid[0] == 0 || uid[0] != uid[1] || uid[0] != uid[2]
+       || gid[0] != gid[1] || gid[0] != gid[2]
+       || INTERNAL_SYSCALL_CALL (capget, &header, caps)
+       || caps[0].permitted || caps[1].permitted
+@@ -134,7 +133,7 @@
+       || caps[0].inheritable || caps[1].inheritable)
+     return -1;
+   char label[96];
+-  int attr = __open_nocancel ("/proc/self/attr/current", O_RDONLY | O_CLOEXEC);
++  int attr = __open_nocancel ("/proc/thread-self/attr/current", O_RDONLY | O_CLOEXEC);
+   if (attr < 0) return -1;
+   ssize_t n = __read_nocancel (attr, label, sizeof label);
+   __close_nocancel (attr);
+@@ -156,31 +155,33 @@
+       key[18+2*i] = digits[c & 15];
+     }
+   key[17+2*n] = 0;
+-  const char prefix[] = "SR18.";
+-  char object[sizeof key + sizeof prefix];
+-  strcpy (__stpcpy (object, prefix), key);
++  /* This opt-in variant uses ordinary subject labels.  A directory
++     with a special label is never a private cache domain.  */
++  if (n == 1 && (label[0] == '_' || label[0] == '*' || label[0] == '^'
++                 || label[0] == '@' || label[0] == '?'))
++    return -1;
+   int flags = O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC;
+   int root = __open_nocancel ("/run/shared-relro", O_PATH | flags);
+   if (root < 0) return -1;
+   int fd = -1;
+   struct __stat64_t64 st;
+-  /* Only the policy service can provision an owner-private domain. */
++  /* The boot service provisions owner-private domains before use.  */
+   if (__fstat64_time64 (root, &st) == 0 && st.st_uid == 0
+       && (st.st_mode & 07777) == 0711)
+     fd = INTERNAL_SYSCALL_CALL (openat, root, key, O_RDONLY | flags, 0);
+   __close_nocancel (root);
+   if (fd < 0) return -1;
+-  char actual[sizeof object];
++  char actual[sizeof label];
+   long got = INTERNAL_SYSCALL_CALL (fgetxattr, fd, "security.SMACK64", actual,
+                                     sizeof actual);
+-  char transmute[8];
++  /* Files must acquire the writer's own label.  Require a positive
++     match on the directory label and an absent transmute attribute.
++     An inaccessible attribute or an unsupported filesystem fails closed.  */
+   long tm = INTERNAL_SYSCALL_CALL (fgetxattr, fd, "security.SMACK64TRANSMUTE",
+-                                   transmute, sizeof transmute);
+-  size_t object_len = strlen (object);
++                                   NULL, 0);
+   if (__fstat64_time64 (fd, &st) || st.st_uid != uid[0] || st.st_gid != gid[0]
+-      || (st.st_mode & 07777) != 0700 || got != object_len
+-      || memcmp (object, actual, object_len)
+-      || tm != 4 || memcmp ("TRUE", transmute, 4))
++      || (st.st_mode & 07777) != 0700 || got != n
++      || memcmp (label, actual, n) != 0 || tm != -ENODATA)
+     { __close_nocancel (fd); return -1; }
+   return fd;
+ }
+@@ -234,6 +235,7 @@
+   struct __stat64_t64 st;
+   if (__fstat64_time64 (fd, &st) || !S_ISREG (st.st_mode)
+       || st.st_uid != INTERNAL_SYSCALL_CALL (getuid32)
++      || st.st_gid != INTERNAL_SYSCALL_CALL (getgid32)
+       || (st.st_mode & 07777) != 0400 || st.st_size != length)
+     return false;
+   char expected[256], actual[256];
